@@ -1330,6 +1330,38 @@ function evaluateRaidSynergies(raid, core) {
   };
 }
 
+// Clave compartida de ID semanal (en WotLK 3.3.5a ICC 25N/25H comparten ID, igual 10N/10H y SR 25/10)
+function getRaidLockoutKey(instanceKey) {
+  if (!instanceKey || instanceKey === "custom") return null;
+  if (instanceKey === "icc25n" || instanceKey === "icc25h") return "icc25";
+  if (instanceKey === "icc10n" || instanceKey === "icc10h") return "icc10";
+  if (instanceKey === "rs25n" || instanceKey === "rs25h") return "rs25";
+  if (instanceKey === "rs10n" || instanceKey === "rs10h") return "rs10";
+  return instanceKey;
+}
+
+// Ventana de reset semanal WotLK: miércoles a las 10:00 AM hora server (UTC)
+function getWotlkResetWindow(iso) {
+  const d = new Date(iso);
+  const t = d.getTime();
+  if (Number.isNaN(t)) return null;
+  const dayOfWeek = d.getUTCDay(); // 0=Dom .. 3=Mié .. 6=Sáb
+  const diffToWed = (dayOfWeek - 3 + 7) % 7;
+  let resetStart = Date.UTC(
+    d.getUTCFullYear(),
+    d.getUTCMonth(),
+    d.getUTCDate() - diffToWed,
+    10,
+    0,
+    0,
+    0
+  );
+  if (t < resetStart) {
+    resetStart -= 7 * 86400000;
+  }
+  return { start: resetStart, end: resetStart + 7 * 86400000 };
+}
+
 function parseGsInput(raw) {
   if (raw === null || raw === undefined) return null;
   const cleaned = String(raw).trim().replace(",", ".").replace(/k$/i, "").replace(/\s+/g, "");

@@ -754,6 +754,68 @@ function formatDateKeyShort(dateKey) {
   }).format(new Date(Date.UTC(y, m - 1, d, 12, 0, 0)));
 }
 
+const NO_ENTRY_SVG = `<svg class="recruit-conflict-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+  <circle cx="12" cy="12" r="9.6" fill="#dc2626" stroke="#fca5a5" stroke-width="1.4"/>
+  <rect x="6.4" y="10.3" width="11.2" height="3.4" rx="1.2" fill="#ffffff"/>
+</svg>`;
+
+function getCharacterIdConflict(charObj, targetRaid) {
+  if (!charObj || !targetRaid) return null;
+  const lockKey = typeof getRaidLockoutKey === "function" ? getRaidLockoutKey(targetRaid.instance_key) : null;
+  const win = typeof getWotlkResetWindow === "function" ? getWotlkResetWindow(targetRaid.raid_date) : null;
+  if (!lockKey || !win) return null;
+
+  const targetMs = new Date(targetRaid.raid_date).getTime();
+  const nowMs = Date.now();
+  const cId = charObj.id || charObj.character_id || null;
+  const cNameLower = (charObj.char_name || "").trim().toLowerCase();
+
+  const matchingRaids = store.raids
+    .filter((other) => {
+      if (other.id === targetRaid.id || other.status === "cancelled") return false;
+      if (getRaidLockoutKey(other.instance_key) !== lockKey) return false;
+      const otherMs = new Date(other.raid_date).getTime();
+      if (Number.isNaN(otherMs) || otherMs < win.start || otherMs >= win.end) return false;
+      const alreadyHappened = other.status === "completed" || otherMs <= nowMs;
+      return alreadyHappened || otherMs <= targetMs;
+    })
+    .sort((a, b) => new Date(b.raid_date) - new Date(a.raid_date));
+
+  for (const other of matchingRaids) {
+    const participated = store.signups.some((s) => {
+      if (s.raid_id !== other.id) return false;
+      if (s.status === "absent" || s.roster_bucket !== "core") return false;
+      return (
+        (cId && s.character_id === cId) ||
+        (cNameLower && (s.char_name || "").trim().toLowerCase() === cNameLower)
+      );
+    });
+    if (!participated) continue;
+
+    const otherMs = new Date(other.raid_date).getTime();
+    const alreadyHappened = other.status === "completed" || otherMs <= nowMs;
+    const dayKey = toRaidNightDateKey(other.raid_date) || toLocalDateKey(other.raid_date);
+    const dayLabel = formatDateKeyShort(dayKey);
+    return {
+      raidTitle: other.title,
+      dayLabel,
+      alreadyHappened
+    };
+  }
+  return null;
+}
+
+function buildIdConflictTextHtml(idConflict) {
+  if (!idConflict) return "";
+  return idConflict.alreadyHappened
+    ? `Este PJ parece haber estado en <strong>${escapeHtml(idConflict.raidTitle)}</strong> el <strong>${escapeHtml(
+        idConflict.dayLabel
+      )}</strong> y probablemente tenga ID`
+    : `Este PJ está en <strong>${escapeHtml(idConflict.raidTitle)}</strong> el <strong>${escapeHtml(
+        idConflict.dayLabel
+      )}</strong> y tendría ID para esta raid`;
+}
+
 function formatShortTime(iso) {
   return formatTimeOnlyInZone(iso, getActiveLocalTimeZone());
 }
@@ -1558,6 +1620,8 @@ function renderPlayerSignupBox(raid, signups) {
     .map((sp) => `<option value="${escapeHtml(sp)}" ${sp === currentSpec ? "selected" : ""}>${escapeHtml(sp)}</option>`)
     .join("");
 
+  const defaultIdConflict = getCharacterIdConflict(defaultChar, raid);
+
   return `
     <div class="signup-box">
       <div class="signup-box-title">
@@ -1596,6 +1660,13 @@ function renderPlayerSignupBox(raid, signups) {
         <div style="display:flex; gap:6px;">
           <button class="btn btn-gold" id="btn-submit-signup">${existingMine ? "Actualizar" : "Apuntarme"}</button>
         </div>
+      </div>
+      <div id="signup-id-warning" class="${defaultIdConflict ? "recruit-conflict-badge id-lockout" : "hidden"}" style="margin-top:8px;">
+        ${
+          defaultIdConflict
+            ? `${NO_ENTRY_SVG}<span class="recruit-conflict-text">${buildIdConflictTextHtml(defaultIdConflict)}</span>`
+            : ""
+        }
       </div>
     </div>
   `;
@@ -1686,11 +1757,18 @@ function renderRosterTable(list, raid, roleKey = null, targetCap = 0) {
         ? `<button class="btn btn-sm btn-danger" data-delete-signup="${escapeHtml(s.id)}" title="Quitar inscripción">✕</button>`
         : "";
 
+      const idConflict = s.roster_bucket === "core" && s.status !== "absent" ? getCharacterIdConflict(s, raid) : null;
+      const idWarnBadge = idConflict
+        ? `<span title="${escapeHtml(
+            `${s.char_name} parece haber estado en ${idConflict.raidTitle} el ${idConflict.dayLabel} y probablemente tenga ID`
+          )}" style="display:inline-flex; vertical-align:middle; margin-left:5px;">${NO_ENTRY_SVG}</span>`
+        : "";
+
       return `
         <tr>
           <td style="width:32px; color:var(--text-dim);">${idx + 1}</td>
           <td class="char-name-cell">
-            <span style="color:${color};">${escapeHtml(s.char_name)}</span>
+            <span style="color:${color};">${escapeHtml(s.char_name)}</span>${idWarnBadge}
             ${s.player_name ? `<span class="player-sub">${escapeHtml(s.player_name)}</span>` : ""}
           </td>
           <td>${escapeHtml(s.spec)}</td>
@@ -1880,6 +1958,17 @@ function bindRaidRoomEvents(raid, core) {
     specSelect.innerHTML = specs
       .map((sp) => `<option value="${escapeHtml(sp)}" ${sp === ch.spec ? "selected" : ""}>${escapeHtml(sp)}</option>`)
       .join("");
+    const idWarnEl = document.getElementById("signup-id-warning");
+    if (idWarnEl) {
+      const idConflict = getCharacterIdConflict(ch, raid);
+      if (idConflict) {
+        idWarnEl.className = "recruit-conflict-badge id-lockout";
+        idWarnEl.innerHTML = `${NO_ENTRY_SVG}<span class="recruit-conflict-text">${buildIdConflictTextHtml(idConflict)}</span>`;
+      } else {
+        idWarnEl.className = "hidden";
+        idWarnEl.innerHTML = "";
+      }
+    }
   });
 
   document.getElementById("btn-submit-signup")?.addEventListener("click", async () => {
@@ -3272,6 +3361,7 @@ function openRecruitModal(raid, slotHint = null) {
         else if (slotHint.roleKey && c.role === slotHint.roleKey) s += 30;
       }
       if (!getOwnerConflict(c)) s += 50;
+      if (!getCharacterIdConflict(c, raid)) s += 80;
       return s;
     };
     candidates.sort((a, b) => score(b) - score(a) || (b.gs || 0) - (a.gs || 0));
@@ -3310,6 +3400,7 @@ function openRecruitModal(raid, slotHint = null) {
           .map((c) => {
             const matchLevel = getMatchLevel(c);
             const conflict = getOwnerConflict(c);
+            const idConflict = getCharacterIdConflict(c, raid);
             const isAdded = addedInModal.has(c.id);
             const rowClass =
               matchLevel === "exact"
@@ -3323,8 +3414,31 @@ function openRecruitModal(raid, slotHint = null) {
                 : matchLevel === "class"
                 ? `<span class="recruit-match-tag soft">★ Rol/Clase</span>`
                 : "";
+
+            const alertsHtml = [];
+            if (conflict) {
+              alertsHtml.push(`
+                <div class="recruit-conflict-badge">
+                  <svg class="recruit-conflict-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M12 2.6L1.8 20.4h20.4L12 2.6z" fill="rgba(244, 63, 94, 0.22)" stroke="#f43f5e" stroke-width="2.1" stroke-linejoin="round"/>
+                    <line x1="12" y1="9" x2="12" y2="14.2" stroke="#ffe4e6" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="12" cy="17.5" r="1.25" fill="#ffe4e6"/>
+                  </svg>
+                  <span class="recruit-conflict-text">${escapeHtml(conflict.ownerLabel)} ya está en esta raid con el PJ <strong>${escapeHtml(conflict.charName)}</strong>${conflict.isBench ? " (Banquillo)" : ""}</span>
+                </div>
+              `);
+            }
+            if (idConflict) {
+              alertsHtml.push(`
+                <div class="recruit-conflict-badge id-lockout">
+                  ${NO_ENTRY_SVG}
+                  <span class="recruit-conflict-text">${buildIdConflictTextHtml(idConflict)}</span>
+                </div>
+              `);
+            }
+
             return `
-            <div class="char-row ${rowClass} ${conflict ? "has-owner-conflict" : ""}" style="flex-direction:column; align-items:stretch; gap:6px;">
+            <div class="char-row ${rowClass} ${conflict || idConflict ? "has-owner-conflict" : ""}" style="flex-direction:column; align-items:stretch; gap:6px;">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                 <div style="min-width:0; flex:1;">
                   <strong style="color:${getClassColor(c.class_key)}">${escapeHtml(c.char_name)}</strong>${matchTag}
@@ -3332,20 +3446,7 @@ function openRecruitModal(raid, slotHint = null) {
                 </div>
                 <button class="btn btn-sm btn-gold" data-do-recruit="${escapeHtml(c.id)}" ${isAdded ? "disabled" : ""} style="flex-shrink:0; white-space:nowrap;">${isAdded ? "✓" : "+ Añadir"}</button>
               </div>
-              ${
-                conflict
-                  ? `<div class="recruit-conflict-corner">
-                       <div class="recruit-conflict-badge">
-                         <svg class="recruit-conflict-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                           <path d="M12 2.6L1.8 20.4h20.4L12 2.6z" fill="rgba(244, 63, 94, 0.22)" stroke="#f43f5e" stroke-width="2.1" stroke-linejoin="round"/>
-                           <line x1="12" y1="9" x2="12" y2="14.2" stroke="#ffe4e6" stroke-width="2.2" stroke-linecap="round"/>
-                           <circle cx="12" cy="17.5" r="1.25" fill="#ffe4e6"/>
-                         </svg>
-                         <span class="recruit-conflict-text">${escapeHtml(conflict.ownerLabel)} ya está en esta raid con el PJ <strong>${escapeHtml(conflict.charName)}</strong>${conflict.isBench ? " (Banquillo)" : ""}</span>
-                       </div>
-                     </div>`
-                  : ""
-              }
+              ${alertsHtml.length ? `<div class="recruit-conflict-corner" style="flex-direction:column; gap:4px;">${alertsHtml.join("")}</div>` : ""}
             </div>
           `;
           })
