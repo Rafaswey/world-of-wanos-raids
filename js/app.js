@@ -1177,7 +1177,7 @@ function renderCalendarView() {
     </div>
     <div class="kpi-card">
       <span class="kpi-label">Estándar ICC Core</span>
-      <span class="kpi-value" style="color: var(--gold);">5.4k / 5.8k</span>
+      <span class="kpi-value" style="color: var(--gold);">5.4 / 5.8</span>
       <span class="kpi-sub">GS recomendado 25N / 25H</span>
     </div>
   `;
@@ -1689,7 +1689,7 @@ function renderRosterTable(list, raid) {
             ${s.player_name ? `<span class="player-sub">${escapeHtml(s.player_name)}</span>` : ""}
           </td>
           <td>${escapeHtml(s.spec)}</td>
-          <td><span class="gs-badge ${gsClass}" title="${s.gs || "N/A"} GS">${formatGsShort(s.gs)}</span></td>
+          <td><span class="gs-badge ${gsClass}" title="${s.gs ? `${formatGsShort(s.gs)} GS` : "N/A"}">${formatGsShort(s.gs)}</span></td>
           <td><span class="status-pill ${escapeHtml(s.status)}">${statusText}</span></td>
           <td style="color:var(--text-muted); font-size:12px;">${escapeHtml(s.notes || "—")}</td>
           <td>
@@ -2001,7 +2001,7 @@ function getFilteredCensusCardsHtml() {
                   </div>
                   <div class="char-row-actions">
                     <div class="char-row-actions-main">
-                      <span class="gs-badge ${getGsBadgeClass(ch.gs, 5400)}" title="${ch.gs || "N/A"} GS">${formatGsShort(
+                      <span class="gs-badge ${getGsBadgeClass(ch.gs, 5400)}" title="${ch.gs ? `${formatGsShort(ch.gs)} GS` : "N/A"}">${formatGsShort(
               ch.gs
             )}</span>
                       ${
@@ -2680,8 +2680,8 @@ function openRaidModal(existingRaid, presetDateIso = null) {
       </div>
       <div class="form-grid-2">
         <div class="form-group">
-          <label>GearScore Mínimo (ej. 5400 o 5.4)</label>
-          <input class="input" id="m-raid-mings" value="${r.min_gs || 5400}" />
+          <label>GearScore Mínimo (ej. 5.4 o 5400)</label>
+          <input class="input" id="m-raid-mings" value="${r.min_gs ? formatGsShort(r.min_gs) : "5.4"}" placeholder="Ej. 5.4 o 5400" />
         </div>
         <div class="form-group">
           <label>Tamaño de Banda</label>
@@ -2847,7 +2847,7 @@ function openRaidModal(existingRaid, presetDateIso = null) {
         const tpl = INSTANCE_TEMPLATES[e.target.value];
         if (!tpl || existingRaid) return;
         document.getElementById("m-raid-title").value = `${tpl.label} — World of Wanos`;
-        document.getElementById("m-raid-mings").value = tpl.minGs;
+        document.getElementById("m-raid-mings").value = formatGsShort(tpl.minGs);
         document.getElementById("m-raid-size").value = String(tpl.size);
         document.getElementById("m-raid-loot").value = tpl.defaultLoot;
         if (tpl.slots) {
@@ -2907,7 +2907,7 @@ function openCharModal(existingChar) {
     class_key: "paladin",
     spec: "Pala Sagrado",
     gs: 5600,
-    gs_raw: "5600",
+    gs_raw: "5.6",
     notes: ""
   };
 
@@ -2945,8 +2945,10 @@ function openCharModal(existingChar) {
       </div>
       <div class="form-grid-2">
         <div class="form-group">
-          <label>GearScore (ej. 5860 o 5.8)</label>
-          <input class="input" id="m-char-gs" value="${escapeHtml(ch.gs_raw || ch.gs || "")}" />
+          <label>GearScore (ej. 5.9 o 5860)</label>
+          <input class="input" id="m-char-gs" value="${escapeHtml(
+            ch.gs ? formatGsShort(ch.gs) : ch.gs_raw ? formatGsShort(parseGsInput(ch.gs_raw)) : ""
+          )}" placeholder="Ej. 5.9 o 5860" />
         </div>
         <div class="form-group">
           <label>Rango Hermandad</label>
@@ -3004,6 +3006,7 @@ function openCharModal(existingChar) {
         const charName = document.getElementById("m-char-name").value.trim();
         if (!charName) return showToast("Escribe el nombre del PJ.", true);
         const gsRaw = document.getElementById("m-char-gs").value.trim();
+        const parsedGs = parseGsInput(gsRaw);
         const spec = specSel.value;
 
         const savedChar = await store.saveCharacter({
@@ -3014,8 +3017,8 @@ function openCharModal(existingChar) {
           class_key: classSel.value,
           spec,
           role: resolveCanonicalRole(spec, ch.role),
-          gs: parseGsInput(gsRaw),
-          gs_raw: gsRaw,
+          gs: parsedGs,
+          gs_raw: parsedGs ? formatGsShort(parsedGs) : gsRaw,
           guild_rank: document.getElementById("m-char-rank").value.trim() || "Miembro",
           notes: document.getElementById("m-char-notes").value.trim(),
           is_main: document.getElementById("m-char-main").checked,

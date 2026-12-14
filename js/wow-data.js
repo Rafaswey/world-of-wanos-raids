@@ -763,7 +763,7 @@ function evaluateRaidSynergies(raid, core) {
 
 function parseGsInput(raw) {
   if (raw === null || raw === undefined) return null;
-  const cleaned = String(raw).trim().replace(",", ".");
+  const cleaned = String(raw).trim().replace(",", ".").replace(/k$/i, "").replace(/\s+/g, "");
   if (!cleaned) return null;
   const num = Number(cleaned);
   if (Number.isNaN(num) || num <= 0) return null;
@@ -883,7 +883,7 @@ function buildInitialCharacters() {
       dual_spec: "",
       role: resolveCanonicalRole(player.main.spec, player.main.role),
       gs: player.main.gs || null,
-      gs_raw: player.main.gsRaw || (player.main.gs ? String(player.main.gs) : ""),
+      gs_raw: player.main.gs ? formatGsShort(player.main.gs) : player.main.gsRaw || "",
       notes: player.main.notes || "",
       sort_order: idx++
     });
@@ -901,7 +901,7 @@ function buildInitialCharacters() {
         dual_spec: "",
         role: resolveCanonicalRole(alt.spec, alt.role),
         gs: alt.gs || null,
-        gs_raw: alt.gsRaw || (alt.gs ? String(alt.gs) : ""),
+        gs_raw: alt.gs ? formatGsShort(alt.gs) : alt.gsRaw || "",
         notes: alt.notes || "",
         sort_order: idx++
       });

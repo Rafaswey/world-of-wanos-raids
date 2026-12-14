@@ -478,7 +478,7 @@ class WanosStore {
       dual_spec: charObj.dual_spec || "",
       role: charObj.role,
       gs: charObj.gs || null,
-      gs_raw: charObj.gs_raw || (charObj.gs ? String(charObj.gs) : ""),
+      gs_raw: charObj.gs ? formatGsShort(charObj.gs) : charObj.gs_raw || "",
       dual_gs: charObj.dual_gs || null,
       notes: charObj.notes || "",
       sort_order: charObj.sort_order ?? this.characters.length
