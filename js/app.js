@@ -318,18 +318,22 @@ function createParticleSprite(innerColor, midColor) {
 }
 
 function initWowParticles() {
-  const canvas = document.getElementById("wow-particles-canvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d", { alpha: true });
-  if (!ctx) return;
+  const backCanvas = document.getElementById("wow-particles-canvas");
+  const frontCanvas = document.getElementById("wow-particles-front");
+  if (!backCanvas || !frontCanvas) return;
+  const backCtx = backCanvas.getContext("2d", { alpha: true });
+  const frontCtx = frontCanvas.getContext("2d", { alpha: true });
+  if (!backCtx || !frontCtx) return;
 
   const prefersReduced =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (prefersReduced || state.particlesOff) {
-    canvas.classList.add("hidden");
+    backCanvas.classList.add("hidden");
+    frontCanvas.classList.add("hidden");
     return;
   }
-  canvas.classList.remove("hidden");
+  backCanvas.classList.remove("hidden");
+  frontCanvas.classList.remove("hidden");
 
   if (particlesRafId) {
     cancelAnimationFrame(particlesRafId);
@@ -345,13 +349,15 @@ function initWowParticles() {
     width = window.innerWidth;
     height = window.innerHeight;
     // Renderizado a 1x CSS px para máximo rendimiento y consumo mínimo
-    canvas.width = width;
-    canvas.height = height;
+    backCanvas.width = width;
+    backCanvas.height = height;
+    frontCanvas.width = width;
+    frontCanvas.height = height;
   };
   resize();
 
-  if (!canvas.dataset.boundResize) {
-    canvas.dataset.boundResize = "1";
+  if (!backCanvas.dataset.boundResize) {
+    backCanvas.dataset.boundResize = "1";
     window.addEventListener("resize", resize, { passive: true });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && !state.particlesOff && !particlesRafId) {
@@ -361,18 +367,21 @@ function initWowParticles() {
     });
   }
 
-  const count = width < 768 ? 18 : 32;
+  const count = width < 768 ? 20 : 34;
   const particles = Array.from({ length: count }, (_, i) => {
     const isEmber = i % 3 === 0; // ~33% ascuas doradas subiendo, ~67% escarcha cayendo suave
+    const isFront = i % 3 === 1; // ~33% por encima de los paneles, ~67% por detrás
+    const speedScale = isFront ? 1.18 : 0.92;
     return {
       isEmber,
+      isFront,
       x: Math.random() * width,
       y: Math.random() * height,
-      size: isEmber ? 7 + Math.random() * 8 : 8 + Math.random() * 10,
-      vy: isEmber ? -(14 + Math.random() * 20) : 10 + Math.random() * 16,
-      vx: (Math.random() - 0.5) * 10,
+      size: (isEmber ? 7 + Math.random() * 8 : 8 + Math.random() * 10) * (isFront ? 1.15 : 0.95),
+      vy: (isEmber ? -(14 + Math.random() * 20) : 10 + Math.random() * 16) * speedScale,
+      vx: (Math.random() - 0.5) * 10 * speedScale,
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.35 + Math.random() * 0.45
+      alpha: isFront ? 0.32 + Math.random() * 0.32 : 0.35 + Math.random() * 0.45
     };
   });
 
@@ -390,7 +399,9 @@ function initWowParticles() {
     }
     lastTs = now;
 
-    ctx.clearRect(0, 0, width, height);
+    backCtx.clearRect(0, 0, width, height);
+    frontCtx.clearRect(0, 0, width, height);
+
     for (const p of particles) {
       p.phase += dt * 1.1;
       p.x += (p.vx + Math.sin(p.phase) * 8) * dt;
@@ -406,10 +417,12 @@ function initWowParticles() {
       if (p.x < -20) p.x = width + 16;
       else if (p.x > width + 20) p.x = -16;
 
-      ctx.globalAlpha = p.alpha;
-      ctx.drawImage(p.isEmber ? emberSprite : frostSprite, p.x, p.y, p.size, p.size);
+      const targetCtx = p.isFront ? frontCtx : backCtx;
+      targetCtx.globalAlpha = p.alpha;
+      targetCtx.drawImage(p.isEmber ? emberSprite : frostSprite, p.x, p.y, p.size, p.size);
     }
-    ctx.globalAlpha = 1;
+    backCtx.globalAlpha = 1;
+    frontCtx.globalAlpha = 1;
     particlesRafId = requestAnimationFrame(tick);
   };
 
@@ -682,6 +695,7 @@ function bindHeaderUtilityEvents() {
       cancelAnimationFrame(particlesRafId);
       particlesRafId = null;
       document.getElementById("wow-particles-canvas")?.classList.add("hidden");
+      document.getElementById("wow-particles-front")?.classList.add("hidden");
     } else {
       initWowParticles();
     }

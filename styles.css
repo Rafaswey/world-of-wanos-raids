@@ -92,6 +92,11 @@ body {
   opacity: 0.9;
 }
 
+.wow-particles-canvas.front {
+  z-index: 50;
+  opacity: 0.72;
+}
+
 .app-shell {
   position: relative;
   z-index: 1;
