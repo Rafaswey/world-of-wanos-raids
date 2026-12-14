@@ -370,7 +370,7 @@ function initWowParticles() {
   const count = width < 768 ? 20 : 34;
   const particles = Array.from({ length: count }, (_, i) => {
     const isEmber = i % 3 === 0; // ~33% ascuas doradas subiendo, ~67% escarcha cayendo suave
-    const isFront = i % 3 === 1; // ~33% por encima de los paneles, ~67% por detrás
+    const isFront = (i % 5) < 2; // ~40% por encima (tanto ascuas como escarcha), ~60% por detrás
     const speedScale = isFront ? 1.18 : 0.92;
     return {
       isEmber,
@@ -381,7 +381,7 @@ function initWowParticles() {
       vy: (isEmber ? -(14 + Math.random() * 20) : 10 + Math.random() * 16) * speedScale,
       vx: (Math.random() - 0.5) * 10 * speedScale,
       phase: Math.random() * Math.PI * 2,
-      alpha: isFront ? 0.32 + Math.random() * 0.32 : 0.35 + Math.random() * 0.45
+      alpha: isFront ? (isEmber ? 0.45 + Math.random() * 0.35 : 0.34 + Math.random() * 0.32) : 0.35 + Math.random() * 0.45
     };
   });
 
