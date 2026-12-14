@@ -1012,6 +1012,46 @@ body {
 .status-pill.bench { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
 .status-pill.absent { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
 
+.roster-empty-slot-row td {
+  background: rgba(14, 20, 34, 0.35);
+  border-bottom: 1px dashed rgba(35, 48, 74, 0.65);
+}
+
+.roster-empty-slot-row:hover td {
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.slot-open-label {
+  color: var(--text-muted);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.slot-open-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-muted);
+  border: 1px dashed rgba(148, 163, 184, 0.35);
+}
+
+.slot-req-gs {
+  opacity: 0.72;
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-muted);
+  border: 1px dashed rgba(148, 163, 184, 0.3);
+}
+
+.slot-recommend-reason {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
 /* GRUPOS 5x5 */
 .groups-grid-5x5 {
   display: grid;

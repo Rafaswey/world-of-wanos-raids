@@ -1618,7 +1618,7 @@ function renderRolesTablesView(raid, core, bench, absent) {
             <h3>${meta.icon} ${meta.label}</h3>
             <span class="role-count-badge ${isFull ? "full" : ""}">${list.length} / ${cap}</span>
           </div>
-          ${renderRosterTable(list, raid)}
+          ${renderRosterTable(list, raid, roleKey, cap)}
         </div>
       `;
     })
@@ -1649,8 +1649,13 @@ function renderRolesTablesView(raid, core, bench, absent) {
   return `<div class="roster-sections">${rolePanels}${benchPanel}${absentPanel}</div>`;
 }
 
-function renderRosterTable(list, raid) {
-  if (list.length === 0) {
+function renderRosterTable(list, raid, roleKey = null, targetCap = 0) {
+  const openSlots =
+    roleKey && typeof getRecommendedOpenSlots === "function"
+      ? getRecommendedOpenSlots(raid.instance_key, roleKey, list, targetCap)
+      : [];
+
+  if (list.length === 0 && openSlots.length === 0) {
     return `<div style="padding:18px; text-align:center; color:var(--text-dim); font-size:13px;">Sin jugadores asignados en este bloque.</div>`;
   }
 
@@ -1703,6 +1708,40 @@ function renderRosterTable(list, raid) {
     })
     .join("");
 
+  const emptyRows = openSlots
+    .map((slot, idx) => {
+      const slotNum = list.length + idx + 1;
+      const recColor = getClassColor(slot.classKey);
+      const actionCell = store.isStaff()
+        ? `<button class="btn btn-sm btn-ice"
+              data-recruit-hint="${escapeHtml(slot.spec)}"
+              data-recruit-role="${escapeHtml(roleKey || "")}"
+              data-recruit-class="${escapeHtml(slot.classKey || "")}"
+              data-recruit-reason="${escapeHtml(slot.reason || "")}"
+              title="Reclutar del censo para este hueco">+ Reclutar</button>`
+        : `<span style="font-size:11.5px; color:var(--text-dim);">Abierto</span>`;
+
+      return `
+        <tr class="roster-empty-slot-row">
+          <td style="width:32px; color:var(--text-dim);">${slotNum}</td>
+          <td class="char-name-cell">
+            <span class="slot-open-label">Hueco libre</span>
+            <span class="player-sub">Recomendado</span>
+          </td>
+          <td><strong style="color:${recColor}; font-size:12.5px;">${escapeHtml(slot.spec)}</strong></td>
+          <td><span class="gs-badge slot-req-gs" title="GS mínimo recomendado">≥ ${formatGsShort(raid.min_gs)}</span></td>
+          <td><span class="slot-open-pill">Vacante</span></td>
+          <td><span class="slot-recommend-reason">${escapeHtml(slot.reason)}</span></td>
+          <td style="text-align:right;">
+            <div style="display:flex; gap:5px; align-items:center; justify-content:flex-end;">
+              ${actionCell}
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+
   return `
     <div style="overflow-x:auto;">
       <table class="roster-table">
@@ -1717,7 +1756,7 @@ function renderRosterTable(list, raid) {
             <th style="text-align:right;">Grupo / Acción</th>
           </tr>
         </thead>
-        <tbody>${rows}</tbody>
+        <tbody>${rows}${emptyRows}</tbody>
       </table>
     </div>
   `;
@@ -1818,6 +1857,16 @@ function bindRaidRoomEvents(raid, core) {
   document.getElementById("btn-webhook-discord")?.addEventListener("click", () => announceRaidWebhook(raid));
   document.getElementById("btn-edit-active-raid")?.addEventListener("click", () => openRaidModal(raid));
   document.getElementById("btn-recruit-from-census")?.addEventListener("click", () => openRecruitModal(raid));
+  document.querySelectorAll("[data-recruit-hint]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openRecruitModal(raid, {
+        spec: btn.dataset.recruitHint,
+        roleKey: btn.dataset.recruitRole,
+        classKey: btn.dataset.recruitClass,
+        reason: btn.dataset.recruitReason
+      });
+    });
+  });
 
   // Cambio de personaje en caja de inscripción -> actualiza opciones de spec
   const charSelect = document.getElementById("signup-char-select");
@@ -3151,16 +3200,36 @@ function openClaimModal() {
   });
 }
 
-function openRecruitModal(raid) {
+function openRecruitModal(raid, slotHint = null) {
   const already = new Set(
     store.signups.filter((s) => s.raid_id === raid.id).map((s) => s.char_name.toLowerCase())
   );
   const candidates = store.characters.filter((c) => !already.has(c.char_name.toLowerCase()));
 
+  if (slotHint) {
+    const score = (c) => {
+      let s = 0;
+      if (slotHint.classKey && c.class_key === slotHint.classKey) s += 100;
+      if (slotHint.roleKey && c.role === slotHint.roleKey) s += 30;
+      if (slotHint.spec && c.spec && slotHint.spec.toLowerCase().includes(c.spec.toLowerCase())) s += 200;
+      return s;
+    };
+    candidates.sort((a, b) => score(b) - score(a) || (b.gs || 0) - (a.gs || 0));
+  }
+
+  const hintBanner = slotHint
+    ? `<div style="padding:8px 11px; border-radius:8px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); font-size:12.5px;">
+         🎯 Hueco recomendado: <strong style="color:${getClassColor(slotHint.classKey)};">${escapeHtml(
+        slotHint.spec
+      )}</strong>${slotHint.reason ? ` — <span style="color:var(--text-muted);">${escapeHtml(slotHint.reason)}</span>` : ""}
+       </div>`
+    : "";
+
   openModal({
     title: `⚔️ Reclutar desde Censo -> ${raid.title}`,
     wide: true,
     bodyHtml: `
+      ${hintBanner}
       <input class="input" id="m-recruit-search" placeholder="Filtrar por nombre, jugador o clase..." />
       <div id="m-recruit-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:8px; max-height:420px; overflow-y:auto;"></div>
     `,

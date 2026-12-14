@@ -338,6 +338,575 @@ const INSTANCE_TEMPLATES = {
   }
 };
 
+// Recomendaciones por casilla según mecánicas y bufos (ICC 25N basado en ficha oficial World of Wanos)
+const RAID_SLOT_TEMPLATES = {
+  _default25: {
+    tank: [
+      { spec: "DK Sangre (Tank)", classKey: "deathknight", reason: "Main Tank · Garras Heladas + Cuerno de Invierno" },
+      { spec: "Pala Protección", classKey: "paladin", reason: "Off Tank · Sacrificio divino + Bendición de Reyes" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal de la Luz en Tanques + Maestría de Auras" },
+      { spec: "Sacer Disci", classKey: "priest", reason: "Escudos preventivos de banda + Supresión de dolor" },
+      { spec: "Dudu Árbol", classKey: "druid", reason: "HoTs en movimiento + Renacer / Estimular" },
+      { spec: "Chamán Resto", classKey: "shaman", reason: "Sanación en cadena + Ansia / Heroísmo" },
+      { spec: "Chamán Resto / Sacer Sagrado", classKey: "shaman", altClassKeys: ["priest"], reason: "Apoyo de curación en área y disipaciones" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo", classKey: "warlock", reason: "Pacto Demoníaco (+Poder hechizos) · Piedras e invocación" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Aura +10% PA · Redirección en pull" },
+      { spec: "Mago Arcano/Fuego", classKey: "mage", reason: "DPS ráfaga + Intelecto Arcano (+3% daño si Arcano)" },
+      { spec: "Mago Fuego", classKey: "mage", reason: "+5% crítico mágico en jefe + DPS sostenido" },
+      { spec: "Mago Fuego", classKey: "mage", reason: "Daño AoE en adds + Respaldo Intelecto" },
+      { spec: "Sacer Sombras", classKey: "priest", reason: "Reposición + Himno de esperanza (+3% golpe / +5% celeridad)" },
+      { spec: "Sacer Sombras / Brujo Afli", classKey: "priest", altClassKeys: ["warlock"], reason: "DPS + Himno o +13% daño mágico / Piedras" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Redirección + Disparo tranquilizante" },
+      { spec: "Dudu Pollo", classKey: "druid", reason: "+5% crítico hechizos +13% daño mágico · Estimular / Renacer" }
+    ],
+    melee: [
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Hender armadura (-20%) + Grito de batalla/orden" },
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño banda + Reposición + Bendiciones" },
+      { spec: "DK Profano", classKey: "deathknight", reason: "+13% daño mágico (Pesteador) + Zona antimagia" },
+      { spec: "Pícaro Combate", classKey: "rogue", reason: "+4% daño físico + Secretos del oficio + Cortes" },
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "Respaldo Bendiciones + Mano de salvación / Sacri" },
+      { spec: "Dudu Feral", classKey: "druid", reason: "+5% crítico melee + Off-tank backup + Renacer" },
+      { spec: "Pícaro Combate", classKey: "rogue", reason: "Alto daño unitarget + Secretos del oficio + Cortes" },
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Trauma (+30% sangrado) + Hender armadura" },
+      { spec: "DK Escarcha / Chamán Mejora", classKey: "deathknight", altClassKeys: ["shaman"], reason: "+20% celeridad melee (Garras Heladas / Tótem Viento)" }
+    ]
+  },
+  _default10: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Main/Off Tank · Bendición Reyes + Sacrificio divino" },
+      { spec: "DK Sangre (Tank)", classKey: "deathknight", reason: "Tanque + Garras Heladas / Cuerno de Invierno" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal de la Luz en Tanques + Maestría de Auras" },
+      { spec: "Chamán Resto / Sacer Disci", classKey: "shaman", altClassKeys: ["priest"], reason: "Ansia/Heroísmo + Curación banda o Escudos" }
+    ],
+    ranged: [
+      { spec: "Dudu Pollo / Brujo Demo", classKey: "druid", altClassKeys: ["warlock"], reason: "+13% daño mágico + Poder con hechizos / Renacer" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "+10% PA + Redirección + Disparo tranquilizante" },
+      { spec: "Mago Fuego / Sacer Sombras", classKey: "mage", altClassKeys: ["priest"], reason: "Intelecto / +3% golpe + Reposición / Control" }
+    ],
+    melee: [
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño general + Bendiciones + Mano de salvación" },
+      { spec: "DK Profano / Chamán Mejora", classKey: "deathknight", altClassKeys: ["shaman"], reason: "Ansia si falta en heals + Cortes / +13% mágico" },
+      { spec: "Guerrero Furia / Pícaro Combate", classKey: "warrior", altClassKeys: ["rogue"], reason: "Hender armadura o +4% daño físico + Secretos" }
+    ]
+  },
+  icc25n: {
+    tank: [
+      { spec: "DK Sangre (Tank)", classKey: "deathknight", reason: "Main Tank · Garras Heladas + Cuerno (Segador LK)" },
+      { spec: "Pala Protección", classKey: "paladin", reason: "Off Tank · Sacrificio divino + Bendición Reyes/Salvaguarda" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Prioridad Core · Señal en Tanques + Maestría Auras" },
+      { spec: "Sacer Disci", classKey: "priest", reason: "Cobertura de escudos (Infestar LK / Panzachancro)" },
+      { spec: "Dudu Árbol", classKey: "druid", reason: "Curación en movimiento · HoTs de banda + Renacer" },
+      { spec: "Chamán Resto", classKey: "shaman", reason: "Sanación en cadena + Ansia / Heroísmo" },
+      { spec: "Chamán Resto / Sacer Sagrado", classKey: "shaman", altClassKeys: ["priest"], reason: "Quinto heal de apoyo en área (Valithria / Reina)" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo", classKey: "warlock", reason: "Bufo de poder con hechizos (+SP) · Piedras e invocación" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Aura +10% PA · Redirección en pull/LK" },
+      { spec: "Mago Arcano/Fuego", classKey: "mage", reason: "DPS ráfaga + Intelecto + Control" },
+      { spec: "Mago Fuego", classKey: "mage", reason: "+5% crítico mágico + Daño sostenido" },
+      { spec: "Mago Fuego", classKey: "mage", reason: "Daño AoE (Val'kyr / mocos) + Respaldo Intelecto" },
+      { spec: "Sacer Sombras", classKey: "priest", reason: "Reposición / Himno de esperanza (+3% golpe / +5% celeridad)" },
+      { spec: "Sacer Sombras / Brujo Afli", classKey: "priest", altClassKeys: ["warlock"], reason: "DPS + Himno o Piedras de alma / +13% mágico" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Redirección + Disparo tranquilizante (Enfurecer)" },
+      { spec: "Dudu Pollo", classKey: "druid", reason: "+5% crítico spell + +13% daño mágico · Estimular / Renacer" }
+    ],
+    melee: [
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Hender armadura (-20%) + Grito de batalla/orden" },
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Reposición + Bendiciones" },
+      { spec: "DK Profano", classKey: "deathknight", reason: "Peste + +13% daño mágico (Pesteador de Ébano)" },
+      { spec: "Pícaro Combate", classKey: "rogue", reason: "+4% daño físico + Secretos del oficio + Cortes" },
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Reposición + Sacrificio divino" },
+      { spec: "Dudu Feral", classKey: "druid", reason: "+5% crítico melee + Off-tank backup + Renacer" },
+      { spec: "Pícaro Combate", classKey: "rogue", reason: "DPS unitarget alto + Secretos del oficio (Lady/LK)" },
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Trauma (+30% sangrado) + Hender armadura" },
+      { spec: "DK Escarcha / Chamán Mejora", classKey: "deathknight", altClassKeys: ["shaman"], reason: "+20% celeridad melee (Garras Heladas / Tótem Viento)" }
+    ]
+  },
+  icc25h: {
+    tank: [
+      { spec: "DK Sangre (Tank)", classKey: "deathknight", reason: "Main Tank · Segador de Almas (AMS / Sangre vampírica)" },
+      { spec: "Pala Protección", classKey: "paladin", reason: "Off Tank · Defensor candente + Sacrificio divino en Infestar" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal Tank 1 + Maestría de Auras en Reina/Sindragosa" },
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal Tank 2 + Sacrificio divino y Mano de protección" },
+      { spec: "Sacer Disci", classKey: "priest", reason: "Escudos obligatorios para Infestar LK 25H + Supresión" },
+      { spec: "Dudu Árbol", classKey: "druid", reason: "HoTs constantes en Reina/Sindragosa + Renacer" },
+      { spec: "Chamán Resto", classKey: "shaman", reason: "Ansia/Heroísmo + Tótem marea + Sanación en Valithria" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo", classKey: "warlock", reason: "Pacto Demoníaco (+SP) + Portal en Profano/LK" },
+      { spec: "Brujo Afli", classKey: "warlock", reason: "Daño sostenido en Val'kyr/LK + +13% mágico + Piedras" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Tranquilizante (Horror LK) + Trampa escarcha Val'kyr" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Aura +10% PA + Redirección en Bestias/Lady/LK" },
+      { spec: "Mago Fuego", classKey: "mage", reason: "DPS burst + Cubo de hielo en Sindragosa/Profanar" },
+      { spec: "Mago Fuego", classKey: "mage", reason: "Burst Val'kyr/adds + Intelecto Arcano" },
+      { spec: "Sacer Sombras", classKey: "priest", reason: "Dispersión en Profano/Sindragosa + Himnos + 3% hit" },
+      { spec: "Dudu Pollo", classKey: "druid", reason: "+5% crit spell +13% mágico + Tifón en Val'kyr/Bestias" },
+      { spec: "Chamán Ele / Mago Fuego", classKey: "shaman", altClassKeys: ["mage"], reason: "Respaldo Ansia + Tótems o burst Val'kyr" }
+    ],
+    melee: [
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Sacrificio divino + Stun Val'kyr" },
+      { spec: "DK Profano", classKey: "deathknight", reason: "Zona antimagia + +13% daño mágico + Cadenas Val'kyr" },
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Hender armadura (-20%) + Grito de orden en Infestar" },
+      { spec: "Pícaro Combate", classKey: "rogue", reason: "+4% daño físico + Secretos + Capa de sombras" },
+      { spec: "Dudu Feral", classKey: "druid", reason: "+5% crítico melee + Traumar + Renacer" },
+      { spec: "DK Escarcha / Pala Reprensión", classKey: "deathknight", altClassKeys: ["paladin"], reason: "Garras Heladas (+20% celeridad) o Sacrificio divino" },
+      { spec: "Pícaro Combate / Asesinato", classKey: "rogue", reason: "Daño puro unitarget en Profano/LK + Secretos" },
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Trauma (+30% sangrado) + Cortes en Lady" },
+      { spec: "Chamán Mejora / Pícaro", classKey: "shaman", altClassKeys: ["rogue"], reason: "Purgar en Lady + Tótem celeridad + Cortes" }
+    ]
+  },
+  icc10h: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Main/Off Tank · Sacrificio divino + Bendición de Reyes" },
+      { spec: "DK Sangre (Tank)", classKey: "deathknight", reason: "Segador de Almas LK + Garras Heladas (+20% celeridad)" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal en Tanques + Maestría de Auras (Reina/Sindragosa)" },
+      { spec: "Sacer Disci / Chamán Resto", classKey: "priest", altClassKeys: ["shaman"], reason: "Escudos para Infestar LK o Ansia/Heroísmo" }
+    ],
+    ranged: [
+      { spec: "Dudu Pollo / Brujo Demo", classKey: "druid", altClassKeys: ["warlock"], reason: "+13% daño mágico + Tifón Val'kyr / Renacer o +SP" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Tranquilizante (Horror LK) + Trampa escarcha + Redirección" },
+      { spec: "Chamán Ele / Mago Fuego", classKey: "shaman", altClassKeys: ["mage"], reason: "Ansia/Heroísmo (si no hay en heal) + Burst Val'kyr" }
+    ],
+    melee: [
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Stun en Val'kyr + Bendiciones" },
+      { spec: "DK Profano / Chamán Mejora", classKey: "deathknight", altClassKeys: ["shaman"], reason: "Cadenas Val'kyr / Cortes Lady o Ansia si falta" },
+      { spec: "Guerrero Furia / Pícaro Combate", classKey: "warrior", altClassKeys: ["rogue"], reason: "Hender armadura / +4% daño físico + Secretos" }
+    ]
+  },
+  rs25n: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Tanque Reino Físico (Halion) + Sacrificio divino" },
+      { spec: "DK Sangre (Tank) / Guerrero Prot", classKey: "deathknight", altClassKeys: ["warrior"], reason: "Tanque Reino Crepuscular (AMS / Supervivencia)" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal Tanque Físico + Limpiar combustión" },
+      { spec: "Pala Sagrado / Sacer Disci", classKey: "paladin", altClassKeys: ["priest"], reason: "Tanque Crepuscular + Disipar magia / Escudos" },
+      { spec: "Sacer Disci", classKey: "priest", reason: "Disipar en masa + Escudos en Combustión/Consumo" },
+      { spec: "Dudu Árbol", classKey: "druid", reason: "HoTs durante corte crepuscular + Quitar maldición" },
+      { spec: "Chamán Resto", classKey: "shaman", reason: "Ansia/Heroísmo + Limpiar espíritu + Cadenas" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo", classKey: "warlock", reason: "Pacto Demoníaco (+SP) + Portal en Reino Crepuscular" },
+      { spec: "Sacer Sombras", classKey: "priest", reason: "Disipar en masa + Himnos + +3% golpe hechizos" },
+      { spec: "Dudu Pollo", classKey: "druid", reason: "+13% daño mágico + Quitar maldición + Estimular" },
+      { spec: "Mago Fuego", classKey: "mage", reason: "Daño fuerte en Reino Crepuscular + Quitar maldición" },
+      { spec: "Mago Arcano/Fuego", classKey: "mage", reason: "DPS mágico + Intelecto Arcano + Bloque de hielo" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "DPS Físico (equilibrar corporeidad) + Redirección adds F1" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Aura +10% PA + Daño sostenido en Reino Físico" },
+      { spec: "Brujo Afli / Mago Fuego", classKey: "warlock", altClassKeys: ["mage"], reason: "DPS Crepuscular en movimiento (DoTs / instantáneos)" },
+      { spec: "Chamán Ele / Sacer Sombras", classKey: "shaman", altClassKeys: ["priest"], reason: "Tótem cólera + Respaldo Ansia en Fase 2/3" }
+    ],
+    melee: [
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Hender armadura + Daño clave en Reino Físico" },
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Limpiar combustión + Sacrificio divino" },
+      { spec: "Pícaro Combate", classKey: "rogue", reason: "+4% físico + Secretos + Capa sombras en corte" },
+      { spec: "Dudu Feral", classKey: "druid", reason: "+5% crítico melee + Traumar + Renacer" },
+      { spec: "DK Profano", classKey: "deathknight", reason: "Zona antimagia en corte crepuscular + +13% mágico" },
+      { spec: "DK Escarcha", classKey: "deathknight", reason: "Garras Heladas (+20% celeridad) + DPS Físico" },
+      { spec: "Pícaro Combate / Asesinato", classKey: "rogue", reason: "Alto DPS unitarget para igualar corporeidad" },
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Trauma (+30% sangrado) + Grito de orden" },
+      { spec: "Chamán Mejora / Pala Reprensión", classKey: "shaman", altClassKeys: ["paladin"], reason: "Tótem viento + Purgar o Limpiar magia" }
+    ]
+  },
+  rs10n: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Tanque Reino Físico (Halion) + Sacrificio divino" },
+      { spec: "DK Sangre (Tank)", classKey: "deathknight", reason: "Tanque Reino Crepuscular + Garras Heladas" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Heal en Reino Físico + Limpiar combustión" },
+      { spec: "Chamán Resto / Sacer Disci", classKey: "shaman", altClassKeys: ["priest"], reason: "Ansia/Heroísmo en F3 + Disipar en Crepuscular" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo / Dudu Pollo", classKey: "warlock", altClassKeys: ["druid"], reason: "DPS mágico en Reino Crepuscular + +13% / +SP" },
+      { spec: "Mago Fuego / Sacer Sombras", classKey: "mage", altClassKeys: ["priest"], reason: "DPS Crepuscular + Intelecto o Disipar en masa" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "DPS en Reino Físico (corporeidad) + Redirección adds" }
+    ],
+    melee: [
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Limpiar magia + Bendiciones" },
+      { spec: "Guerrero Furia / Pícaro Combate", classKey: "warrior", altClassKeys: ["rogue"], reason: "DPS alto en Reino Físico + Hender / +4% físico" },
+      { spec: "DK Profano / Chamán Mejora", classKey: "deathknight", altClassKeys: ["shaman"], reason: "Zona antimagia / Ansia en Reino Físico" }
+    ]
+  },
+  toc25h: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Adds en Anub'arak F1/F3 (Bloqueo) + Campeones" },
+      { spec: "DK Sangre (Tank) / Guerrero Prot", classKey: "deathknight", altClassKeys: ["warrior"], reason: "Main Tank Anub'arak + Tanque Valkyr Gemela" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal en Tanques + Maestro de Auras en Anub F3" },
+      { spec: "Pala Sagrado / Sacer Disci", classKey: "paladin", altClassKeys: ["priest"], reason: "Curación directa a objetivos de Penetración de frío" },
+      { spec: "Sacer Disci", classKey: "priest", reason: "Escudos en Penetración de frío y Gemelas" },
+      { spec: "Dudu Árbol", classKey: "druid", reason: "HoTs medidos en Anub F3 (mantener vida justa)" },
+      { spec: "Chamán Resto", classKey: "shaman", reason: "Ansia/Heroísmo en Bestias/Anub + Tótem sanación F3" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo", classKey: "warlock", reason: "+Poder hechizos + Miedo/Desterrar en Campeones" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Tranquilizante + Trampa escarcha (Campeones / Anub)" },
+      { spec: "Mago Arcano/Fuego", classKey: "mage", reason: "Polimorfia + Robar hechizo en Campeones + Burst" },
+      { spec: "Mago Fuego", classKey: "mage", reason: "Control de adds + DPS en Gemelas" },
+      { spec: "Sacer Sombras", classKey: "priest", reason: "Disipar en masa en Campeones + Himnos + 3% hit" },
+      { spec: "Dudu Pollo", classKey: "druid", reason: "+13% daño mágico + Ciclón/Raíces en Campeones" },
+      { spec: "Brujo Afli / Mago", classKey: "warlock", altClassKeys: ["mage"], reason: "Multidot en Jaraxxus / Gemelas" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Kiteo / Soak de orbes en Gemelas + Redirección" },
+      { spec: "Chamán Ele / Sacer Sombras", classKey: "shaman", altClassKeys: ["priest"], reason: "Purgar en Campeones + Cortes de viento" }
+    ],
+    melee: [
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Hender armadura + Desarmar/Cortes en Campeones" },
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Arrepentimiento/Limpiar en Campeones" },
+      { spec: "DK Profano", classKey: "deathknight", reason: "Atracción letal + Cadenas de hielo en Campeones" },
+      { spec: "Pícaro Combate", classKey: "rogue", reason: "+4% físico + Cortes curadores + Veneno ralentizador" },
+      { spec: "Dudu Feral", classKey: "druid", reason: "+5% crítico melee + Traumar + Renacer" },
+      { spec: "Pícaro Combate / Asesinato", classKey: "rogue", reason: "Control / Cortes en Campeones + Burst Gemelas" },
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Trauma + Intercepción en adds" },
+      { spec: "DK Escarcha", classKey: "deathknight", reason: "Garras Heladas + Ralentizar adds en Anub" },
+      { spec: "Chamán Mejora / Pala Reprensión", classKey: "shaman", altClassKeys: ["paladin"], reason: "Purgar en Jaraxxus/Campeones + Tótem viento" }
+    ]
+  },
+  toc10h: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Tanque Adds Anub'arak + Mano de protección en F3" },
+      { spec: "DK Sangre (Tank)", classKey: "deathknight", reason: "Main Tank Anub'arak / Gemelas + Garras Heladas" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal Tanques + Curar Penetración de frío en F3" },
+      { spec: "Chamán Resto / Sacer Disci", classKey: "shaman", altClassKeys: ["priest"], reason: "Ansia/Heroísmo o Escudos + Disipar Campeones" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo / Dudu Pollo", classKey: "warlock", altClassKeys: ["druid"], reason: "CC Campeones (Miedo/Ciclón) + +13% mágico" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Tranquilizante + Trampa hielo en Anub/Campeones" },
+      { spec: "Mago Fuego / Sacer Sombras", classKey: "mage", altClassKeys: ["priest"], reason: "Polimorfia/Robar hechizo o Disipar en masa" }
+    ],
+    melee: [
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Arrepentimiento + Limpiar magia" },
+      { spec: "Pícaro Combate / Guerrero Furia", classKey: "rogue", altClassKeys: ["warrior"], reason: "Cortes curadores en Campeones + Desarmar/Hender" },
+      { spec: "DK Profano / Chamán Mejora", classKey: "deathknight", altClassKeys: ["shaman"], reason: "Atracción letal / Purgar + Ansia si falta" }
+    ]
+  },
+  voa25: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Rotación de marcas (Mordedura congelante) en Toravon" },
+      { spec: "DK Sangre (Tank) / Guerrero Prot", classKey: "deathknight", altClassKeys: ["warrior"], reason: "Relevo de taunt a 3–4 marcas en Toravon" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal en Tanques ante daño creciente de Toravon" },
+      { spec: "Sacer Disci / Sagrado", classKey: "priest", reason: "Curación en área (Ventisca / Koralon)" },
+      { spec: "Dudu Árbol", classKey: "druid", reason: "HoTs constantes en banda ante AoE de escarcha" },
+      { spec: "Chamán Resto", classKey: "shaman", reason: "Ansia/Heroísmo al pull + Sanación en cadena" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo", classKey: "warlock", reason: "Pacto Demoníaco (+SP) + Limpiar orbes heladas" },
+      { spec: "Mago Fuego/Arcano", classKey: "mage", reason: "Intelecto Arcano + Burst rápido a orbes heladas" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "+10% PA + Cambio rápido a orbes heladas" },
+      { spec: "Sacer Sombras", classKey: "priest", reason: "Entereza + Reposición + Daño a orbes" },
+      { spec: "Dudu Pollo", classKey: "druid", reason: "+13% daño mágico + +5% crítico hechizos" },
+      { spec: "Chamán Ele", classKey: "shaman", reason: "Tótem cólera + Respaldo Heroísmo" },
+      { spec: "Mago / Brujo (Loot clase)", classKey: "mage", altClassKeys: ["warlock"], reason: "DPS rango adicional + cobertura de orbes" },
+      { spec: "Cazador (Loot clase)", classKey: "hunter", reason: "Redirección en pull + DPS constante" },
+      { spec: "Sacer / Dudu Pollo (Loot clase)", classKey: "priest", altClassKeys: ["druid"], reason: "Variedad de clases para reparto de tier/PvP" },
+      { spec: "Caster Ranged (Loot clase)", classKey: "warlock", altClassKeys: ["mage", "shaman"], reason: "Remate rápido de orbes en Toravon" }
+    ],
+    melee: [
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Hender armadura + Grito (loot de Guerrero)" },
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Bendiciones (loot de Paladín)" },
+      { spec: "DK Profano / Escarcha", classKey: "deathknight", reason: "+13% mágico o Garras Heladas (loot de DK)" },
+      { spec: "Pícaro Combate", classKey: "rogue", reason: "+4% daño físico + Secretos (loot de Pícaro)" },
+      { spec: "Dudu Feral", classKey: "druid", reason: "+5% crítico melee + Renacer (loot de Druida)" },
+      { spec: "Chamán Mejora", classKey: "shaman", reason: "Tótem viento + Daño rápido (loot de Chamán)" },
+      { spec: "Pala Reprensión / Guerrero", classKey: "paladin", altClassKeys: ["warrior"], reason: "DPS melee sostenido en jefe" },
+      { spec: "Pícaro / DK", classKey: "rogue", altClassKeys: ["deathknight"], reason: "Alto DPS en carrera de Ventisca" },
+      { spec: "Melee Flex (Loot clase)", classKey: "warrior", altClassKeys: ["rogue", "deathknight"], reason: "Completar daño físico antes de stacks altos" }
+    ]
+  },
+  voa10: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Rotación de marcas en Toravon + Reyes" },
+      { spec: "DK Sangre (Tank) / Dudu Oso", classKey: "deathknight", altClassKeys: ["druid"], reason: "Relevo de taunt cada 3–4 marcas" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Curación de Tanques en Toravon" },
+      { spec: "Chamán Resto / Dudu Árbol", classKey: "shaman", altClassKeys: ["druid"], reason: "Ansia/Heroísmo + Curación en área" }
+    ],
+    ranged: [
+      { spec: "Mago Fuego/Arcano", classKey: "mage", reason: "Intelecto + Burst a orbes heladas" },
+      { spec: "Brujo Demo / Dudu Pollo", classKey: "warlock", altClassKeys: ["druid"], reason: "+SP / +13% mágico + Ranged para orbes" },
+      { spec: "Cazador Puntería / Sacer Sombras", classKey: "hunter", altClassKeys: ["priest"], reason: "Daño a orbes + Redirección o Entereza" }
+    ],
+    melee: [
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Bendición" },
+      { spec: "Guerrero Furia / Pícaro Combate", classKey: "warrior", altClassKeys: ["rogue"], reason: "Hender armadura o +4% daño físico" },
+      { spec: "DK Profano / Chamán Mejora", classKey: "deathknight", altClassKeys: ["shaman"], reason: "Garras/Tótem + Ansia si falta" }
+    ]
+  },
+  onyxia25: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Main Tank Onyxia + Control rápido de crías" },
+      { spec: "DK Sangre (Tank) / Guerrero Prot", classKey: "deathknight", altClassKeys: ["warrior"], reason: "Off-Tank crías + Guardia del Norte/Sur en F2" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal Tanque + Aura resistencia fuego" },
+      { spec: "Sacer Disci / Sagrado", classKey: "priest", reason: "Escudos/Curación durante Aliento profundo y Miedo F3" },
+      { spec: "Dudu Árbol", classKey: "druid", reason: "HoTs en movimiento al esquivar Aliento F2" },
+      { spec: "Chamán Resto", classKey: "shaman", reason: "Ansia en Fase 2/3 + Tótem Estremecedor (Miedo F3)" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo", classKey: "warlock", reason: "Pacto Demoníaco (+SP) + AoE Semillas a crías F2" },
+      { spec: "Mago Fuego/Arcano", classKey: "mage", reason: "DPS clave mientras Onyxia vuela en F2" },
+      { spec: "Mago Fuego", classKey: "mage", reason: "Explosión AoE crías + Daño en el aire F2" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Daño físico en el aire F2 + Redirección en F3" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "+10% PA + Trampa explosiva crías" },
+      { spec: "Sacer Sombras", classKey: "priest", reason: "Abrasamiento mental en crías + DoTs en F2" },
+      { spec: "Dudu Pollo", classKey: "druid", reason: "+13% mágico + Lluvia de estrellas en F2" },
+      { spec: "Brujo Afli / Chamán Ele", classKey: "warlock", altClassKeys: ["shaman"], reason: "DPS sostenido en F2 + Respaldo Ansia" },
+      { spec: "Mago / Cazador", classKey: "mage", altClassKeys: ["hunter"], reason: "Acelerar Fase 2 aérea (evitar alientos)" },
+      { spec: "Ranged Flex", classKey: "warlock", altClassKeys: ["hunter", "mage"], reason: "DPS distancia para bajarla rápido en Fase 2" }
+    ],
+    melee: [
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Ira rabiosa (inmune Miedo F3) + Hender armadura" },
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + AoE Tormenta divina a crías" },
+      { spec: "DK Profano", classKey: "deathknight", reason: "Muerte y descomposición + Peste en crías F2" },
+      { spec: "Pícaro Combate", classKey: "rogue", reason: "Aluvión de acero en crías + +4% daño físico" },
+      { spec: "Dudu Feral", classKey: "druid", reason: "+5% crítico melee + Flagelo en crías" },
+      { spec: "Guerrero Furia / Armas", classKey: "warrior", reason: "Rajar/Torbellino en crías + Trauma" },
+      { spec: "DK Escarcha", classKey: "deathknight", reason: "Explosión aullante AoE a crías + Garras Heladas" },
+      { spec: "Chamán Mejora", classKey: "shaman", reason: "Tótem Estremecedor en F3 + Nova de fuego" },
+      { spec: "Melee Flex", classKey: "paladin", altClassKeys: ["rogue", "deathknight"], reason: "Limpieza de Guardias y crías en F2/F3" }
+    ]
+  },
+  onyxia10: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Tanque principal + Consagración para crías F2" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado / Dudu Árbol", classKey: "paladin", altClassKeys: ["druid"], reason: "Curación Tanque + Aura fuego" },
+      { spec: "Chamán Resto / Sacer Disci", classKey: "shaman", altClassKeys: ["priest"], reason: "Ansia/Heroísmo + Tótem Estremecedor (Miedo F3)" }
+    ],
+    ranged: [
+      { spec: "Mago Fuego/Arcano", classKey: "mage", reason: "DPS aéreo en Fase 2 + AoE crías" },
+      { spec: "Brujo Demo / Dudu Pollo", classKey: "warlock", altClassKeys: ["druid"], reason: "AoE crías + Daño en Fase 2 aérea" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "DPS aéreo en F2 + Redirección en F3" },
+      { spec: "Sacer Sombras / Chamán Ele", classKey: "priest", altClassKeys: ["shaman"], reason: "Abrasamiento crías + Tótem Estremecedor/Ansia" }
+    ],
+    melee: [
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Limpieza crías F2" },
+      { spec: "DK Profano / Escarcha", classKey: "deathknight", reason: "AoE crías (Muerte y desc.) + Garras/Peste" },
+      { spec: "Guerrero Furia / Pícaro Combate", classKey: "warrior", altClassKeys: ["rogue"], reason: "Inmune Miedo F3 / Aluvión en crías" }
+    ]
+  },
+  eoe25: {
+    tank: [
+      { spec: "DK Sangre (Tank) / Pala Prot", classKey: "deathknight", altClassKeys: ["paladin"], reason: "Tanque único Malygos + Aliento Arcano en F1" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal Tanque en F1 + Maestría Auras en Vórtice" },
+      { spec: "Dudu Árbol", classKey: "druid", reason: "HoTs ideales durante Vórtice y F2 burbujas" },
+      { spec: "Sacer Disci / Sagrado", classKey: "priest", reason: "Escudos y sanación en grupo tras Vórtice" },
+      { spec: "Chamán Resto", classKey: "shaman", reason: "Ansia/Heroísmo en Chispa de poder F1" },
+      { spec: "Healer Apoyo (Sacer / Chamán)", classKey: "priest", altClassKeys: ["shaman", "druid"], reason: "Estabilizar banda en F1 y transición a F2" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo", classKey: "warlock", reason: "Pacto Demoníaco (+SP) + Burn en Chispa F1" },
+      { spec: "Mago Fuego/Arcano", classKey: "mage", reason: "Intelecto + Burst en Chispas de poder F1" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "+10% PA + Disparo a Señores del Nexo F2" },
+      { spec: "Sacer Sombras", classKey: "priest", reason: "Reposición + DoTs en Vástagos F2" },
+      { spec: "Dudu Pollo", classKey: "druid", reason: "+13% daño mágico + Tifón/Fuego estelar en F1" },
+      { spec: "DK / Mago / Cazador (Ranged)", classKey: "mage", altClassKeys: ["hunter", "warlock"], reason: "Bajar discos en Fase 2 rápido" },
+      { spec: "Ranged Burst", classKey: "hunter", altClassKeys: ["warlock"], reason: "Evitar segundo Vórtice quemando F1" },
+      { spec: "Ranged Caster", classKey: "mage", altClassKeys: ["priest"], reason: "Daño sobre Vástagos voladores en F2" },
+      { spec: "Ranged Caster", classKey: "warlock", altClassKeys: ["shaman"], reason: "Apoyo daño mágico con Chispas" },
+      { spec: "Ranged Flex", classKey: "hunter", altClassKeys: ["mage", "druid"], reason: "Fase 1 rápida y control F2 (F3 todos en draco)" }
+    ],
+    melee: [
+      { spec: "DK Profano / Escarcha", classKey: "deathknight", reason: "Atracción letal para juntar Chispas de poder F1" },
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Stun a Chispas en F1" },
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Hender armadura + Grito en F1" },
+      { spec: "Pícaro Combate", classKey: "rogue", reason: "+4% físico + Secretos en F1/F2" },
+      { spec: "Dudu Feral", classKey: "druid", reason: "+5% crítico melee + Renacer" },
+      { spec: "DK / Pala / Pícaro", classKey: "deathknight", altClassKeys: ["paladin", "rogue"], reason: "Atracción/Ralentizar Chispas y burst F1" },
+      { spec: "Guerrero / Pícaro", classKey: "warrior", altClassKeys: ["rogue"], reason: "Subir a discos rápido en F2" },
+      { spec: "Chamán Mejora", classKey: "shaman", reason: "Tótem viento + Respaldo Ansia en F1" },
+      { spec: "Melee Flex", classKey: "paladin", altClassKeys: ["warrior", "deathknight"], reason: "DPS en F1 (en F3 todos usan dragones 1-1-2-3)" }
+    ]
+  },
+  eoe10: {
+    tank: [
+      { spec: "Pala Protección / DK Sangre", classKey: "paladin", altClassKeys: ["deathknight"], reason: "Tanque único Malygos + F1 Chispas" }
+    ],
+    healer: [
+      { spec: "Dudu Árbol / Pala Sagrado", classKey: "druid", altClassKeys: ["paladin"], reason: "HoTs en Vórtice + Curar Tanque" },
+      { spec: "Chamán Resto / Sacer Disci", classKey: "shaman", altClassKeys: ["priest"], reason: "Ansia/Heroísmo en Chispa F1 + Escudos" }
+    ],
+    ranged: [
+      { spec: "Mago / Brujo Demo", classKey: "mage", altClassKeys: ["warlock"], reason: "Burst Chispas F1 + Discos F2" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Daño constante en Vástagos voladores F2" },
+      { spec: "Dudu Pollo / Sacer Sombras", classKey: "druid", altClassKeys: ["priest"], reason: "+13% mágico + Daño en movimiento Vórtice" },
+      { spec: "Ranged Flex", classKey: "warlock", altClassKeys: ["mage", "shaman"], reason: "Acelerar Fase 1 y 2 antes de dragones F3" }
+    ],
+    melee: [
+      { spec: "DK Profano / Escarcha", classKey: "deathknight", reason: "Atracción letal para juntar Chispas de poder F1" },
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Stun Chispas F1" },
+      { spec: "Guerrero Furia / Pícaro", classKey: "warrior", altClassKeys: ["rogue"], reason: "Hender armadura / +4% físico en F1" }
+    ]
+  },
+  os25: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Main Tank Sartharion + Sacrificio divino en Alientos" },
+      { spec: "DK Sangre (Tank) / Dudu Oso", classKey: "deathknight", altClassKeys: ["druid"], reason: "Off-Tank 3 Dragones (Tenebron/Shadron/Vesperon) + Crías" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal Tanque Sartharion + Aura resistencia fuego" },
+      { spec: "Sacer Disci", classKey: "priest", reason: "Escudos en Aliento/Muros de lava + Disipar" },
+      { spec: "Dudu Árbol", classKey: "druid", reason: "HoTs dentro de portal crepuscular + Renacer" },
+      { spec: "Chamán Resto", classKey: "shaman", reason: "Ansia/Heroísmo al pull (zerg/burst 1er dragón)" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo", classKey: "warlock", reason: "Pacto Demoníaco (+SP) + Burst al 1er dragón" },
+      { spec: "Mago Fuego/Arcano", classKey: "mage", reason: "DPS explosivo para quemar dragones rápido" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "Redirección dragones/elementales al Off-Tank" },
+      { spec: "Dudu Pollo", classKey: "druid", reason: "+13% mágico + +5% crítico + Estimular" },
+      { spec: "Sacer Sombras", classKey: "priest", reason: "+3% golpe + Himno + Daño sostenido" },
+      { spec: "Mago / Brujo", classKey: "mage", altClassKeys: ["warlock"], reason: "Burst unitarget antes de que bajen los demás dragones" },
+      { spec: "Cazador Puntería", classKey: "hunter", reason: "+10% PA + Redirección adds" },
+      { spec: "Chamán Ele / Sacer", classKey: "shaman", altClassKeys: ["priest"], reason: "Tótem cólera + Respaldo Lust" },
+      { spec: "Ranged Burst", classKey: "warlock", altClassKeys: ["mage"], reason: "DPS máximo en carrera 3D" },
+      { spec: "Ranged Flex", classKey: "mage", altClassKeys: ["hunter"], reason: "Limpieza portal / elementales de fuego" }
+    ],
+    melee: [
+      { spec: "Guerrero Furia", classKey: "warrior", reason: "Hender armadura + Burst 1er dragón" },
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Sacrificio divino en Alientos" },
+      { spec: "DK Profano", classKey: "deathknight", reason: "Zona antimagia en Alientos + +13% mágico" },
+      { spec: "Pícaro Combate", classKey: "rogue", reason: "+4% daño físico + Secretos + Capa sombras" },
+      { spec: "Dudu Feral", classKey: "druid", reason: "+5% crítico melee + Traumar + Renacer" },
+      { spec: "Pala Reprensión / DK", classKey: "paladin", altClassKeys: ["deathknight"], reason: "DPS burst + Manos salvación" },
+      { spec: "Pícaro / Guerrero", classKey: "rogue", altClassKeys: ["warrior"], reason: "Daño unitarget a dragones" },
+      { spec: "DK Escarcha", classKey: "deathknight", reason: "Garras Heladas + AoE crías" },
+      { spec: "Chamán Mejora", classKey: "shaman", reason: "Tótem viento + Purgar escudos" }
+    ]
+  },
+  os10: {
+    tank: [
+      { spec: "Pala Protección", classKey: "paladin", reason: "Tanque Sartharion + Aura fuego / Sacrificio divino" },
+      { spec: "DK Sangre (Tank) / Dudu Oso", classKey: "deathknight", altClassKeys: ["druid"], reason: "Off-Tank dragones y elementales (o zerg 3D)" }
+    ],
+    healer: [
+      { spec: "Pala Sagrado", classKey: "paladin", reason: "Curación Tanque + Resistencia fuego" },
+      { spec: "Chamán Resto / Sacer Disci", classKey: "shaman", altClassKeys: ["priest"], reason: "Ansia/Heroísmo al pull (clave para Zerg 3D)" }
+    ],
+    ranged: [
+      { spec: "Brujo Demo / Dudu Pollo", classKey: "warlock", altClassKeys: ["druid"], reason: "Burst mágico máximo en Sartharion 3D" },
+      { spec: "Mago Fuego/Arcano", classKey: "mage", reason: "Intelecto + Burst rápido en 3D" },
+      { spec: "Cazador Puntería / Sacer Sombras", classKey: "hunter", altClassKeys: ["priest"], reason: "Redirección / +10% PA o +3% golpe" }
+    ],
+    melee: [
+      { spec: "Pala Reprensión", classKey: "paladin", reason: "+3% daño + Sacrificio divino" },
+      { spec: "Guerrero Furia / Pícaro Combate", classKey: "warrior", altClassKeys: ["rogue"], reason: "Hender armadura o +4% físico + Secretos" },
+      { spec: "DK Profano / Chamán Mejora", classKey: "deathknight", altClassKeys: ["shaman"], reason: "Zona antimagia / Tótem viento + Lust" }
+    ]
+  }
+};
+
+// Alias para variantes Normal/Heroico/Ulduar/Naxx que comparten estructura base de 25 o 10 jugadores
+RAID_SLOT_TEMPLATES.icc10n = RAID_SLOT_TEMPLATES.icc10h;
+RAID_SLOT_TEMPLATES.rs25h = RAID_SLOT_TEMPLATES.rs25n;
+RAID_SLOT_TEMPLATES.rs10h = RAID_SLOT_TEMPLATES.rs10n;
+RAID_SLOT_TEMPLATES.toc25n = RAID_SLOT_TEMPLATES.toc25h;
+RAID_SLOT_TEMPLATES.toc10n = RAID_SLOT_TEMPLATES.toc10h;
+RAID_SLOT_TEMPLATES.ulduar25 = {
+  ...RAID_SLOT_TEMPLATES._default25,
+  healer: [
+    { spec: "Pala Sagrado", classKey: "paladin", reason: "Señal Tanques (Algalon / Mimiron / Thorim) + Auras" },
+    { spec: "Sacer Disci", classKey: "priest", reason: "Escudos en Big Bang Algalon / Decimación XT" },
+    { spec: "Dudu Árbol", classKey: "druid", reason: "HoTs en Hodir/Freya/Mimiron + Renacer" },
+    { spec: "Chamán Resto", classKey: "shaman", reason: "Ansia/Heroísmo + Tótem descarga tierra (Yogg/Freya)" },
+    { spec: "Sacer Sagrado / Chamán Resto", classKey: "priest", altClassKeys: ["shaman"], reason: "Sanación banda en área (Vezax sin maná / Algalon)" }
+  ]
+};
+RAID_SLOT_TEMPLATES.ulduar10 = RAID_SLOT_TEMPLATES._default10;
+RAID_SLOT_TEMPLATES.naxx25 = {
+  ...RAID_SLOT_TEMPLATES._default25,
+  ranged: [
+    ...RAID_SLOT_TEMPLATES._default25.ranged.slice(0, 7),
+    { spec: "Cazador Puntería", classKey: "hunter", reason: "Tranquilizante + Kiting adds en Gluth/Razuvio" },
+    { spec: "Dudu Pollo / Mago", classKey: "druid", altClassKeys: ["mage"], reason: "Quitar maldición en Noth/Sapphiron + +13% mágico" }
+  ]
+};
+RAID_SLOT_TEMPLATES.naxx10 = RAID_SLOT_TEMPLATES._default10;
+RAID_SLOT_TEMPLATES.custom = RAID_SLOT_TEMPLATES._default25;
+
+function getRecommendedOpenSlots(instanceKey, roleKey, assignedPlayers = [], targetCap = 0) {
+  const missingCount = Math.max(0, targetCap - assignedPlayers.length);
+  if (missingCount === 0) return [];
+
+  const tpl = RAID_SLOT_TEMPLATES[instanceKey] || (targetCap <= 3 ? RAID_SLOT_TEMPLATES._default10 : RAID_SLOT_TEMPLATES._default25);
+  let pool = (tpl[roleKey] || []).map((item) => ({ ...item }));
+
+  const genericPad = {
+    tank: { spec: "Tanque Principal / Off-Tank", classKey: "none", reason: "Supervivencia y control de amenazas" },
+    healer: { spec: "Sanador de Banda / Apoyo", classKey: "none", reason: "Cobertura de curación y disipaciones" },
+    ranged: { spec: "DPS Ranged (Caster / Cazador)", classKey: "none", reason: "Daño a distancia y control de mecánicas" },
+    melee: { spec: "DPS Melee (Cuerpo a cuerpo)", classKey: "none", reason: "Daño cuerpo a cuerpo e interrupciones" }
+  };
+  while (pool.length < targetCap) {
+    pool.push({ ...genericPad[roleKey] });
+  }
+
+  const usedSlotIndices = new Set();
+  const unmatchedPlayers = [];
+
+  for (const p of assignedPlayers) {
+    const pSpec = (p.spec || "").toLowerCase();
+    let matchIdx = pool.findIndex((slot, idx) => {
+      if (usedSlotIndices.has(idx)) return false;
+      const specs = slot.spec.split("/").map((s) => s.trim().toLowerCase());
+      return specs.some((sp) => pSpec === sp || (sp.length > 4 && pSpec.includes(sp)));
+    });
+    if (matchIdx < 0) {
+      matchIdx = pool.findIndex((slot, idx) => {
+        if (usedSlotIndices.has(idx)) return false;
+        const classes = [slot.classKey, ...(slot.altClassKeys || [])];
+        return classes.includes(p.class_key);
+      });
+    }
+    if (matchIdx >= 0) {
+      usedSlotIndices.add(matchIdx);
+    } else {
+      unmatchedPlayers.push(p);
+    }
+  }
+
+  for (let i = 0; i < unmatchedPlayers.length; i++) {
+    for (let idx = pool.length - 1; idx >= 0; idx--) {
+      if (!usedSlotIndices.has(idx)) {
+        usedSlotIndices.add(idx);
+        break;
+      }
+    }
+  }
+
+  const openSlots = [];
+  for (let idx = 0; idx < pool.length && openSlots.length < missingCount; idx++) {
+    if (!usedSlotIndices.has(idx)) {
+      openSlots.push(pool[idx]);
+    }
+  }
+  while (openSlots.length < missingCount) {
+    openSlots.push({ ...genericPad[roleKey] });
+  }
+  return openSlots;
+}
+
 const APP_ROLES_INFO = {
   admin: {
     label: "Guild Master / Admin",
