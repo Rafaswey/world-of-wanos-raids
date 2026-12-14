@@ -382,7 +382,12 @@ function renderBadgesAndBanner() {
   const selectedRaid = store.raids.find((r) => r.id === state.selectedRaidId);
   const tpl = selectedRaid ? INSTANCE_TEMPLATES[selectedRaid.instance_key] : null;
   document.getElementById("nav-raid-badge").textContent = tpl ? tpl.short : "Raid";
-  document.getElementById("nav-count-chars").textContent = store.characters.length;
+  const pendingClaimsCount = store.isCensusEditor()
+    ? store.claimRequests.filter((r) => r.status === "pending").length
+    : 0;
+  document.getElementById("nav-count-chars").textContent = pendingClaimsCount
+    ? `${store.characters.length} · 📩${pendingClaimsCount}`
+    : String(store.characters.length);
 
   const newRaidBtn = document.getElementById("btn-new-raid");
   if (newRaidBtn) {
@@ -1957,14 +1962,93 @@ function renderRosterView() {
         .join("")
     : `<p style="font-size:13px; color:var(--text-muted);">No tienes PJs vinculados todavía. Crea uno nuevo o reclama tus fichas del censo.</p>`;
 
+  const myPendingClaims = store.profile
+    ? store.claimRequests.filter(
+        (r) => r.requester_profile_id === store.profile.id && r.status === "pending"
+      )
+    : [];
+
+  const allPendingClaims = store.isCensusEditor()
+    ? store.claimRequests.filter((r) => r.status === "pending")
+    : [];
+
+  const adminClaimsPanelHtml = allPendingClaims.length
+    ? `
+      <div class="panel-card" style="border-color: rgba(255, 209, 0, 0.55); background: linear-gradient(135deg, rgba(255, 209, 0, 0.08), var(--bg-card));">
+        <h3 style="margin-bottom:8px;">📩 Solicitudes de Reclamación Pendientes (${allPendingClaims.length})</h3>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
+          Comprueba que el usuario de Discord corresponde con la ficha solicitada antes de aprobar.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${allPendingClaims
+            .map((req) => {
+              const targetChars = store.characters
+                .filter((c) => c.player_name === req.player_name)
+                .map((c) => `<span style="color:${getClassColor(c.class_key)}">${escapeHtml(c.char_name)}</span>`)
+                .join(", ");
+              return `
+                <div class="char-row" style="background: rgba(10, 15, 26, 0.75);">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    ${
+                      req.requester_avatar_url
+                        ? `<img class="user-avatar" style="width:32px; height:32px;" src="${escapeHtml(
+                            req.requester_avatar_url
+                          )}" alt="" />`
+                        : `<div class="user-avatar" style="width:32px; height:32px; font-size:12px;">${escapeHtml(
+                            req.requester_discord_name.slice(0, 2).toUpperCase()
+                          )}</div>`
+                    }
+                    <div>
+                      <strong>${escapeHtml(req.requester_discord_name)}</strong>
+                      <span style="color:var(--text-muted); font-size:12.5px;"> solicita vincular la ficha de </span>
+                      <strong style="color:var(--gold);">${escapeHtml(req.player_name)}</strong>
+                      <span style="display:block; font-size:11.5px; color:var(--text-dim);">PJs: ${targetChars || "—"}</span>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-sm btn-success" data-approve-claim="${escapeHtml(req.id)}">✅ Aprobar</button>
+                    <button class="btn btn-sm btn-danger" data-reject-claim="${escapeHtml(req.id)}">❌ Rechazar</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      </div>
+    `
+    : "";
+
+  const myPendingHtml = myPendingClaims.length
+    ? `
+      <div style="display:flex; flex-direction:column; gap:6px; margin-top:10px;">
+        ${myPendingClaims
+          .map(
+            (req) => `
+          <div class="officer-note-strip" style="background:rgba(56, 189, 248, 0.1); border-color:rgba(56, 189, 248, 0.45); color:#bae6fd;">
+            <span>⏳ <strong>Solicitud pendiente:</strong> esperando validación de un Coronel / Admin para vincular la ficha de <strong>${escapeHtml(
+              req.player_name
+            )}</strong>.</span>
+            <button class="btn btn-sm" data-cancel-claim="${escapeHtml(req.id)}">Cancelar</button>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `
+    : "";
+
   container.innerHTML = `
+    ${adminClaimsPanelHtml}
+
     <div class="panel-card">
       <div class="section-toolbar" style="margin-bottom:10px;">
         <h3 style="margin:0;">🧙 Mis Personajes (${myChars.length})</h3>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           ${
             store.isGuildMember()
-              ? `<button class="btn btn-ice btn-sm" id="btn-claim-census">🔗 Reclamar PJ del Censo</button>
+              ? `<button class="btn btn-ice btn-sm" id="btn-claim-census">${
+                  store.isCensusEditor() ? "🔗 Reclamar / Vincular Ficha" : "📩 Solicitar mi Ficha del Censo"
+                }</button>
                  <button class="btn btn-gold btn-sm" id="btn-add-char">+ Nuevo PJ</button>`
               : `<span style="font-size:12.5px; color:var(--text-muted);">Conecta con Discord (rango Miembro+) para gestionar tus PJs.</span>`
           }
@@ -1973,6 +2057,7 @@ function renderRosterView() {
       <div id="my-chars-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:8px;">
         ${myCardsHtml}
       </div>
+      ${myPendingHtml}
     </div>
 
     <div class="section-toolbar">
@@ -2007,6 +2092,35 @@ function renderRosterView() {
 
   document.getElementById("btn-add-char")?.addEventListener("click", () => openCharModal(null));
   document.getElementById("btn-claim-census")?.addEventListener("click", openClaimModal);
+
+  container.querySelectorAll("[data-approve-claim]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        await store.approveClaimRequest(btn.dataset.approveClaim);
+        showToast("✅ Ficha vinculada correctamente al usuario de Discord.");
+      } catch (err) {
+        showToast(`Error al aprobar: ${err.message}`, true);
+      }
+    });
+  });
+
+  container.querySelectorAll("[data-reject-claim]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        await store.rejectClaimRequest(btn.dataset.rejectClaim);
+        showToast("Solicitud rechazada.");
+      } catch (err) {
+        showToast(`Error al rechazar: ${err.message}`, true);
+      }
+    });
+  });
+
+  container.querySelectorAll("[data-cancel-claim]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await store.cancelClaimRequest(btn.dataset.cancelClaim);
+      showToast("Solicitud cancelada.");
+    });
+  });
 
   const censusGrid = document.getElementById("census-cards-grid");
   const refreshGridOnly = () => {
@@ -2600,32 +2714,55 @@ function openOfficerNoteModal(ch) {
 }
 
 function openClaimModal() {
-  const unclaimed = store.characters.filter((c) => !c.owner_profile_id || store.isStaff());
+  const isEditor = store.isCensusEditor();
+  const unclaimed = store.characters.filter((c) => !c.owner_profile_id || isEditor);
   const players = Array.from(new Set(unclaimed.map((c) => c.player_name)));
+  const myPendingSet = new Set(
+    store.claimRequests
+      .filter((r) => store.profile && r.requester_profile_id === store.profile.id && r.status === "pending")
+      .map((r) => r.player_name)
+  );
 
   openModal({
-    title: "🔗 Reclamar PJs del Censo de World of Wanos",
+    title: isEditor
+      ? "🔗 Reclamar / Vincular Ficha del Censo"
+      : "📩 Solicitar Reclamación de Ficha del Censo",
     bodyHtml: `
       <p style="font-size:13px; color:var(--text-muted);">
-        Selecciona tu nombre de jugador del censo oficial para vincular de golpe tu Main y todos tus Alters a tu cuenta de Discord actual:
+        ${
+          isEditor
+            ? "Como Coronel / Admin puedes vincular directamente una ficha a tu Discord o esperar solicitudes de los miembros."
+            : "Elige tu ficha del censo oficial para enviar una solicitud de vinculación. Un Coronel o Admin la validará para proteger tu cuenta."
+        }
       </p>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        ${players
-          .map((p) => {
-            const pChars = store.characters.filter((c) => c.player_name === p);
-            return `
-              <div class="char-row">
-                <div>
-                  <strong>${escapeHtml(p)}</strong>
-                  <span style="display:block; font-size:12px; color:var(--text-muted);">
-                    ${pChars.map((c) => escapeHtml(c.char_name)).join(", ")}
-                  </span>
-                </div>
-                <button class="btn btn-gold btn-sm" data-claim-player="${escapeHtml(p)}">Vincular a mi Discord</button>
-              </div>
-            `;
-          })
-          .join("")}
+        ${
+          players.length
+            ? players
+                .map((p) => {
+                  const pChars = store.characters.filter((c) => c.player_name === p);
+                  const alreadyPending = myPendingSet.has(p);
+                  const actionBtn = isEditor
+                    ? `<button class="btn btn-gold btn-sm" data-claim-player="${escapeHtml(p)}">Vincular a mi Discord</button>`
+                    : alreadyPending
+                    ? `<span class="status-pill tentative">⏳ Solicitud pendiente</span>`
+                    : `<button class="btn btn-ice btn-sm" data-request-claim="${escapeHtml(p)}">📩 Solicitar ficha</button>`;
+
+                  return `
+                    <div class="char-row">
+                      <div>
+                        <strong>${escapeHtml(p)}</strong>
+                        <span style="display:block; font-size:12px; color:var(--text-muted);">
+                          ${pChars.map((c) => escapeHtml(c.char_name)).join(", ")}
+                        </span>
+                      </div>
+                      ${actionBtn}
+                    </div>
+                  `;
+                })
+                .join("")
+            : `<p style="font-size:13px; color:var(--text-dim);">Todas las fichas del censo ya tienen dueño asignado. Si eres nuevo, usa el botón <strong>+ Nuevo PJ</strong>.</p>`
+        }
       </div>
     `,
     footerHtml: `<button class="btn" id="m-claim-close">Cerrar</button>`,
@@ -2640,6 +2777,18 @@ function openClaimModal() {
           }
           closeModal();
           showToast(`Vinculados ${targets.length} PJs de ${pName} a tu perfil.`);
+        });
+      });
+      document.querySelectorAll("[data-request-claim]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            const pName = btn.dataset.requestClaim;
+            await store.submitClaimRequest(pName);
+            closeModal();
+            showToast(`📩 Solicitud enviada para "${pName}". Un Coronel / Admin la aprobará pronto.`);
+          } catch (err) {
+            showToast(`No se pudo enviar la solicitud: ${err.message}`, true);
+          }
         });
       });
     }

@@ -21,6 +21,7 @@ class WanosStore {
     this.signups = [];
     this.characters = [];
     this.officerNotes = {}; // { [characterId]: string } - solo staff
+    this.claimRequests = []; // solicitudes de vinculación de fichas
     this.roleMappings = [];
     this.listeners = [];
     this.realtimeChannel = null;
@@ -65,6 +66,7 @@ class WanosStore {
         this.signups = parsed.signups || buildInitialSignups();
         this.characters = parsed.characters || buildInitialCharacters();
         this.officerNotes = parsed.officerNotes || { ...SEED_OFFICER_NOTES };
+        this.claimRequests = parsed.claimRequests || [];
         const loadedMappings = parsed.roleMappings || [];
         const hasOnlyDemoPlaceholders =
           loadedMappings.length === 0 ||
@@ -120,6 +122,7 @@ class WanosStore {
         signups: this.signups,
         characters: this.characters,
         officerNotes: this.officerNotes,
+        claimRequests: this.claimRequests,
         roleMappings: this.roleMappings,
         profile: this.profile
       })
@@ -131,6 +134,7 @@ class WanosStore {
     this.signups = buildInitialSignups();
     this.characters = buildInitialCharacters();
     this.officerNotes = { ...SEED_OFFICER_NOTES };
+    this.claimRequests = [];
     this.roleMappings = [...(this.cfg.DEFAULT_ROLE_MAPPINGS || [])];
     this.profile = this.createDemoProfile("officer_admin");
     this.user = { id: this.profile.id };
@@ -239,6 +243,7 @@ class WanosStore {
     this.user = null;
     this.profile = null;
     this.officerNotes = {};
+    this.claimRequests = [];
     this.notify();
   }
 
@@ -250,8 +255,16 @@ class WanosStore {
       this.sb.from("discord_role_mappings").select("*").order("priority", { ascending: false })
     ];
 
+    const staffIdx = this.isStaff() ? queries.length : -1;
     if (this.isStaff()) {
       queries.push(this.sb.from("character_officer_notes").select("*"));
+    }
+
+    const claimsIdx = this.isGuildMember() ? queries.length : -1;
+    if (this.isGuildMember()) {
+      queries.push(
+        this.sb.from("claim_requests").select("*").order("created_at", { ascending: false })
+      );
     }
 
     const results = await Promise.all(queries);
@@ -260,14 +273,20 @@ class WanosStore {
     if (results[2].data) this.characters = results[2].data;
     if (results[3].data) this.roleMappings = results[3].data;
 
-    if (this.isStaff()) {
+    if (staffIdx >= 0) {
       const notesMap = {};
-      for (const row of results[4]?.data || []) {
+      for (const row of results[staffIdx]?.data || []) {
         if (row.note) notesMap[row.character_id] = row.note;
       }
       this.officerNotes = notesMap;
     } else {
       this.officerNotes = {};
+    }
+
+    if (claimsIdx >= 0) {
+      this.claimRequests = results[claimsIdx]?.data || [];
+    } else {
+      this.claimRequests = [];
     }
 
     this.notify();
@@ -281,6 +300,9 @@ class WanosStore {
       .on("postgres_changes", { event: "*", schema: "public", table: "raid_signups" }, () => this.refreshAllOnline())
       .on("postgres_changes", { event: "*", schema: "public", table: "characters" }, () => this.refreshAllOnline())
       .on("postgres_changes", { event: "*", schema: "public", table: "character_officer_notes" }, () =>
+        this.refreshAllOnline()
+      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "claim_requests" }, () =>
         this.refreshAllOnline()
       )
       .subscribe();
@@ -680,6 +702,134 @@ class WanosStore {
       await this.refreshAllOnline();
     } else {
       this.roleMappings = this.roleMappings.filter((m) => m.discord_role_id !== discordRoleId);
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // SOLICITUDES DE RECLAMACIÓN DE FICHAS (Validación por Coronel / Admin)
+  // --------------------------------------------------------------------------
+  async submitClaimRequest(playerName) {
+    if (!this.profile || !this.isGuildMember()) {
+      throw new Error("Necesitas ser miembro de la hermandad para solicitar una ficha.");
+    }
+    const duplicate = this.claimRequests.find(
+      (r) =>
+        r.requester_profile_id === this.profile.id &&
+        r.player_name === playerName &&
+        r.status === "pending"
+    );
+    if (duplicate) return duplicate;
+
+    const payload = {
+      id: `claim_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      requester_profile_id: this.profile.id,
+      requester_discord_name:
+        this.profile.discord_global_name || this.profile.discord_username || "Miembro",
+      requester_avatar_url: this.profile.avatar_url || null,
+      player_name: playerName,
+      status: "pending"
+    };
+
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("claim_requests").insert(payload);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.claimRequests.unshift({ ...payload, created_at: new Date().toISOString() });
+      this.saveLocal();
+      this.notify();
+    }
+    return payload;
+  }
+
+  async approveClaimRequest(requestId) {
+    if (!this.isCensusEditor()) {
+      throw new Error("Solo Coroneles y Admin pueden aprobar reclamaciones de fichas.");
+    }
+    const req = this.claimRequests.find((r) => r.id === requestId);
+    if (!req) return;
+
+    if (this.isOnlineMode) {
+      const { error: charErr } = await this.sb
+        .from("characters")
+        .update({ owner_profile_id: req.requester_profile_id })
+        .eq("player_name", req.player_name);
+      if (charErr) throw charErr;
+
+      const { error: reqErr } = await this.sb
+        .from("claim_requests")
+        .update({
+          status: "approved",
+          reviewed_by: this.profile?.id || null,
+          reviewed_at: new Date().toISOString()
+        })
+        .eq("id", req.id);
+      if (reqErr) throw reqErr;
+
+      // Rechazar otras solicitudes pendientes sobre la misma ficha
+      await this.sb
+        .from("claim_requests")
+        .update({
+          status: "rejected",
+          reviewed_by: this.profile?.id || null,
+          reviewed_at: new Date().toISOString()
+        })
+        .eq("player_name", req.player_name)
+        .eq("status", "pending")
+        .neq("id", req.id);
+
+      await this.refreshAllOnline();
+    } else {
+      this.characters = this.characters.map((c) =>
+        c.player_name === req.player_name
+          ? { ...c, owner_profile_id: req.requester_profile_id }
+          : c
+      );
+      this.claimRequests = this.claimRequests.map((r) => {
+        if (r.id === req.id) return { ...r, status: "approved", reviewed_at: new Date().toISOString() };
+        if (r.player_name === req.player_name && r.status === "pending") {
+          return { ...r, status: "rejected", reviewed_at: new Date().toISOString() };
+        }
+        return r;
+      });
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  async rejectClaimRequest(requestId) {
+    if (!this.isCensusEditor()) {
+      throw new Error("Solo Coroneles y Admin pueden rechazar reclamaciones.");
+    }
+    if (this.isOnlineMode) {
+      const { error } = await this.sb
+        .from("claim_requests")
+        .update({
+          status: "rejected",
+          reviewed_by: this.profile?.id || null,
+          reviewed_at: new Date().toISOString()
+        })
+        .eq("id", requestId);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.claimRequests = this.claimRequests.map((r) =>
+        r.id === requestId ? { ...r, status: "rejected", reviewed_at: new Date().toISOString() } : r
+      );
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  async cancelClaimRequest(requestId) {
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("claim_requests").delete().eq("id", requestId);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.claimRequests = this.claimRequests.filter((r) => r.id !== requestId);
       this.saveLocal();
       this.notify();
     }

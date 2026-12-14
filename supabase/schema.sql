@@ -364,7 +364,59 @@ for delete using (
   )
 );
 
+-- 6. SOLICITUDES DE RECLAMACIÓN DE FICHAS DEL CENSO (Aprobadas por Coronel / Admin)
+create table if not exists public.claim_requests (
+  id text primary key,
+  requester_profile_id uuid not null references public.profiles(id) on delete cascade,
+  requester_discord_name text not null,
+  requester_avatar_url text,
+  player_name text not null,
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  reviewed_by uuid references public.profiles(id) on delete set null,
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists idx_claim_unique_pending
+on public.claim_requests(requester_profile_id, player_name)
+where status = 'pending';
+
+alter table public.claim_requests enable row level security;
+
+drop policy if exists "claims_select_owner_or_editor" on public.claim_requests;
+create policy "claims_select_owner_or_editor" on public.claim_requests
+for select using (
+  public.is_census_editor()
+  or requester_profile_id = auth.uid()
+);
+
+drop policy if exists "claims_insert_member" on public.claim_requests;
+create policy "claims_insert_member" on public.claim_requests
+for insert with check (
+  public.is_guild_member()
+  and requester_profile_id = auth.uid()
+  and status = 'pending'
+);
+
+drop policy if exists "claims_update_editor" on public.claim_requests;
+create policy "claims_update_editor" on public.claim_requests
+for update using (public.is_census_editor())
+with check (public.is_census_editor());
+
+drop policy if exists "claims_delete_owner_or_editor" on public.claim_requests;
+create policy "claims_delete_owner_or_editor" on public.claim_requests
+for delete using (
+  public.is_census_editor()
+  or (requester_profile_id = auth.uid() and status = 'pending')
+);
+
 -- Realtime
+do $$
+begin
+  alter publication supabase_realtime add table public.claim_requests;
+exception when duplicate_object then null;
+end $$;
+
 do $$
 begin
   alter publication supabase_realtime add table public.raids;
