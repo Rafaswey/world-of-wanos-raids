@@ -3,6 +3,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: dark;
   --bg-main: #07090f;
   --bg-card: #0e1422;
   --bg-card-hover: #141c2f;
@@ -1186,11 +1187,15 @@ body {
   color: var(--text-muted);
 }
 
+input.input,
+select.select,
+textarea.textarea,
 .input,
 .select,
 .textarea {
   width: 100%;
   background: #0a0f1a;
+  background-color: #0a0f1a;
   color: var(--text-main);
   border: 1px solid var(--border-color);
   border-radius: 8px;
@@ -1201,10 +1206,19 @@ body {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+input.input,
+textarea.textarea,
 .input,
 .textarea {
   -webkit-appearance: none;
   appearance: none;
+}
+
+#census-search-input {
+  background-color: #0a0f1a;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-main);
 }
 
 .input::placeholder,
