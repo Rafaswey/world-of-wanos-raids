@@ -1664,21 +1664,30 @@ function getFilteredCensusCardsHtml() {
   for (const ch of sortedChars) {
     if (state.censusGuildOnly && !ch.is_guild) continue;
     if (state.censusRoleFilter !== "all" && ch.role !== state.censusRoleFilter) continue;
-    const officerNote = store.getOfficerNote(ch.id);
-    if (
-      query &&
-      !ch.char_name.toLowerCase().includes(query) &&
-      !ch.player_name.toLowerCase().includes(query) &&
-      !ch.spec.toLowerCase().includes(query) &&
-      !(ch.notes || "").toLowerCase().includes(query) &&
-      !officerNote.toLowerCase().includes(query)
-    ) {
-      continue;
-    }
 
     const key = ch.player_name || "Sin jugador";
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key).push(ch);
+  }
+
+  // Si hay búsqueda de texto, mostramos la ficha completa del jugador siempre que
+  // coincida el jugador o cualquiera de sus PJs (sin ocultar sus otros alters).
+  if (query) {
+    for (const [playerName, chars] of Array.from(grouped.entries())) {
+      const playerMatches = playerName.toLowerCase().includes(query);
+      const anyCharMatches = chars.some((ch) => {
+        const officerNote = store.getOfficerNote(ch.id);
+        return (
+          ch.char_name.toLowerCase().includes(query) ||
+          ch.spec.toLowerCase().includes(query) ||
+          (ch.notes || "").toLowerCase().includes(query) ||
+          officerNote.toLowerCase().includes(query)
+        );
+      });
+      if (!playerMatches && !anyCharMatches) {
+        grouped.delete(playerName);
+      }
+    }
   }
 
   const canReorder = store.canReorderCensus();
@@ -1967,9 +1976,12 @@ function renderRosterView() {
         <h2 class="section-title">📜 Censo de Hermandad World of Wanos</h2>
       </div>
       <div class="toolbar-right">
-        <input class="input" id="census-search-input" placeholder="Buscar jugador, PJ, spec..." value="${escapeHtml(
-          state.censusSearch
-        )}" style="width:230px;" />
+        <div style="display:flex; align-items:center; gap:5px;">
+          <input class="input" type="search" id="census-search-input" name="census-search-filter" autocomplete="off" placeholder="Buscar jugador, PJ, spec..." value="${escapeHtml(
+            state.censusSearch
+          )}" style="width:230px;" />
+          <button class="btn btn-sm ${state.censusSearch ? "" : "hidden"}" id="btn-clear-census-search" title="Limpiar búsqueda">✕</button>
+        </div>
         <select class="select" id="census-role-filter" style="width:150px;">
           <option value="all" ${state.censusRoleFilter === "all" ? "selected" : ""}>Todos los roles</option>
           <option value="tank" ${state.censusRoleFilter === "tank" ? "selected" : ""}>🛡️ Tanques</option>
@@ -1998,8 +2010,18 @@ function renderRosterView() {
     bindCensusCardActions(censusGrid);
   };
 
-  document.getElementById("census-search-input")?.addEventListener("input", (e) => {
+  const searchInput = document.getElementById("census-search-input");
+  const clearSearchBtn = document.getElementById("btn-clear-census-search");
+
+  searchInput?.addEventListener("input", (e) => {
     state.censusSearch = e.target.value;
+    clearSearchBtn?.classList.toggle("hidden", !state.censusSearch);
+    refreshGridOnly();
+  });
+  clearSearchBtn?.addEventListener("click", () => {
+    state.censusSearch = "";
+    if (searchInput) searchInput.value = "";
+    clearSearchBtn.classList.add("hidden");
     refreshGridOnly();
   });
   document.getElementById("census-role-filter")?.addEventListener("change", (e) => {
