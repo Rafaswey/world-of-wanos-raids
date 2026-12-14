@@ -6,6 +6,7 @@ const store = window.wanosStore;
 
 const TZ_STORAGE_KEY = "wanos_user_tz";
 const SOUND_MUTED_KEY = "wanos_sound_muted";
+const PARTICLES_OFF_KEY = "wanos_particles_off";
 
 const state = {
   activeTab: "calendar",
@@ -18,12 +19,14 @@ const state = {
   censusRoleFilter: "all",
   censusGuildOnly: false,
   tzPref: localStorage.getItem(TZ_STORAGE_KEY) || "auto",
-  soundMuted: localStorage.getItem(SOUND_MUTED_KEY) === "1"
+  soundMuted: localStorage.getItem(SOUND_MUTED_KEY) === "1",
+  particlesOff: localStorage.getItem(PARTICLES_OFF_KEY) === "1"
 };
 
 let audioCtx = null;
 let lastHoverSoundAt = 0;
 let countdownTimerId = null;
+let particlesRafId = null;
 
 // ----------------------------------------------------------------------------
 // MOTOR DE ZONA HORARIA (SIN UBICACIÓN) & SONIDO WEB AUDIO
@@ -291,10 +294,127 @@ function closeModal() {
 // ----------------------------------------------------------------------------
 document.addEventListener("DOMContentLoaded", async () => {
   bindStaticEvents();
+  initWowParticles();
   store.subscribe(renderApp);
   await store.init();
   startCountdownLoop();
 });
+
+// ----------------------------------------------------------------------------
+// PARTÍCULAS LIGERAS WOTLK (ESCARCHA CORONA DE HIELO + ASCUAS DORADAS)
+// ----------------------------------------------------------------------------
+function createParticleSprite(innerColor, midColor) {
+  const c = document.createElement("canvas");
+  c.width = 24;
+  c.height = 24;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(12, 12, 0.5, 12, 12, 11);
+  grad.addColorStop(0, innerColor);
+  grad.addColorStop(0.35, midColor);
+  grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 24, 24);
+  return c;
+}
+
+function initWowParticles() {
+  const canvas = document.getElementById("wow-particles-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d", { alpha: true });
+  if (!ctx) return;
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced || state.particlesOff) {
+    canvas.classList.add("hidden");
+    return;
+  }
+  canvas.classList.remove("hidden");
+
+  if (particlesRafId) {
+    cancelAnimationFrame(particlesRafId);
+    particlesRafId = null;
+  }
+
+  const frostSprite = createParticleSprite("rgba(224, 242, 254, 0.95)", "rgba(56, 189, 248, 0.42)");
+  const emberSprite = createParticleSprite("rgba(254, 240, 138, 0.95)", "rgba(245, 158, 11, 0.38)");
+
+  let width = 0;
+  let height = 0;
+  const resize = () => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    // Renderizado a 1x CSS px para máximo rendimiento y consumo mínimo
+    canvas.width = width;
+    canvas.height = height;
+  };
+  resize();
+
+  if (!canvas.dataset.boundResize) {
+    canvas.dataset.boundResize = "1";
+    window.addEventListener("resize", resize, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !state.particlesOff && !particlesRafId) {
+        lastTs = performance.now();
+        particlesRafId = requestAnimationFrame(tick);
+      }
+    });
+  }
+
+  const count = width < 768 ? 18 : 32;
+  const particles = Array.from({ length: count }, (_, i) => {
+    const isEmber = i % 3 === 0; // ~33% ascuas doradas subiendo, ~67% escarcha cayendo suave
+    return {
+      isEmber,
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: isEmber ? 7 + Math.random() * 8 : 8 + Math.random() * 10,
+      vy: isEmber ? -(14 + Math.random() * 20) : 10 + Math.random() * 16,
+      vx: (Math.random() - 0.5) * 10,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.35 + Math.random() * 0.45
+    };
+  });
+
+  let lastTs = performance.now();
+  const tick = (now) => {
+    if (document.hidden || state.particlesOff) {
+      particlesRafId = null;
+      return;
+    }
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    // Cap a ~36 FPS para mantener el uso de CPU casi a 0%
+    if (dt < 0.026) {
+      particlesRafId = requestAnimationFrame(tick);
+      return;
+    }
+    lastTs = now;
+
+    ctx.clearRect(0, 0, width, height);
+    for (const p of particles) {
+      p.phase += dt * 1.1;
+      p.x += (p.vx + Math.sin(p.phase) * 8) * dt;
+      p.y += p.vy * dt;
+
+      if (p.isEmber && p.y < -20) {
+        p.y = height + 16;
+        p.x = Math.random() * width;
+      } else if (!p.isEmber && p.y > height + 20) {
+        p.y = -16;
+        p.x = Math.random() * width;
+      }
+      if (p.x < -20) p.x = width + 16;
+      else if (p.x > width + 20) p.x = -16;
+
+      ctx.globalAlpha = p.alpha;
+      ctx.drawImage(p.isEmber ? emberSprite : frostSprite, p.x, p.y, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+    particlesRafId = requestAnimationFrame(tick);
+  };
+
+  particlesRafId = requestAnimationFrame(tick);
+}
 
 function bindStaticEvents() {
   const unlock = () => {
@@ -454,6 +574,9 @@ function renderHeaderAuth() {
     <button class="btn btn-sm" id="btn-toggle-sound" title="${
       state.soundMuted ? "Activar sonido de tarjetas" : "Silenciar sonido de tarjetas"
     }">${state.soundMuted ? "🔇" : "🔊"}</button>
+    <button class="btn btn-sm" id="btn-toggle-particles" title="${
+      state.particlesOff ? "Activar partículas de escarcha y ascuas" : "Desactivar partículas"
+    }">${state.particlesOff ? "🌑" : "✨"}</button>
   `;
 
   if (store.isOnlineMode && !store.user) {
@@ -548,6 +671,19 @@ function bindHeaderUtilityEvents() {
     if (!state.soundMuted) {
       unlockAudioContext();
       playClickSound();
+    }
+    renderHeaderAuth();
+  });
+
+  document.getElementById("btn-toggle-particles")?.addEventListener("click", () => {
+    state.particlesOff = !state.particlesOff;
+    localStorage.setItem(PARTICLES_OFF_KEY, state.particlesOff ? "1" : "0");
+    if (state.particlesOff && particlesRafId) {
+      cancelAnimationFrame(particlesRafId);
+      particlesRafId = null;
+      document.getElementById("wow-particles-canvas")?.classList.add("hidden");
+    } else {
+      initWowParticles();
     }
     renderHeaderAuth();
   });
