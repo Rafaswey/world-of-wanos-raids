@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World of Wanos — Portal de Raideos WotLK 3.3.5a</title>
+  <meta name="description" content="Calendario de raideos, inscripciones con Discord, composición de banda 10/25, matriz de sinergias y censo de hermandad para World of Wanos (WotLK 3.3.5a)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="frost-ambient" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- CABECERA ÉPICA WORLD OF WANOS -->
+    <header class="app-header">
+      <div class="header-banner-bg" style="background-image: url('assets/banner_hermandad.jpg');" aria-hidden="true"></div>
+      <div class="header-banner-overlay" aria-hidden="true"></div>
+
+      <div class="header-content">
+        <div class="header-branding">
+          <img
+            class="header-logo-img"
+            src="world_of_wanos_titulo.png"
+            alt="World of Wanos"
+          />
+          <div class="header-titles">
+            <div class="guild-kicker">
+              <span class="badge-server" id="server-badge">UltimoWoW · WotLK 3.3.5a</span>
+              <span class="badge-mode" id="connection-mode-badge">Modo Demo Local</span>
+            </div>
+            <h1><span class="sr-only">World of Wanos — </span><span class="title-accent">Portal de Raideos</span></h1>
+            <p class="header-subtitle">Calendario de bandas, inscripciones por Discord, grupos 5x5, sinergias y censo oficial</p>
+          </div>
+        </div>
+
+        <div class="header-auth" id="auth-panel">
+          <!-- Renderizado dinámico por app.js -->
+        </div>
+      </div>
+
+      <!-- NAVEGACIÓN PRINCIPAL -->
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-tab active" data-tab="calendar" id="tab-btn-calendar">
+          <span class="nav-icon">📅</span>
+          <span>Calendario de Raids</span>
+          <span class="nav-pill" id="nav-count-raids">0</span>
+        </button>
+        <button class="nav-tab" data-tab="raid-room" id="tab-btn-raid-room">
+          <span class="nav-icon">⚔️</span>
+          <span>Sala de Raid</span>
+          <span class="nav-pill" id="nav-raid-badge">ICC 25</span>
+        </button>
+        <button class="nav-tab" data-tab="roster" id="tab-btn-roster">
+          <span class="nav-icon">🧙</span>
+          <span>Mis PJs y Censo</span>
+          <span class="nav-pill" id="nav-count-chars">0</span>
+        </button>
+        <button class="nav-tab" data-tab="permissions" id="tab-btn-permissions">
+          <span class="nav-icon">🛡️</span>
+          <span>Permisos Discord & Datos</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- BANNER DE ESTADO / DEMO -->
+    <div id="demo-banner" class="demo-banner hidden"></div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+      <!-- VISTA 1: CALENDARIO DE RAIDS -->
+      <section id="view-calendar" class="view-section active">
+        <div class="section-toolbar">
+          <div class="toolbar-left">
+            <h2 class="section-title">📅 Próximas Bandas Programadas</h2>
+            <div class="filter-pills" id="calendar-filters">
+              <button class="filter-pill active" data-filter="all">Todas</button>
+              <button class="filter-pill" data-filter="open">Abiertas</button>
+              <button class="filter-pill" data-filter="25">25 Jugadores</button>
+              <button class="filter-pill" data-filter="10">10 Jugadores</button>
+              <button class="filter-pill" data-filter="mine">Mis Inscripciones</button>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-gold" id="btn-new-raid" data-require-staff="true">
+              <span>+ Programar Raid</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="next-raid-countdown" class="next-raid-banner hidden"></div>
+
+        <div class="kpi-strip" id="calendar-kpis"></div>
+
+        <div class="two-week-calendar" id="two-week-calendar"></div>
+
+        <div id="calendar-day-filter-bar" class="hidden"></div>
+
+        <div class="raids-grid" id="raids-grid"></div>
+      </section>
+
+      <!-- VISTA 2: SALA DE RAID (DETALLE + ROSTER + GRUPOS 5x5 + SINERGIAS) -->
+      <section id="view-raid-room" class="view-section">
+        <div id="raid-room-container"></div>
+      </section>
+
+      <!-- VISTA 3: MIS PJS Y CENSO DE HERMANDAD -->
+      <section id="view-roster" class="view-section">
+        <div id="roster-container"></div>
+      </section>
+
+      <!-- VISTA 4: PERMISOS DISCORD Y DATOS -->
+      <section id="view-permissions" class="view-section">
+        <div id="permissions-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL GENÉRICO REUTILIZABLE -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog" id="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button class="modal-close" id="modal-close-btn" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Supabase JS v2 (CDN ligero para GitHub Pages; si no hay red o claves, el modo local sigue funcionando) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="js/wow-data.js"></script>
+  <script src="js/auth-store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

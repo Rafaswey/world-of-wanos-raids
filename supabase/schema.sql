@@ -1,0 +1,385 @@
+-- ============================================================================
+-- WORLD OF WANOS - WEB RAIDEOS (WotLK 3.3.5a)
+-- Esquema PostgreSQL + Políticas RLS para Supabase + Discord OAuth2
+-- ============================================================================
+
+create extension if not exists "pgcrypto";
+
+-- 1. PERFILES DE USUARIO (sincronizados con auth.users + Discord)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  discord_id text unique,
+  discord_username text not null default 'Aventurero',
+  discord_global_name text,
+  avatar_url text,
+  guild_member boolean not null default false,
+  discord_role_ids jsonb not null default '[]'::jsonb,
+  app_role text not null default 'guest' check (app_role in ('admin', 'officer', 'raider', 'member', 'guest')),
+  guild_rank_label text not null default 'Externo',
+  synced_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 2. MAPEO DE ROLES DE DISCORD -> PRIVILEGIOS EN LA WEB
+create table if not exists public.discord_role_mappings (
+  discord_role_id text primary key,
+  discord_role_name text not null,
+  app_role text not null check (app_role in ('admin', 'officer', 'raider', 'member', 'guest')),
+  guild_rank_label text not null,
+  priority integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+-- 3. PERSONAJES Y CENSO DE HERMANDAD (Mains y Alters)
+create table if not exists public.characters (
+  id text primary key,
+  owner_profile_id uuid references public.profiles(id) on delete set null,
+  player_name text not null,
+  char_name text not null,
+  is_main boolean not null default false,
+  is_guild boolean not null default true,
+  guild_rank text not null default 'Miembro',
+  class_key text not null,
+  spec text not null,
+  dual_spec text not null default '',
+  role text not null check (role in ('tank', 'healer', 'ranged', 'melee')),
+  gs integer,
+  gs_raw text not null default '',
+  dual_gs integer,
+  notes text not null default '',
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 3B. COMENTARIOS PRIVADOS DE OFICIALES Y MASTER POR PJ (solo lectura/escritura staff)
+create table if not exists public.character_officer_notes (
+  character_id text primary key references public.characters(id) on delete cascade,
+  note text not null default '',
+  updated_by uuid references public.profiles(id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+
+-- 4. CALENDARIO DE RAIDS
+create table if not exists public.raids (
+  id text primary key,
+  title text not null,
+  instance_key text not null default 'icc25n',
+  size integer not null default 25 check (size in (10, 25, 40)),
+  raid_date timestamptz not null,
+  min_gs integer not null default 5400,
+  loot_rules text not null default 'SR > MS > OS · Prioridad Core',
+  description text not null default '',
+  status text not null default 'open' check (status in ('open', 'locked', 'completed', 'cancelled')),
+  allow_guests boolean not null default false,
+  slots_config jsonb not null default '{"tank": 2, "healer": 5, "ranged": 9, "melee": 9}'::jsonb,
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 5. INSCRIPCIONES Y COMPOSICIÓN DE BANDA (ROSTER + GRUPOS 5x5)
+create table if not exists public.raid_signups (
+  id text primary key,
+  raid_id text not null references public.raids(id) on delete cascade,
+  profile_id uuid references public.profiles(id) on delete set null,
+  character_id text references public.characters(id) on delete set null,
+  player_name text not null default '',
+  char_name text not null,
+  class_key text not null,
+  spec text not null,
+  role text not null check (role in ('tank', 'healer', 'ranged', 'melee')),
+  gs integer,
+  status text not null default 'confirmed' check (status in ('confirmed', 'tentative', 'bench', 'absent')),
+  roster_bucket text not null default 'core' check (roster_bucket in ('core', 'bench', 'absent')),
+  group_number integer not null default 1 check (group_number between 1 and 8),
+  notes text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (raid_id, char_name)
+);
+
+-- Índices útiles
+create index if not exists idx_characters_owner on public.characters(owner_profile_id);
+create index if not exists idx_characters_player on public.characters(player_name);
+create index if not exists idx_raids_date on public.raids(raid_date);
+create index if not exists idx_signups_raid on public.raid_signups(raid_id);
+create index if not exists idx_signups_profile on public.raid_signups(profile_id);
+
+-- ============================================================================
+-- FUNCIONES AUXILIARES DE AUTORIZACIÓN Y TRIGGERS
+-- ============================================================================
+
+create or replace function public.touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_profiles_updated on public.profiles;
+create trigger trg_profiles_updated before update on public.profiles
+for each row execute function public.touch_updated_at();
+
+drop trigger if exists trg_characters_updated on public.characters;
+create trigger trg_characters_updated before update on public.characters
+for each row execute function public.touch_updated_at();
+
+drop trigger if exists trg_officer_notes_updated on public.character_officer_notes;
+create trigger trg_officer_notes_updated before update on public.character_officer_notes
+for each row execute function public.touch_updated_at();
+
+drop trigger if exists trg_raids_updated on public.raids;
+create trigger trg_raids_updated before update on public.raids
+for each row execute function public.touch_updated_at();
+
+drop trigger if exists trg_signups_updated on public.raid_signups;
+create trigger trg_signups_updated before update on public.raid_signups
+for each row execute function public.touch_updated_at();
+
+-- Crear perfil automáticamente cuando un usuario entra por primera vez con Discord
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  meta jsonb;
+  d_id text;
+  d_user text;
+  d_name text;
+  d_avatar text;
+begin
+  meta := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+  d_id := coalesce(meta->>'provider_id', meta->>'sub');
+  d_user := coalesce(meta->'custom_claims'->>'global_name', meta->>'full_name', meta->>'name', meta->>'user_name', 'Aventurero');
+  d_name := coalesce(meta->>'name', meta->>'user_name', d_user);
+  d_avatar := meta->>'avatar_url';
+
+  insert into public.profiles (id, discord_id, discord_username, discord_global_name, avatar_url)
+  values (new.id, d_id, d_name, d_user, d_avatar)
+  on conflict (id) do update set
+    discord_id = coalesce(excluded.discord_id, public.profiles.discord_id),
+    discord_username = excluded.discord_username,
+    discord_global_name = excluded.discord_global_name,
+    avatar_url = coalesce(excluded.avatar_url, public.profiles.avatar_url);
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute function public.handle_new_user();
+
+-- Helpers de permisos para RLS
+create or replace function public.current_app_role()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce(
+    (select app_role from public.profiles where id = auth.uid()),
+    'guest'
+  );
+$$;
+
+create or replace function public.is_raid_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.current_app_role() in ('admin', 'officer');
+$$;
+
+create or replace function public.is_guild_member()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.current_app_role() in ('admin', 'officer', 'raider', 'member');
+$$;
+
+-- ============================================================================
+-- ROW LEVEL SECURITY (RLS)
+-- ============================================================================
+
+alter table public.profiles enable row level security;
+alter table public.discord_role_mappings enable row level security;
+alter table public.characters enable row level security;
+alter table public.character_officer_notes enable row level security;
+alter table public.raids enable row level security;
+alter table public.raid_signups enable row level security;
+
+-- PROFILES: cada usuario solo puede leer su propio perfil
+drop policy if exists "profiles_select_all" on public.profiles;
+drop policy if exists "profiles_select_own" on public.profiles;
+create policy "profiles_select_own" on public.profiles
+for select using (auth.uid() = id);
+
+-- DISCORD ROLE MAPPINGS
+drop policy if exists "role_mappings_select_all" on public.discord_role_mappings;
+create policy "role_mappings_select_all" on public.discord_role_mappings
+for select using (true);
+
+drop policy if exists "role_mappings_admin_write" on public.discord_role_mappings;
+create policy "role_mappings_admin_write" on public.discord_role_mappings
+for all using (public.current_app_role() = 'admin')
+with check (public.current_app_role() = 'admin');
+
+-- CHARACTERS:
+-- Lectura: pública
+-- Crear/Editar: miembros en sus propios PJs; oficiales y GM/delegados en cualquiera
+-- Eliminar: GM/delegados en cualquiera, miembros en sus propios PJs
+drop policy if exists "characters_select_all" on public.characters;
+create policy "characters_select_all" on public.characters
+for select using (true);
+
+drop policy if exists "characters_insert_member_or_staff" on public.characters;
+create policy "characters_insert_member_or_staff" on public.characters
+for insert with check (
+  public.is_raid_staff()
+  or (public.is_guild_member() and owner_profile_id = auth.uid())
+);
+
+drop policy if exists "characters_update_owner_or_staff" on public.characters;
+create policy "characters_update_owner_or_staff" on public.characters
+for update using (
+  public.is_raid_staff()
+  or (public.is_guild_member() and owner_profile_id = auth.uid())
+)
+with check (
+  public.is_raid_staff()
+  or (public.is_guild_member() and owner_profile_id = auth.uid())
+);
+
+drop policy if exists "characters_delete_owner_or_admin" on public.characters;
+drop policy if exists "characters_delete_owner_or_staff" on public.characters;
+create policy "characters_delete_owner_or_admin" on public.characters
+for delete using (
+  public.current_app_role() = 'admin'
+  or (public.is_guild_member() and owner_profile_id = auth.uid())
+);
+
+-- CHARACTER OFFICER NOTES: estrictamente legible y editable solo por Oficiales y Guild Master
+drop policy if exists "officer_notes_staff_only" on public.character_officer_notes;
+create policy "officer_notes_staff_only" on public.character_officer_notes
+for all using (public.is_raid_staff())
+with check (public.is_raid_staff());
+
+-- RAIDS
+drop policy if exists "raids_select_all" on public.raids;
+create policy "raids_select_all" on public.raids
+for select using (true);
+
+drop policy if exists "raids_staff_write" on public.raids;
+create policy "raids_staff_write" on public.raids
+for all using (public.is_raid_staff())
+with check (public.is_raid_staff());
+
+-- RAID SIGNUPS
+drop policy if exists "signups_select_all" on public.raid_signups;
+create policy "signups_select_all" on public.raid_signups
+for select using (true);
+
+drop policy if exists "signups_insert_member_or_staff" on public.raid_signups;
+create policy "signups_insert_member_or_staff" on public.raid_signups
+for insert with check (
+  public.is_raid_staff()
+  or (
+    profile_id = auth.uid()
+    and exists (
+      select 1 from public.raids r
+      where r.id = raid_id
+        and r.status = 'open'
+        and (public.is_guild_member() or r.allow_guests = true)
+    )
+  )
+);
+
+drop policy if exists "signups_update_owner_or_staff" on public.raid_signups;
+create policy "signups_update_owner_or_staff" on public.raid_signups
+for update using (
+  public.is_raid_staff()
+  or (
+    profile_id = auth.uid()
+    and exists (
+      select 1 from public.raids r
+      where r.id = raid_id and r.status = 'open'
+    )
+  )
+)
+with check (
+  public.is_raid_staff()
+  or (
+    profile_id = auth.uid()
+    and exists (
+      select 1 from public.raids r
+      where r.id = raid_id and r.status = 'open'
+    )
+  )
+);
+
+drop policy if exists "signups_delete_owner_or_staff" on public.raid_signups;
+create policy "signups_delete_owner_or_staff" on public.raid_signups
+for delete using (
+  public.is_raid_staff()
+  or (
+    profile_id = auth.uid()
+    and exists (
+      select 1 from public.raids r
+      where r.id = raid_id and r.status = 'open'
+    )
+  )
+);
+
+-- Realtime
+do $$
+begin
+  alter publication supabase_realtime add table public.raids;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.raid_signups;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.characters;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.character_officer_notes;
+exception when duplicate_object then null;
+end $$;
+
+-- Mapeo inicial de los 5 roles reales del servidor Discord de World of Wanos
+insert into public.discord_role_mappings (discord_role_id, discord_role_name, app_role, guild_rank_label, priority)
+values
+  ('1471631342654718042', 'Admin',    'admin',   'Guild Master / Admin', 100),
+  ('1471632110199771240', 'CORONEL',  'officer', 'Coronel',               80),
+  ('1494381832894943262', 'OFICIAL',  'officer', 'Oficial',               60),
+  ('1545933041648795710', 'Miembro',  'member',  'Miembro',               30),
+  ('1555830448767242241', 'Invitado', 'guest',   'Invitado',              10)
+on conflict (discord_role_id) do update set
+  discord_role_name = excluded.discord_role_name,
+  app_role = excluded.app_role,
+  guild_rank_label = excluded.guild_rank_label,
+  priority = excluded.priority;

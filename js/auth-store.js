@@ -1,0 +1,697 @@
+// ============================================================================
+// CAPA DE AUTENTICACIÓN (DISCORD) Y DATOS (SUPABASE / MODO DEMO LOCAL)
+// ============================================================================
+
+const STORAGE_KEY = "wanos_raids_portal_v3";
+
+class WanosStore {
+  constructor() {
+    this.cfg = window.WANOS_CONFIG || {};
+    this.isOnlineMode = Boolean(
+      this.cfg.SUPABASE_URL &&
+      this.cfg.SUPABASE_ANON_KEY &&
+      window.supabase &&
+      typeof window.supabase.createClient === "function"
+    );
+
+    this.sb = null;
+    this.user = null;
+    this.profile = null;
+    this.raids = [];
+    this.signups = [];
+    this.characters = [];
+    this.officerNotes = {}; // { [characterId]: string } - solo staff
+    this.roleMappings = [];
+    this.listeners = [];
+    this.realtimeChannel = null;
+  }
+
+  subscribe(fn) {
+    this.listeners.push(fn);
+    return () => {
+      this.listeners = this.listeners.filter((l) => l !== fn);
+    };
+  }
+
+  notify() {
+    for (const fn of this.listeners) {
+      try {
+        fn(this);
+      } catch (err) {
+        console.error("Listener error:", err);
+      }
+    }
+  }
+
+  async init() {
+    if (this.isOnlineMode) {
+      this.sb = window.supabase.createClient(this.cfg.SUPABASE_URL, this.cfg.SUPABASE_ANON_KEY);
+      await this.initOnline();
+    } else {
+      this.initLocal();
+    }
+    this.notify();
+  }
+
+  // --------------------------------------------------------------------------
+  // MODO DEMO LOCAL
+  // --------------------------------------------------------------------------
+  initLocal() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        this.raids = parsed.raids || buildInitialRaids();
+        this.signups = parsed.signups || buildInitialSignups();
+        this.characters = parsed.characters || buildInitialCharacters();
+        this.officerNotes = parsed.officerNotes || { ...SEED_OFFICER_NOTES };
+        const loadedMappings = parsed.roleMappings || [];
+        const hasOnlyDemoPlaceholders =
+          loadedMappings.length === 0 ||
+          loadedMappings.every((m) => String(m.discord_role_id).startsWith("demo-role-"));
+        this.roleMappings = hasOnlyDemoPlaceholders
+          ? [...(this.cfg.DEFAULT_ROLE_MAPPINGS || [])]
+          : loadedMappings;
+        this.profile = parsed.profile || this.createDemoProfile("officer_admin");
+        this.user = { id: this.profile.id };
+        return;
+      } catch (e) {
+        console.warn("Error leyendo localStorage, restaurando semilla:", e);
+      }
+    }
+    this.resetLocalDemo(false);
+  }
+
+  createDemoProfile(demoPreset = "officer_admin") {
+    const presets = {
+      admin: { app_role: "admin", label: "Guild Master / Admin", mode: "admin" },
+      officer_admin: { app_role: "admin", label: "Coronel", mode: "officer_admin" },
+      coronel: { app_role: "officer", label: "Coronel", mode: "coronel" },
+      officer: { app_role: "officer", label: "Oficial", mode: "officer" },
+      raider: { app_role: "raider", label: "Core Raider", mode: "raider" },
+      member: { app_role: "member", label: "Miembro", mode: "member" },
+      guest: { app_role: "guest", label: "Invitado", mode: "guest" }
+    };
+    const p = presets[demoPreset] || presets.officer_admin;
+    return {
+      id: "demo-user",
+      discord_id: "demo-franco-id",
+      discord_username: "Franco#Wanos",
+      discord_global_name: "Franco (Demo Discord)",
+      avatar_url: null,
+      guild_member: p.app_role !== "guest",
+      discord_role_ids: [],
+      app_role: p.app_role,
+      guild_rank_label: p.label,
+      demo_preset: p.mode,
+      synced_at: new Date().toISOString()
+    };
+  }
+
+  saveLocal() {
+    if (this.isOnlineMode) return;
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        raids: this.raids,
+        signups: this.signups,
+        characters: this.characters,
+        officerNotes: this.officerNotes,
+        roleMappings: this.roleMappings,
+        profile: this.profile
+      })
+    );
+  }
+
+  resetLocalDemo(shouldNotify = true) {
+    this.raids = buildInitialRaids();
+    this.signups = buildInitialSignups();
+    this.characters = buildInitialCharacters();
+    this.officerNotes = { ...SEED_OFFICER_NOTES };
+    this.roleMappings = [...(this.cfg.DEFAULT_ROLE_MAPPINGS || [])];
+    this.profile = this.createDemoProfile("officer_admin");
+    this.user = { id: this.profile.id };
+    this.saveLocal();
+    if (shouldNotify) this.notify();
+  }
+
+  setDemoRole(demoPreset) {
+    if (this.isOnlineMode) return;
+    this.profile = this.createDemoProfile(demoPreset);
+    this.saveLocal();
+    this.notify();
+  }
+
+  // --------------------------------------------------------------------------
+  // MODO ONLINE SUPABASE + DISCORD
+  // --------------------------------------------------------------------------
+  async initOnline() {
+    const { data: sessionData } = await this.sb.auth.getSession();
+    const session = sessionData?.session || null;
+
+    if (session?.user) {
+      this.user = session.user;
+      await this.loadMyProfile();
+      if (session.provider_token) {
+        await this.syncDiscordRoles(session.provider_token);
+      }
+    }
+
+    this.sb.auth.onAuthStateChange(async (event, newSession) => {
+      if (event === "SIGNED_IN" && newSession?.user) {
+        this.user = newSession.user;
+        await this.loadMyProfile();
+        if (newSession.provider_token) {
+          await this.syncDiscordRoles(newSession.provider_token);
+        }
+        await this.refreshAllOnline();
+      } else if (event === "SIGNED_OUT") {
+        this.user = null;
+        this.profile = null;
+        this.officerNotes = {};
+        this.notify();
+      }
+    });
+
+    await this.refreshAllOnline();
+    this.setupRealtime();
+  }
+
+  async loadMyProfile() {
+    if (!this.user) return;
+    const { data } = await this.sb.from("profiles").select("*").eq("id", this.user.id).single();
+    if (data) {
+      this.profile = data;
+    } else {
+      const meta = this.user.user_metadata || {};
+      this.profile = {
+        id: this.user.id,
+        discord_username: meta.name || meta.user_name || "Aventurero",
+        discord_global_name: meta.full_name || meta.name || "Aventurero",
+        avatar_url: meta.avatar_url || null,
+        guild_member: false,
+        app_role: "guest",
+        guild_rank_label: "Sin sincronizar"
+      };
+    }
+  }
+
+  async syncDiscordRoles(providerToken = null) {
+    if (!this.isOnlineMode || !this.user) return { ok: false, error: "Sin sesión online" };
+    try {
+      const { data, error } = await this.sb.functions.invoke("sync-discord-roles", {
+        body: { provider_token: providerToken }
+      });
+      if (error) throw error;
+      if (data?.profile) {
+        this.profile = data.profile;
+        await this.refreshAllOnline();
+        return { ok: true, profile: data.profile };
+      }
+      return { ok: false, error: "Respuesta inesperada al sincronizar" };
+    } catch (err) {
+      console.error("syncDiscordRoles error:", err);
+      return { ok: false, error: err.message || String(err) };
+    }
+  }
+
+  async signInWithDiscord() {
+    if (!this.isOnlineMode) {
+      throw new Error("Configura SUPABASE_URL y SUPABASE_ANON_KEY en config.js para activar el login real con Discord.");
+    }
+    const redirectTo = window.location.href.split("#")[0];
+    const { error } = await this.sb.auth.signInWithOAuth({
+      provider: "discord",
+      options: {
+        redirectTo,
+        scopes: "identify guilds guilds.members.read"
+      }
+    });
+    if (error) throw error;
+  }
+
+  async signOut() {
+    if (!this.isOnlineMode) return;
+    await this.sb.auth.signOut();
+    this.user = null;
+    this.profile = null;
+    this.officerNotes = {};
+    this.notify();
+  }
+
+  async refreshAllOnline() {
+    const queries = [
+      this.sb.from("raids").select("*").order("raid_date", { ascending: true }),
+      this.sb.from("raid_signups").select("*").order("created_at", { ascending: true }),
+      this.sb.from("characters").select("*").order("sort_order", { ascending: true }),
+      this.sb.from("discord_role_mappings").select("*").order("priority", { ascending: false })
+    ];
+
+    if (this.isStaff()) {
+      queries.push(this.sb.from("character_officer_notes").select("*"));
+    }
+
+    const results = await Promise.all(queries);
+    if (results[0].data) this.raids = results[0].data;
+    if (results[1].data) this.signups = results[1].data;
+    if (results[2].data) this.characters = results[2].data;
+    if (results[3].data) this.roleMappings = results[3].data;
+
+    if (this.isStaff()) {
+      const notesMap = {};
+      for (const row of results[4]?.data || []) {
+        if (row.note) notesMap[row.character_id] = row.note;
+      }
+      this.officerNotes = notesMap;
+    } else {
+      this.officerNotes = {};
+    }
+
+    this.notify();
+  }
+
+  setupRealtime() {
+    if (!this.sb || this.realtimeChannel) return;
+    this.realtimeChannel = this.sb
+      .channel("wanos-portal-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "raids" }, () => this.refreshAllOnline())
+      .on("postgres_changes", { event: "*", schema: "public", table: "raid_signups" }, () => this.refreshAllOnline())
+      .on("postgres_changes", { event: "*", schema: "public", table: "characters" }, () => this.refreshAllOnline())
+      .on("postgres_changes", { event: "*", schema: "public", table: "character_officer_notes" }, () =>
+        this.refreshAllOnline()
+      )
+      .subscribe();
+  }
+
+  // --------------------------------------------------------------------------
+  // PERMISOS BASADOS EN DISCORD
+  // --------------------------------------------------------------------------
+  getAppRole() {
+    if (!this.profile) return "guest";
+    return this.profile.app_role || "guest";
+  }
+
+  isAdmin() {
+    return this.getAppRole() === "admin";
+  }
+
+  isStaff() {
+    const r = this.getAppRole();
+    return r === "admin" || r === "officer";
+  }
+
+  isGuildMember() {
+    const r = this.getAppRole();
+    return ["admin", "officer", "raider", "member"].includes(r);
+  }
+
+  canSignupRaid(raid) {
+    if (!this.profile) return false;
+    if (this.isStaff()) return true;
+    if (!raid || raid.status !== "open") return false;
+    return this.isGuildMember() || Boolean(raid.allow_guests);
+  }
+
+  canManageCharacter(char) {
+    if (!this.profile) return false;
+    if (this.isStaff()) return true;
+    return this.isGuildMember() && char.owner_profile_id === this.profile.id;
+  }
+
+  canDeleteCharacter(char) {
+    if (!this.profile) return false;
+    if (this.isAdmin()) return true; // Guild Master y Oficiales con poderes GM
+    return this.isGuildMember() && char.owner_profile_id === this.profile.id;
+  }
+
+  canReadWriteOfficerNotes() {
+    return this.isStaff();
+  }
+
+  canReorderCensus() {
+    return this.isStaff();
+  }
+
+  canModifySignup(signup, raid) {
+    if (!this.profile) return false;
+    if (this.isStaff()) return true;
+    return Boolean(raid && raid.status === "open" && signup.profile_id === this.profile.id);
+  }
+
+  // --------------------------------------------------------------------------
+  // OPERACIONES CRUD: RAIDS
+  // --------------------------------------------------------------------------
+  async saveRaid(raidObj) {
+    const payload = {
+      ...raidObj,
+      id: raidObj.id || `raid_${Date.now()}`,
+      created_by: raidObj.created_by || (this.profile ? this.profile.id : null)
+    };
+
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("raids").upsert(payload, { onConflict: "id" });
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      const idx = this.raids.findIndex((r) => r.id === payload.id);
+      if (idx >= 0) this.raids[idx] = payload;
+      else this.raids.push(payload);
+      this.raids.sort((a, b) => new Date(a.raid_date) - new Date(b.raid_date));
+      this.saveLocal();
+      this.notify();
+    }
+    return payload;
+  }
+
+  async deleteRaid(raidId) {
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("raids").delete().eq("id", raidId);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.raids = this.raids.filter((r) => r.id !== raidId);
+      this.signups = this.signups.filter((s) => s.raid_id !== raidId);
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // OPERACIONES CRUD: INSCRIPCIONES (SIGNUPS)
+  // --------------------------------------------------------------------------
+  async upsertSignup(signupObj) {
+    const existing = this.signups.find(
+      (s) =>
+        s.id === signupObj.id ||
+        (s.raid_id === signupObj.raid_id &&
+          s.char_name.toLowerCase() === signupObj.char_name.toLowerCase())
+    );
+
+    const payload = {
+      id: existing?.id || signupObj.id || `sup_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      raid_id: signupObj.raid_id,
+      profile_id: signupObj.profile_id !== undefined ? signupObj.profile_id : this.profile?.id || null,
+      character_id: signupObj.character_id || null,
+      player_name: signupObj.player_name || "",
+      char_name: signupObj.char_name,
+      class_key: signupObj.class_key,
+      spec: signupObj.spec,
+      role: signupObj.role,
+      gs: signupObj.gs || null,
+      status: signupObj.status || "confirmed",
+      roster_bucket: signupObj.roster_bucket || (signupObj.status === "absent" ? "absent" : "core"),
+      group_number: signupObj.group_number || 1,
+      notes: signupObj.notes || ""
+    };
+
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("raid_signups").upsert(payload, { onConflict: "id" });
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      const idx = this.signups.findIndex((s) => s.id === payload.id);
+      if (idx >= 0) this.signups[idx] = payload;
+      else this.signups.push(payload);
+      this.saveLocal();
+      this.notify();
+    }
+    return payload;
+  }
+
+  async deleteSignup(signupId) {
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("raid_signups").delete().eq("id", signupId);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.signups = this.signups.filter((s) => s.id !== signupId);
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // OPERACIONES CRUD: PERSONAJES, CENSO, NOTAS PRIVADAS Y REORDENAMIENTO
+  // --------------------------------------------------------------------------
+  async saveCharacter(charObj) {
+    const payload = {
+      id: charObj.id || `char_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      owner_profile_id:
+        charObj.owner_profile_id !== undefined ? charObj.owner_profile_id : this.profile?.id || null,
+      player_name: charObj.player_name,
+      char_name: charObj.char_name,
+      is_main: Boolean(charObj.is_main),
+      is_guild: charObj.is_guild !== false,
+      guild_rank: charObj.guild_rank || (this.profile?.guild_rank_label || "Miembro"),
+      class_key: charObj.class_key,
+      spec: charObj.spec,
+      dual_spec: charObj.dual_spec || "",
+      role: charObj.role,
+      gs: charObj.gs || null,
+      gs_raw: charObj.gs_raw || (charObj.gs ? String(charObj.gs) : ""),
+      dual_gs: charObj.dual_gs || null,
+      notes: charObj.notes || "",
+      sort_order: charObj.sort_order ?? this.characters.length
+    };
+
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("characters").upsert(payload, { onConflict: "id" });
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      const idx = this.characters.findIndex((c) => c.id === payload.id);
+      if (idx >= 0) this.characters[idx] = payload;
+      else this.characters.push(payload);
+      this.saveLocal();
+      this.notify();
+    }
+    return payload;
+  }
+
+  async deleteCharacter(charId) {
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("characters").delete().eq("id", charId);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.characters = this.characters.filter((c) => c.id !== charId);
+      delete this.officerNotes[charId];
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  async deletePlayerGroup(playerName) {
+    const targets = this.characters.filter((c) => c.player_name === playerName);
+    if (targets.length === 0) return;
+
+    if (this.isOnlineMode) {
+      const ids = targets.map((c) => c.id);
+      const { error } = await this.sb.from("characters").delete().in("id", ids);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      const idSet = new Set(targets.map((c) => c.id));
+      this.characters = this.characters.filter((c) => !idSet.has(c.id));
+      for (const id of idSet) delete this.officerNotes[id];
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  getOfficerNote(characterId) {
+    if (!this.canReadWriteOfficerNotes()) return "";
+    return this.officerNotes[characterId] || "";
+  }
+
+  async saveOfficerNote(characterId, noteText) {
+    if (!this.canReadWriteOfficerNotes()) {
+      throw new Error("Solo Oficiales y Guild Master pueden editar notas privadas.");
+    }
+    const cleanNote = String(noteText || "").trim();
+
+    if (this.isOnlineMode) {
+      if (!cleanNote) {
+        const { error } = await this.sb
+          .from("character_officer_notes")
+          .delete()
+          .eq("character_id", characterId);
+        if (error) throw error;
+      } else {
+        const { error } = await this.sb.from("character_officer_notes").upsert(
+          {
+            character_id: characterId,
+            note: cleanNote,
+            updated_by: this.profile?.id || null
+          },
+          { onConflict: "character_id" }
+        );
+        if (error) throw error;
+      }
+      await this.refreshAllOnline();
+    } else {
+      if (!cleanNote) delete this.officerNotes[characterId];
+      else this.officerNotes[characterId] = cleanNote;
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  // Reordenamiento de personajes y fichas (estilo panel de censo original)
+  async normalizeAndPersistSortOrders(orderedChars) {
+    orderedChars.forEach((c, idx) => {
+      c.sort_order = idx;
+    });
+    this.characters = orderedChars;
+
+    if (this.isOnlineMode) {
+      const updates = orderedChars.map((c) => ({
+        ...c,
+        sort_order: c.sort_order
+      }));
+      const { error } = await this.sb.from("characters").upsert(updates, { onConflict: "id" });
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  getOrderedPlayerNames() {
+    const sorted = [...this.characters].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    const names = [];
+    const seen = new Set();
+    for (const c of sorted) {
+      const p = c.player_name || "Sin jugador";
+      if (!seen.has(p)) {
+        seen.add(p);
+        names.push(p);
+      }
+    }
+    return names;
+  }
+
+  async movePlayerOrder(playerName, direction) {
+    const names = this.getOrderedPlayerNames();
+    const idx = names.indexOf(playerName);
+    const targetIdx = idx + direction;
+    if (idx < 0 || targetIdx < 0 || targetIdx >= names.length) return;
+    const [moved] = names.splice(idx, 1);
+    names.splice(targetIdx, 0, moved);
+    await this.applyPlayerNameOrder(names);
+  }
+
+  async reorderPlayerBeforeOrAfter(srcPlayerName, targetPlayerName, insertBefore = true) {
+    if (!srcPlayerName || !targetPlayerName || srcPlayerName === targetPlayerName) return;
+    const names = this.getOrderedPlayerNames();
+    const fromIdx = names.indexOf(srcPlayerName);
+    if (fromIdx < 0) return;
+    const [moved] = names.splice(fromIdx, 1);
+    const targetIdx = names.indexOf(targetPlayerName);
+    if (targetIdx < 0) return;
+    names.splice(insertBefore ? targetIdx : targetIdx + 1, 0, moved);
+    await this.applyPlayerNameOrder(names);
+  }
+
+  async applyPlayerNameOrder(orderedNames) {
+    const sorted = [...this.characters].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    const rebuilt = [];
+    for (const pName of orderedNames) {
+      rebuilt.push(...sorted.filter((c) => (c.player_name || "Sin jugador") === pName));
+    }
+    await this.normalizeAndPersistSortOrders(rebuilt);
+  }
+
+  async moveCharacterWithinPlayer(charId, direction) {
+    const sorted = [...this.characters].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    const ch = sorted.find((c) => c.id === charId);
+    if (!ch) return;
+
+    const pName = ch.player_name || "Sin jugador";
+    const groupChars = sorted.filter((c) => (c.player_name || "Sin jugador") === pName);
+    const alters = groupChars.filter((c) => !c.is_main);
+    const currIdx = alters.findIndex((c) => c.id === charId);
+    const targetIdx = currIdx + direction;
+    if (currIdx < 0 || targetIdx < 0 || targetIdx >= alters.length) return;
+
+    const [moved] = alters.splice(currIdx, 1);
+    alters.splice(targetIdx, 0, moved);
+
+    const mains = groupChars.filter((c) => c.is_main);
+    const newGroup = [...mains, ...alters];
+
+    const names = this.getOrderedPlayerNames();
+    const rebuilt = [];
+    for (const n of names) {
+      if (n === pName) rebuilt.push(...newGroup);
+      else rebuilt.push(...sorted.filter((c) => (c.player_name || "Sin jugador") === n));
+    }
+    await this.normalizeAndPersistSortOrders(rebuilt);
+  }
+
+  async setMainCharacter(charId) {
+    const sorted = [...this.characters].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    const target = sorted.find((c) => c.id === charId);
+    if (!target) return;
+    const pName = target.player_name || "Sin jugador";
+
+    const updated = sorted.map((c) =>
+      (c.player_name || "Sin jugador") === pName ? { ...c, is_main: c.id === charId } : c
+    );
+    await this.normalizeAndPersistSortOrders(updated);
+  }
+
+  // --------------------------------------------------------------------------
+  // MAPEO DE ROLES DISCORD & SEMILLA SUPABASE
+  // --------------------------------------------------------------------------
+  async saveRoleMapping(mapping) {
+    if (this.isOnlineMode) {
+      const { error } = await this.sb
+        .from("discord_role_mappings")
+        .upsert(mapping, { onConflict: "discord_role_id" });
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      const idx = this.roleMappings.findIndex((m) => m.discord_role_id === mapping.discord_role_id);
+      if (idx >= 0) this.roleMappings[idx] = mapping;
+      else this.roleMappings.push(mapping);
+      this.roleMappings.sort((a, b) => b.priority - a.priority);
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  async deleteRoleMapping(discordRoleId) {
+    if (this.isOnlineMode) {
+      const { error } = await this.sb
+        .from("discord_role_mappings")
+        .delete()
+        .eq("discord_role_id", discordRoleId);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.roleMappings = this.roleMappings.filter((m) => m.discord_role_id !== discordRoleId);
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  async seedOfficialDataToSupabase() {
+    if (!this.isOnlineMode) return;
+    const chars = buildInitialCharacters().map((c) => ({ ...c, owner_profile_id: null }));
+    const raids = buildInitialRaids().map((r) => ({ ...r, created_by: this.profile?.id || null }));
+    const signups = buildInitialSignups().map((s) => ({ ...s, profile_id: null }));
+
+    const { error: cErr } = await this.sb.from("characters").upsert(chars, { onConflict: "id" });
+    if (cErr) throw cErr;
+    const { error: rErr } = await this.sb.from("raids").upsert(raids, { onConflict: "id" });
+    if (rErr) throw rErr;
+    const { error: sErr } = await this.sb.from("raid_signups").upsert(signups, { onConflict: "id" });
+    if (sErr) throw sErr;
+
+    await this.refreshAllOnline();
+  }
+}
+
+window.wanosStore = new WanosStore();

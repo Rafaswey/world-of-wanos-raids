@@ -1,0 +1,2989 @@
+// ============================================================================
+// CONTROLADOR PRINCIPAL UI - WORLD OF WANOS PORTAL DE RAIDEOS
+// ============================================================================
+
+const store = window.wanosStore;
+
+const TZ_STORAGE_KEY = "wanos_user_tz";
+const SOUND_MUTED_KEY = "wanos_sound_muted";
+
+const state = {
+  activeTab: "calendar",
+  calendarFilter: "all",
+  selectedDayKey: null,
+  selectedRaidId: null,
+  raidViewMode: "roles", // 'roles' | 'groups'
+  censusSearch: "",
+  censusRoleFilter: "all",
+  censusGuildOnly: false,
+  tzPref: localStorage.getItem(TZ_STORAGE_KEY) || "auto",
+  soundMuted: localStorage.getItem(SOUND_MUTED_KEY) === "1"
+};
+
+let audioCtx = null;
+let lastHoverSoundAt = 0;
+let countdownTimerId = null;
+
+// ----------------------------------------------------------------------------
+// MOTOR DE ZONA HORARIA (SIN UBICACIÓN) & SONIDO WEB AUDIO
+// ----------------------------------------------------------------------------
+function getDetectedSystemTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+}
+
+function getActiveLocalTimeZone() {
+  return state.tzPref && state.tzPref !== "auto" ? state.tzPref : getDetectedSystemTimeZone();
+}
+
+function getZoneParts(dateInput, timeZone) {
+  const d = new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return null;
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+  const parts = {};
+  for (const p of fmt.formatToParts(d)) {
+    if (p.type !== "literal") parts[p.type] = p.value;
+  }
+  if (parts.hour === "24") parts.hour = "00";
+  return parts;
+}
+
+function toZoneDatetimeLocalValue(iso, timeZone) {
+  const parts = getZoneParts(iso || new Date().toISOString(), timeZone);
+  if (!parts) return "";
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+function fromZoneDatetimeLocalValue(dtVal, timeZone) {
+  if (!dtVal || !dtVal.includes("T")) return null;
+  const [datePart, timePart] = dtVal.split("T");
+  const [y, m, d] = datePart.split("-").map(Number);
+  const [hh, mm] = timePart.split(":").map(Number);
+  if ([y, m, d, hh, mm].some((n) => Number.isNaN(n))) return null;
+
+  if (timeZone === "UTC") {
+    return new Date(Date.UTC(y, m - 1, d, hh, mm, 0, 0)).toISOString();
+  }
+
+  // Conversión exacta muro -> UTC iterando offset IANA (respeta horario verano/invierno)
+  let utcGuess = Date.UTC(y, m - 1, d, hh, mm, 0, 0);
+  for (let i = 0; i < 2; i++) {
+    const p = getZoneParts(utcGuess, timeZone);
+    if (!p) break;
+    const renderedUtc = Date.UTC(
+      Number(p.year),
+      Number(p.month) - 1,
+      Number(p.day),
+      Number(p.hour),
+      Number(p.minute),
+      0,
+      0
+    );
+    const desiredUtc = Date.UTC(y, m - 1, d, hh, mm, 0, 0);
+    const diff = desiredUtc - renderedUtc;
+    if (diff === 0) break;
+    utcGuess += diff;
+  }
+  return new Date(utcGuess).toISOString();
+}
+
+function formatDateInZone(iso, timeZone) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Fecha por definir";
+  return new Intl.DateTimeFormat("es-ES", {
+    timeZone,
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  }).format(d);
+}
+
+function formatTimeOnlyInZone(iso, timeZone) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("es-ES", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  }).format(d);
+}
+
+function getShortTzAbbr(iso, timeZone) {
+  if (timeZone === "UTC") return "UTC / Zulú";
+  try {
+    const parts = new Intl.DateTimeFormat("es-ES", {
+      timeZone,
+      timeZoneName: "short"
+    }).formatToParts(new Date(iso));
+    return parts.find((p) => p.type === "timeZoneName")?.value || timeZone;
+  } catch {
+    return timeZone;
+  }
+}
+
+function unlockAudioContext() {
+  if (state.soundMuted) return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) {
+    audioCtx = new Ctx();
+  }
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playCardHoverSound(cardIndex = 0) {
+  if (state.soundMuted) return;
+  const nowMs = performance.now();
+  if (nowMs - lastHoverSoundAt < 75) return;
+  lastHoverSoundAt = nowMs;
+
+  const ctx = unlockAudioContext();
+  if (!ctx || ctx.state !== "running") return;
+
+  try {
+    const notes = [523.25, 587.33, 659.25, 698.46, 783.99];
+    const freq = notes[cardIndex % notes.length];
+    const t = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.18, t + 0.055);
+
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.032, t + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.095);
+  } catch {
+    // Silencioso si el navegador bloquea audio sin gesto previo
+  }
+}
+
+function playClickSound() {
+  if (state.soundMuted) return;
+  const ctx = unlockAudioContext();
+  if (!ctx || ctx.state !== "running") return;
+  try {
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(659.25, t);
+    osc.frequency.exponentialRampToValueAtTime(880, t + 0.07);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.04, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.12);
+  } catch {
+    // noop
+  }
+}
+
+// ----------------------------------------------------------------------------
+// HELPERS DE FORMATO Y SEGURIDAD
+// ----------------------------------------------------------------------------
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getClassColor(classKey) {
+  return (WOW_CLASSES[classKey] && WOW_CLASSES[classKey].color) || "#94a3b8";
+}
+
+function getClassName(classKey) {
+  return (WOW_CLASSES[classKey] && WOW_CLASSES[classKey].name) || "Por definir";
+}
+
+function formatRaidDate(iso) {
+  return formatDateInZone(iso, getActiveLocalTimeZone());
+}
+
+function formatRaidServerDate(iso) {
+  return formatDateInZone(iso, "UTC");
+}
+
+function toDatetimeLocalValue(iso) {
+  return toZoneDatetimeLocalValue(iso, getActiveLocalTimeZone());
+}
+
+function getCountdownLabel(iso) {
+  const diffMs = new Date(iso).getTime() - Date.now();
+  const absH = Math.round(Math.abs(diffMs) / 3600000);
+  if (diffMs < 0) {
+    return absH < 24 ? `Hace ${absH}h` : `Hace ${Math.round(absH / 24)}d`;
+  }
+  if (absH < 1) return "¡En breve!";
+  if (absH < 24) return `En ${absH}h`;
+  return `En ${Math.round(absH / 24)} días`;
+}
+
+function getGsBadgeClass(gs, minGs = 5400) {
+  if (!gs) return "";
+  if (gs >= 5800) return "high";
+  if (gs >= minGs) return "ready";
+  return "low";
+}
+
+function showToast(msg, isError = false) {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+  const el = document.createElement("div");
+  el.className = `toast ${isError ? "error" : ""}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.remove();
+  }, 3600);
+}
+
+// ----------------------------------------------------------------------------
+// SISTEMA DE MODALES
+// ----------------------------------------------------------------------------
+function openModal({ title, bodyHtml, footerHtml = "", wide = false, onMount = null }) {
+  const backdrop = document.getElementById("modal-backdrop");
+  const dialog = document.getElementById("modal-dialog");
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = bodyHtml;
+  document.getElementById("modal-footer").innerHTML = footerHtml;
+  dialog.classList.toggle("wide", Boolean(wide));
+  backdrop.classList.remove("hidden");
+  if (typeof onMount === "function") onMount();
+}
+
+function closeModal() {
+  document.getElementById("modal-backdrop").classList.add("hidden");
+}
+
+// ----------------------------------------------------------------------------
+// INICIALIZACIÓN Y EVENTOS GLOBALES
+// ----------------------------------------------------------------------------
+document.addEventListener("DOMContentLoaded", async () => {
+  bindStaticEvents();
+  store.subscribe(renderApp);
+  await store.init();
+  startCountdownLoop();
+});
+
+function bindStaticEvents() {
+  const unlock = () => {
+    unlockAudioContext();
+    window.removeEventListener("pointerdown", unlock);
+    window.removeEventListener("keydown", unlock);
+  };
+  window.addEventListener("pointerdown", unlock);
+  window.addEventListener("keydown", unlock);
+
+  document.querySelectorAll(".nav-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      switchTab(btn.dataset.tab);
+    });
+  });
+
+  document.getElementById("calendar-filters").addEventListener("click", (e) => {
+    const pill = e.target.closest(".filter-pill");
+    if (!pill) return;
+    state.calendarFilter = pill.dataset.filter;
+    document.querySelectorAll("#calendar-filters .filter-pill").forEach((p) =>
+      p.classList.toggle("active", p === pill)
+    );
+    renderCalendarView();
+  });
+
+  document.getElementById("btn-new-raid").addEventListener("click", () => {
+    if (!store.isStaff()) {
+      showToast("Solo Oficiales / Guild Master pueden programar raids.", true);
+      return;
+    }
+    openRaidModal(null);
+  });
+
+  document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+  document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+    if (e.target.id === "modal-backdrop") closeModal();
+  });
+}
+
+function switchTab(tabId) {
+  state.activeTab = tabId;
+  document.querySelectorAll(".nav-tab").forEach((b) =>
+    b.classList.toggle("active", b.dataset.tab === tabId)
+  );
+  document.querySelectorAll(".view-section").forEach((sec) =>
+    sec.classList.toggle("active", sec.id === `view-${tabId}`)
+  );
+  renderActiveView();
+}
+
+// ----------------------------------------------------------------------------
+// RENDER PRINCIPAL
+// ----------------------------------------------------------------------------
+function renderApp() {
+  if (!state.selectedRaidId || !store.raids.some((r) => r.id === state.selectedRaidId)) {
+    state.selectedRaidId = store.raids[0]?.id || null;
+  }
+
+  renderHeaderAuth();
+  renderBadgesAndBanner();
+  renderActiveView();
+}
+
+function renderActiveView() {
+  if (state.activeTab === "calendar") renderCalendarView();
+  else if (state.activeTab === "raid-room") renderRaidRoomView();
+  else if (state.activeTab === "roster") renderRosterView();
+  else if (state.activeTab === "permissions") renderPermissionsView();
+}
+
+function renderBadgesAndBanner() {
+  const modeBadge = document.getElementById("connection-mode-badge");
+  if (store.isOnlineMode) {
+    modeBadge.textContent = "🟢 Online · Supabase + Discord";
+    modeBadge.classList.add("online");
+  } else {
+    modeBadge.textContent = "🧪 Modo Demo Local";
+    modeBadge.classList.remove("online");
+  }
+
+  document.getElementById("nav-count-raids").textContent = store.raids.filter(
+    (r) => r.status === "open" || r.status === "locked"
+  ).length;
+
+  const selectedRaid = store.raids.find((r) => r.id === state.selectedRaidId);
+  const tpl = selectedRaid ? INSTANCE_TEMPLATES[selectedRaid.instance_key] : null;
+  document.getElementById("nav-raid-badge").textContent = tpl ? tpl.short : "Raid";
+  document.getElementById("nav-count-chars").textContent = store.characters.length;
+
+  const newRaidBtn = document.getElementById("btn-new-raid");
+  if (newRaidBtn) {
+    newRaidBtn.classList.toggle("hidden", !store.isStaff());
+  }
+
+  const banner = document.getElementById("demo-banner");
+  if (!store.isOnlineMode) {
+    banner.classList.remove("hidden");
+    banner.innerHTML = `
+      <div>
+        <strong>🧪 Estás en Modo Demo Local (con el censo real de World of Wanos).</strong>
+        Usa el selector de rango Discord arriba a la derecha para probar qué ve cada rol.
+        Cuando quieras subirlo a GitHub Pages para toda la hermandad, sigue
+        <a href="SETUP_GITHUB_SUPABASE.md" target="_blank" style="color: var(--gold); text-decoration: underline;">SETUP_GITHUB_SUPABASE.md</a>.
+      </div>
+      <button class="btn btn-sm btn-ice" id="btn-banner-reset-demo">Restaurar datos demo</button>
+    `;
+    document.getElementById("btn-banner-reset-demo")?.addEventListener("click", () => {
+      store.resetLocalDemo(true);
+      showToast("Datos demo restaurados.");
+    });
+  } else if (store.profile && !store.profile.guild_member) {
+    banner.classList.remove("hidden");
+    banner.innerHTML = `
+      <div>
+        <strong>⚠️ Tu cuenta de Discord aún figura como Externo / Sin rango de hermandad.</strong>
+        Si ya estás en el Discord de World of Wanos, pulsa <em>Sincronizar roles</em> o pide a un Oficial que configure los Role IDs.
+      </div>
+      <button class="btn btn-sm btn-discord" id="btn-banner-sync">🔄 Sincronizar roles</button>
+    `;
+    document.getElementById("btn-banner-sync")?.addEventListener("click", handleManualRoleSync);
+  } else {
+    banner.classList.add("hidden");
+  }
+}
+
+function renderHeaderAuth() {
+  const container = document.getElementById("auth-panel");
+  const profile = store.profile;
+  const appRole = store.getAppRole();
+  const roleInfo = APP_ROLES_INFO[appRole] || APP_ROLES_INFO.guest;
+
+  const tzOptionsHtml = (COMMON_TIMEZONES || [])
+    .map((tz) => {
+      const label =
+        tz.id === "auto"
+          ? `Auto (${getDetectedSystemTimeZone()})`
+          : tz.label;
+      return `<option value="${escapeHtml(tz.id)}" ${state.tzPref === tz.id ? "selected" : ""}>${escapeHtml(
+        label
+      )}</option>`;
+    })
+    .join("");
+
+  const utilityControlsHtml = `
+    <div class="tz-control-pill" title="Zona horaria detectada automáticamente sin pedir ubicación (puedes cambiarla aquí)">
+      <span>🕒</span>
+      <select class="tz-select" id="tz-pref-select" aria-label="Tu zona horaria">
+        ${tzOptionsHtml}
+      </select>
+    </div>
+    <button class="btn btn-sm" id="btn-toggle-sound" title="${
+      state.soundMuted ? "Activar sonido de tarjetas" : "Silenciar sonido de tarjetas"
+    }">${state.soundMuted ? "🔇" : "🔊"}</button>
+  `;
+
+  if (store.isOnlineMode && !store.user) {
+    container.innerHTML = `
+      ${utilityControlsHtml}
+      <button class="btn btn-discord" id="btn-discord-login">
+        <span>💬 Entrar con Discord</span>
+      </button>
+    `;
+    bindHeaderUtilityEvents();
+    document.getElementById("btn-discord-login").addEventListener("click", async () => {
+      try {
+        await store.signInWithDiscord();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+    return;
+  }
+
+  const displayName = escapeHtml(
+    profile?.discord_global_name || profile?.discord_username || "Aventurero"
+  );
+  const avatarHtml = profile?.avatar_url
+    ? `<img class="user-avatar" src="${escapeHtml(profile.avatar_url)}" alt="${displayName}" />`
+    : `<div class="user-avatar">${displayName.slice(0, 2).toUpperCase()}</div>`;
+
+  const demoPreset = profile?.demo_preset || appRole;
+  const demoSwitcherHtml = !store.isOnlineMode
+    ? `
+      <select class="demo-role-select" id="demo-role-switcher" title="Simular rango de Discord">
+        <option value="admin" ${demoPreset === "admin" ? "selected" : ""}>Simular: 👑 Admin / GM</option>
+        <option value="officer_admin" ${demoPreset === "officer_admin" ? "selected" : ""}>Simular: 🎖️ Coronel (Creador Web)</option>
+        <option value="coronel" ${demoPreset === "coronel" ? "selected" : ""}>Simular: 🎖️ Coronel</option>
+        <option value="officer" ${demoPreset === "officer" ? "selected" : ""}>Simular: ⚔️ Oficial</option>
+        <option value="member" ${demoPreset === "member" ? "selected" : ""}>Simular: 🌿 Miembro</option>
+        <option value="guest" ${demoPreset === "guest" ? "selected" : ""}>Simular: 🌐 Invitado</option>
+      </select>
+    `
+    : `
+      <button class="btn btn-sm btn-ice" id="btn-sync-discord" title="Releer roles desde Discord">🔄 Roles</button>
+      <button class="btn btn-sm btn-ghost" id="btn-discord-logout">Salir</button>
+    `;
+
+  const rankLabel = profile?.guild_rank_label || roleInfo.label;
+  const chipClass =
+    appRole === "admin" && /oficial|coronel/i.test(rankLabel) ? "officer" : appRole;
+  const chipIcon = /coronel/i.test(rankLabel)
+    ? "🎖️"
+    : chipClass === "officer"
+    ? "⚔️"
+    : roleInfo.icon;
+
+  container.innerHTML = `
+    ${utilityControlsHtml}
+    <div class="user-pill">
+      ${avatarHtml}
+      <div class="user-meta">
+        <span class="user-name">${displayName}</span>
+        <span class="role-chip ${escapeHtml(chipClass)}">${chipIcon} ${escapeHtml(rankLabel)}</span>
+      </div>
+    </div>
+    ${demoSwitcherHtml}
+  `;
+
+  bindHeaderUtilityEvents();
+
+  document.getElementById("demo-role-switcher")?.addEventListener("change", (e) => {
+    store.setDemoRole(e.target.value);
+    showToast(`Simulando rango Discord: ${store.profile?.guild_rank_label || e.target.value}`);
+  });
+
+  document.getElementById("btn-sync-discord")?.addEventListener("click", handleManualRoleSync);
+  document.getElementById("btn-discord-logout")?.addEventListener("click", () => store.signOut());
+}
+
+function bindHeaderUtilityEvents() {
+  document.getElementById("tz-pref-select")?.addEventListener("change", (e) => {
+    state.tzPref = e.target.value;
+    localStorage.setItem(TZ_STORAGE_KEY, state.tzPref);
+    renderApp();
+    showToast(`Hora local ajustada a: ${getActiveLocalTimeZone()}`);
+  });
+
+  document.getElementById("btn-toggle-sound")?.addEventListener("click", () => {
+    state.soundMuted = !state.soundMuted;
+    localStorage.setItem(SOUND_MUTED_KEY, state.soundMuted ? "1" : "0");
+    if (!state.soundMuted) {
+      unlockAudioContext();
+      playClickSound();
+    }
+    renderHeaderAuth();
+  });
+}
+
+async function handleManualRoleSync() {
+  showToast("Sincronizando roles con Discord...");
+  const res = await store.syncDiscordRoles();
+  if (res.ok) {
+    showToast(`Rango actualizado: ${res.profile.guild_rank_label}`);
+  } else {
+    showToast(`No se pudieron refrescar roles: ${res.error}`, true);
+  }
+}
+
+// ----------------------------------------------------------------------------
+// VISTA 1: CALENDARIO DE RAIDS
+// ----------------------------------------------------------------------------
+function toLocalDateKey(dateInput) {
+  const parts = getZoneParts(dateInput, getActiveLocalTimeZone());
+  if (!parts) return "";
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function formatShortTime(iso) {
+  return formatTimeOnlyInZone(iso, getActiveLocalTimeZone());
+}
+
+function getNextUpcomingRaid() {
+  const now = Date.now();
+  const candidates = store.raids
+    .filter((r) => (r.status === "open" || r.status === "locked") && new Date(r.raid_date).getTime() > now - 3600000)
+    .sort((a, b) => new Date(a.raid_date) - new Date(b.raid_date));
+  return candidates[0] || null;
+}
+
+function computeCountdownParts(targetIso) {
+  const diff = new Date(targetIso).getTime() - Date.now();
+  if (diff <= 0) {
+    return { live: true, days: "00", hours: "00", mins: "00", secs: "00", totalMs: diff };
+  }
+  const secTotal = Math.floor(diff / 1000);
+  const days = Math.floor(secTotal / 86400);
+  const hours = Math.floor((secTotal % 86400) / 3600);
+  const mins = Math.floor((secTotal % 3600) / 60);
+  const secs = secTotal % 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  return {
+    live: false,
+    days: pad(days),
+    hours: pad(hours),
+    mins: pad(mins),
+    secs: pad(secs),
+    totalMs: diff
+  };
+}
+
+function renderNextRaidCountdown() {
+  const banner = document.getElementById("next-raid-countdown");
+  if (!banner) return;
+  const nextRaid = getNextUpcomingRaid();
+  if (!nextRaid) {
+    banner.className = "next-raid-banner hidden";
+    banner.innerHTML = "";
+    return;
+  }
+
+  const tpl = INSTANCE_TEMPLATES[nextRaid.instance_key] || { short: nextRaid.instance_key, heroic: false };
+  const activeTz = getActiveLocalTimeZone();
+  const tzAbbr = getShortTzAbbr(nextRaid.raid_date, activeTz);
+  const cd = computeCountdownParts(nextRaid.raid_date);
+  const isImminent = cd.live || cd.totalMs < 3600000 * 6;
+
+  banner.className = `next-raid-banner ${isImminent ? "imminent" : ""}`;
+  banner.innerHTML = `
+    <div style="display:flex; flex-direction:column; gap:5px;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="raid-instance-badge ${tpl.heroic ? "heroic" : ""}">⏳ PRÓXIMA RAID · ${escapeHtml(tpl.short)}</span>
+        <strong style="font-family:'Cinzel', serif; font-size:1.05rem; color:#fff;">${escapeHtml(
+          nextRaid.title
+        )}</strong>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:12.5px; color:var(--text-muted);">
+        <span><span class="time-tag server">Server (UTC)</span> <strong>${escapeHtml(
+          formatRaidServerDate(nextRaid.raid_date)
+        )}</strong></span>
+        <span><span class="time-tag local">Tu Hora (${escapeHtml(tzAbbr)})</span> <strong>${escapeHtml(
+          formatRaidDate(nextRaid.raid_date)
+        )}</strong></span>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      ${
+        cd.live
+          ? `<div class="raid-status-pill open" style="font-size:13px; padding:7px 14px;">🔥 ¡EN DIRECTO / HORA DE PULL!</div>`
+          : `<div class="countdown-clock" data-countdown-target="${escapeHtml(nextRaid.raid_date)}">
+               <div class="countdown-unit"><strong id="cd-days">${cd.days}</strong><span>Días</span></div>
+               <div class="countdown-unit"><strong id="cd-hours">${cd.hours}</strong><span>Horas</span></div>
+               <div class="countdown-unit"><strong id="cd-mins">${cd.mins}</strong><span>Min</span></div>
+               <div class="countdown-unit"><strong id="cd-secs">${cd.secs}</strong><span>Seg</span></div>
+             </div>`
+      }
+      <button class="btn btn-gold btn-sm" id="btn-next-raid-enter">⚔️ Entrar a la Sala</button>
+    </div>
+  `;
+
+  document.getElementById("btn-next-raid-enter")?.addEventListener("click", () => {
+    playClickSound();
+    state.selectedRaidId = nextRaid.id;
+    switchTab("raid-room");
+  });
+}
+
+function startCountdownLoop() {
+  if (countdownTimerId) clearInterval(countdownTimerId);
+  countdownTimerId = setInterval(() => {
+    const clock = document.querySelector(".countdown-clock[data-countdown-target]");
+    if (!clock) return;
+    const targetIso = clock.dataset.countdownTarget;
+    const cd = computeCountdownParts(targetIso);
+    if (cd.live) {
+      renderNextRaidCountdown();
+      return;
+    }
+    const dEl = document.getElementById("cd-days");
+    const hEl = document.getElementById("cd-hours");
+    const mEl = document.getElementById("cd-mins");
+    const sEl = document.getElementById("cd-secs");
+    if (dEl) dEl.textContent = cd.days;
+    if (hEl) hEl.textContent = cd.hours;
+    if (mEl) mEl.textContent = cd.mins;
+    if (sEl) sEl.textContent = cd.secs;
+  }, 1000);
+}
+
+function bindRaidCardsTilt3D(grid) {
+  const cards = grid.querySelectorAll(".raid-card");
+  cards.forEach((card, idx) => {
+    card.addEventListener("mouseenter", () => {
+      card.classList.add("is-tilting");
+      playCardHoverSound(idx);
+    });
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const px = Math.max(0, Math.min(1, x / rect.width));
+      const py = Math.max(0, Math.min(1, y / rect.height));
+      const rotateY = (px - 0.5) * 11; // ±5.5 deg
+      const rotateX = (0.5 - py) * 10; // ±5 deg
+      card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+      card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px) scale(1.012)`;
+    });
+    card.addEventListener("mouseleave", () => {
+      card.classList.remove("is-tilting");
+      card.style.transform = "";
+    });
+  });
+}
+
+function renderTwoWeekCalendar() {
+  const host = document.getElementById("two-week-calendar");
+  if (!host) return;
+
+  const now = new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayKey = toLocalDateKey(todayMidnight);
+
+  // Lunes de la semana actual (en España la semana empieza en lunes: 1..7)
+  const dayOfWeek = todayMidnight.getDay(); // 0=Dom, 1=Lun...
+  const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  const startOfCurrentWeek = new Date(todayMidnight);
+  startOfCurrentWeek.setDate(todayMidnight.getDate() + diffToMonday);
+
+  // Agrupar raids por día local YYYY-MM-DD
+  const raidsByDay = new Map();
+  for (const r of store.raids) {
+    const key = toLocalDateKey(r.raid_date);
+    if (!key) continue;
+    if (!raidsByDay.has(key)) raidsByDay.set(key, []);
+    raidsByDay.get(key).push(r);
+  }
+
+  const weeks = [
+    { title: "Semana Actual", offsetDays: 0 },
+    { title: "Próxima Semana", offsetDays: 7 }
+  ];
+
+  const dayNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+  const weeksHtml = weeks
+    .map((wk) => {
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(startOfCurrentWeek);
+        d.setDate(startOfCurrentWeek.getDate() + wk.offsetDays + i);
+        days.push(d);
+      }
+
+      const rangeLabel = `${days[0].toLocaleDateString("es-ES", {
+        day: "numeric",
+        month: "short"
+      })} – ${days[6].toLocaleDateString("es-ES", { day: "numeric", month: "short" })}`;
+
+      const cellsHtml = days
+        .map((d) => {
+          const key = toLocalDateKey(d);
+          const dayRaids = (raidsByDay.get(key) || []).sort(
+            (a, b) => new Date(a.raid_date) - new Date(b.raid_date)
+          );
+          const hasRaids = dayRaids.length > 0;
+          const isToday = key === todayKey;
+          const isPast = d.getTime() < todayMidnight.getTime();
+          const hasHeroic = dayRaids.some((r) => INSTANCE_TEMPLATES[r.instance_key]?.heroic);
+          const isSelected = state.selectedDayKey === key;
+          const canCreateHere = !hasRaids && store.isStaff();
+          const isClickable = hasRaids || canCreateHere;
+
+          const pillsHtml = hasRaids
+            ? `<div class="day-raid-pills">
+                ${dayRaids
+                  .map((r) => {
+                    const tpl = INSTANCE_TEMPLATES[r.instance_key] || {
+                      short: r.instance_key.toUpperCase(),
+                      heroic: false
+                    };
+                    const mine =
+                      store.profile &&
+                      store.signups.some(
+                        (s) => s.raid_id === r.id && s.profile_id === store.profile.id && s.status !== "absent"
+                      );
+                    const serverTime = formatTimeOnlyInZone(r.raid_date, "UTC");
+                    const localTime = formatShortTime(r.raid_date);
+                    return `
+                      <span class="day-raid-pill ${tpl.heroic ? "heroic" : ""}" data-cal-raid="${escapeHtml(r.id)}" title="${escapeHtml(r.title)} · ${serverTime} Server (UTC) / ${localTime} Local">
+                        <span>${escapeHtml(localTime)} ${escapeHtml(tpl.short)}</span>
+                        <span>${mine ? "✅" : "⚔️"}</span>
+                      </span>
+                    `;
+                  })
+                  .join("")}
+              </div>`
+            : `<span class="day-empty-hint">${canCreateHere ? "+ Programar" : "Sin raids"}</span>`;
+
+          const titleAttr = hasRaids
+            ? dayRaids.length === 1
+              ? `Abrir sala: ${dayRaids[0].title}`
+              : `${dayRaids.length} raids este día · Clic para filtrar o elige una banda`
+            : canCreateHere
+            ? `Programar raid el ${d.toLocaleDateString("es-ES")}`
+            : "Sin raids programadas";
+
+          return `
+            <button
+              type="button"
+              class="day-btn ${hasRaids ? "has-raids" : ""} ${hasHeroic ? "has-heroic" : ""} ${
+            isToday ? "is-today" : ""
+          } ${isPast ? "is-past" : ""} ${isSelected ? "is-selected-day" : ""} ${isClickable ? "clickable" : ""}"
+              data-cal-day="${key}"
+              title="${escapeHtml(titleAttr)}"
+              ${!isClickable ? "disabled" : ""}
+            >
+              <div class="day-btn-top">
+                <span class="day-name">${dayNames[d.getDay()]}</span>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  ${isToday ? `<span class="today-tag">HOY</span>` : ""}
+                  <span class="day-num">${d.getDate()}</span>
+                </div>
+              </div>
+              ${pillsHtml}
+            </button>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="week-block">
+          <div class="week-label">
+            <span>${wk.title}</span>
+            <span style="font-weight:500; color:var(--text-dim);">${escapeHtml(rangeLabel)}</span>
+          </div>
+          <div class="week-days-grid">${cellsHtml}</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  host.innerHTML = `
+    <div class="two-week-header">
+      <h3>📆 Agenda de Raideos (Semana Actual y Siguiente)</h3>
+      <div class="calendar-legend">
+        <span>🟦 Hoy</span>
+        <span>🟨 Día de Raid (clic para entrar)</span>
+        <span>🟥 Heroico</span>
+        <span>✅ Apuntado</span>
+      </div>
+    </div>
+    ${weeksHtml}
+  `;
+
+  // Clic directo en una pill de raid dentro del día -> abre la Sala de Raid
+  host.querySelectorAll("[data-cal-raid]").forEach((pill) => {
+    pill.addEventListener("click", (e) => {
+      e.stopPropagation();
+      playClickSound();
+      state.selectedRaidId = pill.dataset.calRaid;
+      switchTab("raid-room");
+    });
+  });
+
+  // Clic en el botón del día
+  host.querySelectorAll(".day-btn[data-cal-day]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const dayKey = btn.dataset.calDay;
+      const dayRaids = raidsByDay.get(dayKey) || [];
+      if (dayRaids.length === 1) {
+        playClickSound();
+        state.selectedRaidId = dayRaids[0].id;
+        switchTab("raid-room");
+      } else if (dayRaids.length > 1) {
+        playClickSound();
+        state.selectedDayKey = state.selectedDayKey === dayKey ? null : dayKey;
+        renderCalendarView();
+      } else if (store.isStaff()) {
+        playClickSound();
+        const preset = fromZoneDatetimeLocalValue(`${dayKey}T00:00`, "UTC");
+        openRaidModal(null, preset);
+      }
+    });
+  });
+}
+
+function renderCalendarView() {
+  renderNextRaidCountdown();
+  renderTwoWeekCalendar();
+
+  const dayFilterBar = document.getElementById("calendar-day-filter-bar");
+  if (state.selectedDayKey) {
+    const [y, m, d] = state.selectedDayKey.split("-").map(Number);
+    const label = new Date(y, m - 1, d).toLocaleDateString("es-ES", {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    });
+    dayFilterBar.className = "day-filter-bar";
+    dayFilterBar.innerHTML = `
+      <span>📅 Mostrando raids del <strong>${escapeHtml(label)}</strong></span>
+      <button class="btn btn-sm" id="btn-clear-day-filter">Ver todos los días ✕</button>
+    `;
+    document.getElementById("btn-clear-day-filter")?.addEventListener("click", () => {
+      state.selectedDayKey = null;
+      renderCalendarView();
+    });
+  } else {
+    dayFilterBar.className = "hidden";
+    dayFilterBar.innerHTML = "";
+  }
+
+  const raids = store.raids.filter((r) => {
+    if (state.selectedDayKey && toLocalDateKey(r.raid_date) !== state.selectedDayKey) return false;
+    if (state.calendarFilter === "open") return r.status === "open";
+    if (state.calendarFilter === "25") return r.size === 25;
+    if (state.calendarFilter === "10") return r.size === 10;
+    if (state.calendarFilter === "mine") {
+      return store.signups.some(
+        (s) => s.raid_id === r.id && store.profile && s.profile_id === store.profile.id
+      );
+    }
+    return true;
+  });
+
+  const openRaidsCount = store.raids.filter((r) => r.status === "open").length;
+  const mySignupsCount = store.profile
+    ? store.signups.filter((s) => s.profile_id === store.profile.id && s.status !== "absent").length
+    : 0;
+  const totalGuildChars = store.characters.filter((c) => c.is_guild).length;
+
+  document.getElementById("calendar-kpis").innerHTML = `
+    <div class="kpi-card">
+      <span class="kpi-label">Raids Abiertas</span>
+      <span class="kpi-value">${openRaidsCount}</span>
+      <span class="kpi-sub">${store.raids.length} programadas en total</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Tus Inscripciones</span>
+      <span class="kpi-value">${mySignupsCount}</span>
+      <span class="kpi-sub">${escapeHtml(store.profile?.guild_rank_label || "Sin sesión")}</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">PJs en Hermandad</span>
+      <span class="kpi-value">${totalGuildChars}</span>
+      <span class="kpi-sub">${store.characters.length} fichas totales en censo</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Estándar ICC Core</span>
+      <span class="kpi-value" style="color: var(--gold);">5.4k / 5.8k</span>
+      <span class="kpi-sub">GS recomendado 25N / 25H</span>
+    </div>
+  `;
+
+  const grid = document.getElementById("raids-grid");
+  if (raids.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column: 1 / -1;">
+        <h3>No hay raids para este filtro</h3>
+        <p style="margin-top:6px;">Prueba otro filtro o programa una nueva banda si eres Oficial / Guild Master.</p>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = raids.map((raid) => renderRaidCard(raid)).join("");
+  bindRaidCardsTilt3D(grid);
+
+  grid.querySelectorAll("[data-open-raid]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playClickSound();
+      state.selectedRaidId = btn.dataset.openRaid;
+      switchTab("raid-room");
+    });
+  });
+
+  grid.querySelectorAll("[data-edit-raid]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const raid = store.raids.find((r) => r.id === btn.dataset.editRaid);
+      if (raid) openRaidModal(raid);
+    });
+  });
+
+  grid.querySelectorAll("[data-quick-signup]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.selectedRaidId = btn.dataset.quickSignup;
+      switchTab("raid-room");
+    });
+  });
+}
+
+function renderRaidCard(raid) {
+  const tpl = INSTANCE_TEMPLATES[raid.instance_key] || {
+    label: raid.instance_key.toUpperCase(),
+    short: raid.instance_key.toUpperCase(),
+    heroic: false
+  };
+  const slots = raid.slots_config || { tank: 2, healer: 5, ranged: 9, melee: 9 };
+  const signups = store.signups.filter((s) => s.raid_id === raid.id);
+  const core = signups.filter((s) => s.roster_bucket === "core" && s.status !== "absent");
+
+  const counts = {
+    tank: core.filter((s) => s.role === "tank").length,
+    healer: core.filter((s) => s.role === "healer").length,
+    ranged: core.filter((s) => s.role === "ranged").length,
+    melee: core.filter((s) => s.role === "melee").length
+  };
+
+  const pct = Math.min(100, Math.round((core.length / raid.size) * 100));
+  const statusLabels = {
+    open: "Abierta",
+    locked: "Cerrada / Lista",
+    completed: "Completada",
+    cancelled: "Cancelada"
+  };
+
+  const mySignup = store.profile
+    ? signups.find((s) => s.profile_id === store.profile.id)
+    : null;
+
+  const myBanner = mySignup
+    ? `<div class="my-signup-banner">
+        <span>✅ Apuntado: <strong style="color:${getClassColor(mySignup.class_key)}">${escapeHtml(
+        mySignup.char_name
+      )}</strong> (${escapeHtml(mySignup.spec)})</span>
+        <span>${mySignup.roster_bucket === "bench" ? "Banquillo" : `G${mySignup.group_number}`}</span>
+       </div>`
+    : "";
+
+  const activeTz = getActiveLocalTimeZone();
+  const tzAbbr = getShortTzAbbr(raid.raid_date, activeTz);
+
+  return `
+    <article class="raid-card ${tpl.heroic ? "heroic" : ""} ${raid.status === "locked" ? "locked" : ""}">
+      <div>
+        <div class="raid-card-top">
+          <span class="raid-instance-badge ${tpl.heroic ? "heroic" : ""}">${escapeHtml(tpl.short)} · ${raid.size}J</span>
+          <span class="raid-status-pill ${escapeHtml(raid.status)}">${statusLabels[raid.status] || raid.status}</span>
+        </div>
+        <h3 class="raid-card-title">${escapeHtml(raid.title)}</h3>
+      </div>
+
+      <div class="dual-time-box">
+        <div class="time-line">
+          <span><span class="time-tag server">Server (UTC)</span> <strong>${escapeHtml(
+            formatRaidServerDate(raid.raid_date)
+          )}</strong></span>
+          <span class="raid-countdown">${escapeHtml(getCountdownLabel(raid.raid_date))}</span>
+        </div>
+        <div class="time-line">
+          <span><span class="time-tag local">Local (${escapeHtml(tzAbbr)})</span> <strong>${escapeHtml(
+            formatRaidDate(raid.raid_date)
+          )}</strong></span>
+        </div>
+      </div>
+
+      <div class="raid-meta-line">
+        <span>⚔️ GS mín: <strong>${formatGsShort(raid.min_gs)}</strong></span>
+        <span>🎲 ${escapeHtml(raid.loot_rules)}</span>
+      </div>
+
+      <div class="role-progress-grid">
+        <div class="role-mini-box">🛡️ Tank<strong>${counts.tank}/${slots.tank}</strong></div>
+        <div class="role-mini-box">💚 Heal<strong>${counts.healer}/${slots.healer}</strong></div>
+        <div class="role-mini-box">🏹 Ranged<strong>${counts.ranged}/${slots.ranged}</strong></div>
+        <div class="role-mini-box">🗡️ Melee<strong>${counts.melee}/${slots.melee}</strong></div>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-bottom:4px;">
+          <span>Core ocupado</span>
+          <strong>${core.length} / ${raid.size} (${pct}%)</strong>
+        </div>
+        <div class="raid-progress-bar">
+          <div class="raid-progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+
+      ${myBanner}
+
+      <div class="raid-card-actions">
+        <button class="btn btn-gold btn-sm" data-open-raid="${escapeHtml(raid.id)}" style="flex:1;">
+          ⚔️ Abrir Sala & Apuntarme
+        </button>
+        ${
+          store.isStaff()
+            ? `<button class="btn btn-sm" data-edit-raid="${escapeHtml(raid.id)}" title="Editar raid">✏️</button>`
+            : ""
+        }
+      </div>
+    </article>
+  `;
+}
+
+// ----------------------------------------------------------------------------
+// VISTA 2: SALA DE RAID (INSCRIPCIÓN + ROLES + GRUPOS 5x5 + SINERGIAS)
+// ----------------------------------------------------------------------------
+function renderRaidRoomView() {
+  const container = document.getElementById("raid-room-container");
+  const raid = store.raids.find((r) => r.id === state.selectedRaidId) || store.raids[0];
+
+  if (!raid) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <h3>No hay ninguna raid seleccionada</h3>
+        <p style="margin-top:6px;">Crea una nueva raid desde el Calendario para empezar a organizar la banda.</p>
+      </div>
+    `;
+    return;
+  }
+
+  state.selectedRaidId = raid.id;
+  const tpl = INSTANCE_TEMPLATES[raid.instance_key] || { short: raid.instance_key, heroic: false };
+  const signups = store.signups.filter((s) => s.raid_id === raid.id);
+  const core = signups.filter((s) => s.roster_bucket === "core" && s.status !== "absent");
+  const bench = signups.filter((s) => s.roster_bucket === "bench" && s.status !== "absent");
+  const absent = signups.filter((s) => s.roster_bucket === "absent" || s.status === "absent");
+
+  const gsValues = core.map((s) => Number(s.gs)).filter((v) => !Number.isNaN(v) && v > 0);
+  const avgGs = gsValues.length
+    ? Math.round(gsValues.reduce((a, b) => a + b, 0) / gsValues.length)
+    : 0;
+  const aptBadge =
+    avgGs >= 5800
+      ? `<span class="gs-badge high">Apto 25H ⚔️</span>`
+      : avgGs >= 5400
+      ? `<span class="gs-badge ready">Apto 25N 🛡️</span>`
+      : `<span class="gs-badge low">Bajo GS ⚠️</span>`;
+
+  const syn = evaluateRaidSynergies(raid, core);
+  const synOk = syn.requiredCount > 0 && syn.requiredCovered === syn.requiredCount;
+
+  const raidOptionsHtml = store.raids
+    .map(
+      (r) =>
+        `<option value="${escapeHtml(r.id)}" ${r.id === raid.id ? "selected" : ""}>${escapeHtml(
+          r.title
+        )} (${escapeHtml(formatRaidDate(r.raid_date))})</option>`
+    )
+    .join("");
+
+  const staffControls = store.isStaff()
+    ? `
+      <select class="select" id="raid-status-select" style="width:auto;">
+        <option value="open" ${raid.status === "open" ? "selected" : ""}>🟢 Abierta</option>
+        <option value="locked" ${raid.status === "locked" ? "selected" : ""}>🔒 Cerrada / Lista</option>
+        <option value="completed" ${raid.status === "completed" ? "selected" : ""}>🏁 Completada</option>
+        <option value="cancelled" ${raid.status === "cancelled" ? "selected" : ""}>❌ Cancelada</option>
+      </select>
+      <button class="btn btn-gold btn-sm" id="btn-recruit-from-census">+ Reclutar del Censo</button>
+    `
+    : "";
+
+  container.innerHTML = `
+    <div class="raid-selector-bar">
+      <label style="font-size:12.5px; color:var(--text-muted); font-weight:600;">Raid activa:</label>
+      <select class="select" id="room-raid-switcher" style="max-width:440px;">${raidOptionsHtml}</select>
+      <button class="btn btn-sm" id="btn-back-calendar">← Volver al Calendario</button>
+    </div>
+
+    <div class="raid-room-header">
+      <div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
+          <span class="raid-instance-badge ${tpl.heroic ? "heroic" : ""}">${escapeHtml(tpl.short)} · ${raid.size} Jugadores</span>
+          <span class="raid-status-pill ${escapeHtml(raid.status)}">${escapeHtml(raid.status.toUpperCase())}</span>
+          <span class="time-tag server">Server: ${escapeHtml(formatRaidServerDate(raid.raid_date))} (UTC)</span>
+          <span class="time-tag local">Local: ${escapeHtml(formatRaidDate(raid.raid_date))}</span>
+        </div>
+        <h2 class="section-title" style="font-size:1.4rem;">${escapeHtml(raid.title)}</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">
+          <strong>Botín:</strong> ${escapeHtml(raid.loot_rules)} · <strong>GS mín:</strong> ${formatGsShort(raid.min_gs)}
+        </p>
+        ${
+          raid.description
+            ? `<p style="font-size:13px; color:#cbd5e1; margin-top:4px;">${escapeHtml(raid.description)}</p>`
+            : ""
+        }
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        ${staffControls}
+        <button class="btn btn-ice btn-sm" id="btn-open-synergies">✨ Sinergias (${syn.requiredCovered}/${syn.requiredCount} esenciales)</button>
+        <button class="btn btn-sm" id="btn-copy-discord">📋 Copiar Discord</button>
+        ${
+          store.isStaff()
+            ? `<button class="btn btn-discord btn-sm" id="btn-webhook-discord">📣 Anunciar Discord</button>`
+            : ""
+        }
+      </div>
+    </div>
+
+    ${renderPlayerSignupBox(raid, signups)}
+
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <span class="kpi-label">Core Banda</span>
+        <span class="kpi-value">${core.length} / ${raid.size}</span>
+        <span class="kpi-sub">${bench.length} banquillo · ${absent.length} ausentes</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">GS Medio Core</span>
+        <span class="kpi-value">${avgGs ? formatGsShort(avgGs) : "—"}</span>
+        <span class="kpi-sub">${avgGs ? aptBadge : "Sin datos"}</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Sinergias (${escapeHtml(tpl.short)} · ${raid.size}J)</span>
+        <span class="kpi-value" style="color:${synOk ? "#6ee7b7" : "#fcd34d"}">${syn.requiredCovered} / ${syn.requiredCount}</span>
+        <span class="kpi-sub">${syn.totalCovered}/${syn.totalCount} totales (adaptado a ${raid.size}J)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Vista de Banda</span>
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <button class="btn btn-sm ${state.raidViewMode === "roles" ? "btn-gold" : ""}" id="btn-mode-roles">📋 Roles</button>
+          <button class="btn btn-sm ${state.raidViewMode === "groups" ? "btn-gold" : ""}" id="btn-mode-groups">🛡️ Grupos 5x5</button>
+        </div>
+      </div>
+    </div>
+
+    ${
+      state.raidViewMode === "groups"
+        ? renderGroups5x5View(raid, core, bench)
+        : renderRolesTablesView(raid, core, bench, absent)
+    }
+  `;
+
+  bindRaidRoomEvents(raid, core, bench);
+}
+
+function renderPlayerSignupBox(raid, signups) {
+  if (!store.profile) {
+    return `
+      <div class="signup-box">
+        <div class="signup-box-title"><span>💬 Inicia sesión con Discord para apuntarte a esta raid</span></div>
+        <p style="font-size:13px; color:var(--text-muted);">Una vez conectado podrás elegir cualquiera de tus PJs, indicar tu especialización y confirmar asistencia.</p>
+      </div>
+    `;
+  }
+
+  if (!store.canSignupRaid(raid)) {
+    const reason =
+      raid.status !== "open"
+        ? "Las inscripciones están cerradas por un Oficial / Raid Leader."
+        : "Necesitas rango de Miembro en el Discord de World of Wanos para apuntarte a esta raid (no admite externos).";
+    return `
+      <div class="signup-box">
+        <div class="signup-box-title"><span>🔒 Inscripción bloqueada</span></div>
+        <p style="font-size:13px; color:var(--text-muted);">${escapeHtml(reason)}</p>
+      </div>
+    `;
+  }
+
+  const myChars = store.characters.filter((c) => c.owner_profile_id === store.profile.id);
+  const availableChars = myChars.length ? myChars : [];
+  const existingMine = signups.find((s) => s.profile_id === store.profile.id);
+
+  if (availableChars.length === 0) {
+    return `
+      <div class="signup-box">
+        <div class="signup-box-title">
+          <span>🧙 Aún no tienes ningún PJ vinculado a tu cuenta</span>
+          <button class="btn btn-gold btn-sm" id="btn-go-my-chars">Ir a Mis PJs / Reclamar del Censo</button>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted);">
+          Crea tu personaje o reclama tu ficha existente del censo de World of Wanos para apuntarte en 1 clic.
+        </p>
+      </div>
+    `;
+  }
+
+  const defaultChar =
+    availableChars.find((c) => existingMine && c.id === existingMine.character_id) ||
+    availableChars.find((c) => c.is_main) ||
+    availableChars[0];
+
+  const charOptions = availableChars
+    .map(
+      (c) =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === defaultChar.id ? "selected" : ""}>${escapeHtml(
+          c.char_name
+        )} (${escapeHtml(getClassName(c.class_key))} · ${formatGsShort(c.gs)} GS)</option>`
+    )
+    .join("");
+
+  const activeSpecs = (WOW_CLASSES[defaultChar.class_key] || WOW_CLASSES.none).specs;
+  const currentSpec = existingMine?.spec || defaultChar.spec;
+  const specOptions = activeSpecs
+    .map((sp) => `<option value="${escapeHtml(sp)}" ${sp === currentSpec ? "selected" : ""}>${escapeHtml(sp)}</option>`)
+    .join("");
+
+  return `
+    <div class="signup-box">
+      <div class="signup-box-title">
+        <span>⚔️ Inscribirme en ${escapeHtml(raid.title)}</span>
+        ${
+          existingMine
+            ? `<span class="status-pill ${escapeHtml(existingMine.status)}">Ya inscrito como ${escapeHtml(
+                existingMine.char_name
+              )}</span>`
+            : `<span style="font-size:12px; color:var(--text-muted);">Elige tu PJ, spec y estado</span>`
+        }
+      </div>
+      <div class="signup-form-row">
+        <div class="form-group">
+          <label for="signup-char-select">Personaje</label>
+          <select class="select" id="signup-char-select">${charOptions}</select>
+        </div>
+        <div class="form-group">
+          <label for="signup-spec-select">Especialización para la raid</label>
+          <select class="select" id="signup-spec-select">${specOptions}</select>
+        </div>
+        <div class="form-group">
+          <label for="signup-status-select">Estado</label>
+          <select class="select" id="signup-status-select">
+            <option value="confirmed" ${existingMine?.status === "confirmed" ? "selected" : ""}>✅ Confirmado</option>
+            <option value="tentative" ${existingMine?.status === "tentative" ? "selected" : ""}>🕒 Duda / Tarde</option>
+            <option value="absent" ${existingMine?.status === "absent" ? "selected" : ""}>❌ Ausente</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="signup-note-input">Nota (dual, logros, hora...)</label>
+          <input class="input" id="signup-note-input" placeholder="Ej. Puedo ir de heal si falta" value="${escapeHtml(
+            existingMine?.notes || ""
+          )}" />
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-gold" id="btn-submit-signup">${existingMine ? "Actualizar" : "Apuntarme"}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderRolesTablesView(raid, core, bench, absent) {
+  const slots = raid.slots_config || { tank: 2, healer: 5, ranged: 9, melee: 9 };
+  const roleKeys = ["tank", "healer", "ranged", "melee"];
+
+  const rolePanels = roleKeys
+    .map((roleKey) => {
+      const meta = ROLE_META[roleKey];
+      const list = core.filter((s) => s.role === roleKey);
+      const cap = slots[roleKey] || 0;
+      const isFull = list.length >= cap;
+
+      return `
+        <div class="role-panel">
+          <div class="role-panel-header">
+            <h3>${meta.icon} ${meta.label}</h3>
+            <span class="role-count-badge ${isFull ? "full" : ""}">${list.length} / ${cap}</span>
+          </div>
+          ${renderRosterTable(list, raid)}
+        </div>
+      `;
+    })
+    .join("");
+
+  const benchPanel = `
+    <div class="role-panel full-span">
+      <div class="role-panel-header">
+        <h3>👥 Reservas / Banquillo</h3>
+        <span class="role-count-badge">${bench.length}</span>
+      </div>
+      ${renderRosterTable(bench, raid)}
+    </div>
+  `;
+
+  const absentPanel = absent.length
+    ? `
+      <div class="role-panel full-span">
+        <div class="role-panel-header">
+          <h3>❌ Ausentes</h3>
+          <span class="role-count-badge">${absent.length}</span>
+        </div>
+        ${renderRosterTable(absent, raid)}
+      </div>
+    `
+    : "";
+
+  return `<div class="roster-sections">${rolePanels}${benchPanel}${absentPanel}</div>`;
+}
+
+function renderRosterTable(list, raid) {
+  if (list.length === 0) {
+    return `<div style="padding:18px; text-align:center; color:var(--text-dim); font-size:13px;">Sin jugadores asignados en este bloque.</div>`;
+  }
+
+  const rows = list
+    .map((s, idx) => {
+      const color = getClassColor(s.class_key);
+      const gsClass = getGsBadgeClass(s.gs, raid.min_gs);
+      const statusText = {
+        confirmed: "✅ Listo",
+        tentative: "🕒 Duda",
+        bench: "👥 Reserva",
+        absent: "❌ Ausente"
+      }[s.status] || s.status;
+
+      const canModify = store.canModifySignup(s, raid);
+      const staffBtns = store.isStaff()
+        ? `
+          <select class="select" data-move-group="${escapeHtml(s.id)}" style="width:62px; padding:3px 5px; font-size:11.5px;">
+            ${[1, 2, 3, 4, 5].map((g) => `<option value="${g}" ${s.group_number === g ? "selected" : ""}>G${g}</option>`).join("")}
+          </select>
+          <button class="btn btn-sm" data-toggle-bucket="${escapeHtml(s.id)}" title="${
+            s.roster_bucket === "core" ? "Pasar a Banquillo" : "Subir a Core"
+          }">${s.roster_bucket === "core" ? "⬇️" : "⬆️"}</button>
+        `
+        : `<span class="rank-tag">G${s.group_number}</span>`;
+
+      const removeBtn = canModify
+        ? `<button class="btn btn-sm btn-danger" data-delete-signup="${escapeHtml(s.id)}" title="Quitar inscripción">✕</button>`
+        : "";
+
+      return `
+        <tr>
+          <td style="width:32px; color:var(--text-dim);">${idx + 1}</td>
+          <td class="char-name-cell">
+            <span style="color:${color};">${escapeHtml(s.char_name)}</span>
+            ${s.player_name ? `<span class="player-sub">${escapeHtml(s.player_name)}</span>` : ""}
+          </td>
+          <td>${escapeHtml(s.spec)}</td>
+          <td><span class="gs-badge ${gsClass}" title="${s.gs || "N/A"} GS">${formatGsShort(s.gs)}</span></td>
+          <td><span class="status-pill ${escapeHtml(s.status)}">${statusText}</span></td>
+          <td style="color:var(--text-muted); font-size:12px;">${escapeHtml(s.notes || "—")}</td>
+          <td>
+            <div style="display:flex; gap:5px; align-items:center; justify-content:flex-end;">
+              ${staffBtns}
+              ${removeBtn}
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  return `
+    <div style="overflow-x:auto;">
+      <table class="roster-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Personaje</th>
+            <th>Especialización</th>
+            <th>GS</th>
+            <th>Estado</th>
+            <th>Notas</th>
+            <th style="text-align:right;">Grupo / Acción</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderGroups5x5View(raid, core, bench) {
+  const numGroups = raid.size === 10 ? 2 : 5;
+  const groupsHtml = [];
+
+  for (let g = 1; g <= numGroups; g++) {
+    const members = core.filter((s) => s.group_number === g);
+    const hasShaman = members.some((m) => m.class_key === "shaman");
+    const slotsHtml = [];
+
+    for (let i = 0; i < 5; i++) {
+      const m = members[i];
+      if (m) {
+        slotsHtml.push(`
+          <div class="group-slot-card ${store.isStaff() ? "draggable" : ""}"
+               ${store.isStaff() ? `draggable="true" data-drag-signup="${escapeHtml(m.id)}"` : ""}>
+            <div>
+              <strong style="color:${getClassColor(m.class_key)}">${escapeHtml(m.char_name)}</strong>
+              <span style="display:block; font-size:11px; color:var(--text-muted);">${escapeHtml(m.spec)}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <span class="gs-badge ${getGsBadgeClass(m.gs, raid.min_gs)}">${formatGsShort(m.gs)}</span>
+              ${
+                store.isStaff()
+                  ? `<button class="btn btn-sm" data-toggle-bucket="${escapeHtml(m.id)}" title="Mover a banquillo">⬇️</button>`
+                  : ""
+              }
+            </div>
+          </div>
+        `);
+      } else {
+        slotsHtml.push(`<div class="group-slot-empty">Hueco libre</div>`);
+      }
+    }
+
+    groupsHtml.push(`
+      <div class="raid-group-box" data-drop-group="${g}">
+        <div class="raid-group-header">
+          <span>Grupo ${g} ${hasShaman ? "⚡" : ""}</span>
+          <span>${members.length}/5</span>
+        </div>
+        <div class="raid-group-slots">${slotsHtml.join("")}</div>
+      </div>
+    `);
+  }
+
+  return `
+    <div>
+      <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
+        ${
+          store.isStaff()
+            ? "💡 Como Oficial / Raid Leader, arrastra cualquier jugador entre grupos (G1–G5) para optimizar tótems y auras."
+            : "Distribución oficial de grupos de banda (⚡ indica presencia de Chamán en el grupo)."
+        }
+      </p>
+      <div class="groups-grid-5x5">${groupsHtml.join("")}</div>
+      ${
+        bench.length
+          ? `<div class="role-panel" style="margin-top:16px;">
+               <div class="role-panel-header"><h3>👥 Banquillo (${bench.length})</h3></div>
+               ${renderRosterTable(bench, raid)}
+             </div>`
+          : ""
+      }
+    </div>
+  `;
+}
+
+function bindRaidRoomEvents(raid, core) {
+  document.getElementById("room-raid-switcher")?.addEventListener("change", (e) => {
+    state.selectedRaidId = e.target.value;
+    renderRaidRoomView();
+  });
+
+  document.getElementById("btn-back-calendar")?.addEventListener("click", () => switchTab("calendar"));
+  document.getElementById("btn-go-my-chars")?.addEventListener("click", () => switchTab("roster"));
+
+  document.getElementById("btn-mode-roles")?.addEventListener("click", () => {
+    state.raidViewMode = "roles";
+    renderRaidRoomView();
+  });
+  document.getElementById("btn-mode-groups")?.addEventListener("click", () => {
+    state.raidViewMode = "groups";
+    renderRaidRoomView();
+  });
+
+  document.getElementById("raid-status-select")?.addEventListener("change", async (e) => {
+    await store.saveRaid({ ...raid, status: e.target.value });
+    showToast(`Estado de la raid cambiado a ${e.target.value}`);
+  });
+
+  document.getElementById("btn-open-synergies")?.addEventListener("click", () => openSynergiesModal(raid, core));
+  document.getElementById("btn-copy-discord")?.addEventListener("click", () => copyRosterForDiscord(raid));
+  document.getElementById("btn-webhook-discord")?.addEventListener("click", () => announceRaidWebhook(raid));
+  document.getElementById("btn-recruit-from-census")?.addEventListener("click", () => openRecruitModal(raid));
+
+  // Cambio de personaje en caja de inscripción -> actualiza opciones de spec
+  const charSelect = document.getElementById("signup-char-select");
+  const specSelect = document.getElementById("signup-spec-select");
+  charSelect?.addEventListener("change", () => {
+    const ch = store.characters.find((c) => c.id === charSelect.value);
+    if (!ch || !specSelect) return;
+    const specs = (WOW_CLASSES[ch.class_key] || WOW_CLASSES.none).specs;
+    specSelect.innerHTML = specs
+      .map((sp) => `<option value="${escapeHtml(sp)}" ${sp === ch.spec ? "selected" : ""}>${escapeHtml(sp)}</option>`)
+      .join("");
+  });
+
+  document.getElementById("btn-submit-signup")?.addEventListener("click", async () => {
+    const ch = store.characters.find((c) => c.id === charSelect.value);
+    if (!ch) return;
+    const chosenSpec = specSelect.value;
+    const chosenStatus = document.getElementById("signup-status-select").value;
+    const chosenNotes = document.getElementById("signup-note-input").value.trim();
+
+    try {
+      await store.upsertSignup({
+        raid_id: raid.id,
+        profile_id: store.profile.id,
+        character_id: ch.id,
+        player_name: ch.player_name,
+        char_name: ch.char_name,
+        class_key: ch.class_key,
+        spec: chosenSpec,
+        role: resolveCanonicalRole(chosenSpec, ch.role),
+        gs: ch.gs,
+        status: chosenStatus,
+        roster_bucket: chosenStatus === "absent" ? "absent" : "core",
+        notes: chosenNotes
+      });
+      showToast(`¡Inscripción guardada para ${ch.char_name}!`);
+    } catch (err) {
+      showToast(`Error al apuntarte: ${err.message}`, true);
+    }
+  });
+
+  // Controles de tabla / grupos
+  document.querySelectorAll("[data-move-group]").forEach((sel) => {
+    sel.addEventListener("change", async () => {
+      const sup = store.signups.find((s) => s.id === sel.dataset.moveGroup);
+      if (!sup) return;
+      await store.upsertSignup({ ...sup, group_number: Number(sel.value) });
+      showToast(`${sup.char_name} movido al Grupo ${sel.value}`);
+    });
+  });
+
+  document.querySelectorAll("[data-toggle-bucket]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const sup = store.signups.find((s) => s.id === btn.dataset.toggleBucket);
+      if (!sup) return;
+      const nextBucket = sup.roster_bucket === "core" ? "bench" : "core";
+      const nextStatus = nextBucket === "bench" ? "bench" : "confirmed";
+      await store.upsertSignup({ ...sup, roster_bucket: nextBucket, status: nextStatus });
+      showToast(`${sup.char_name} movido a ${nextBucket === "core" ? "Core" : "Banquillo"}`);
+    });
+  });
+
+  document.querySelectorAll("[data-delete-signup]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await store.deleteSignup(btn.dataset.deleteSignup);
+      showToast("Inscripción eliminada.");
+    });
+  });
+
+  // Drag & Drop en Grupos 5x5
+  if (store.isStaff()) {
+    let draggedSignupId = null;
+    document.querySelectorAll("[data-drag-signup]").forEach((card) => {
+      card.addEventListener("dragstart", () => {
+        draggedSignupId = card.dataset.dragSignup;
+      });
+    });
+    document.querySelectorAll("[data-drop-group]").forEach((box) => {
+      box.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        box.classList.add("drag-over");
+      });
+      box.addEventListener("dragleave", () => box.classList.remove("drag-over"));
+      box.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        box.classList.remove("drag-over");
+        if (!draggedSignupId) return;
+        const sup = store.signups.find((s) => s.id === draggedSignupId);
+        const targetGroup = Number(box.dataset.dropGroup);
+        if (sup && sup.group_number !== targetGroup) {
+          await store.upsertSignup({ ...sup, group_number: targetGroup });
+          showToast(`${sup.char_name} asignado a Grupo ${targetGroup}`);
+        }
+        draggedSignupId = null;
+      });
+    });
+  }
+}
+
+// ----------------------------------------------------------------------------
+// VISTA 3: MIS PJS Y CENSO DE HERMANDAD
+// ----------------------------------------------------------------------------
+function getFilteredCensusCardsHtml() {
+  const query = state.censusSearch.toLowerCase().trim();
+  const sortedChars = [...store.characters].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  const grouped = new Map();
+
+  for (const ch of sortedChars) {
+    if (state.censusGuildOnly && !ch.is_guild) continue;
+    if (state.censusRoleFilter !== "all" && ch.role !== state.censusRoleFilter) continue;
+    const officerNote = store.getOfficerNote(ch.id);
+    if (
+      query &&
+      !ch.char_name.toLowerCase().includes(query) &&
+      !ch.player_name.toLowerCase().includes(query) &&
+      !ch.spec.toLowerCase().includes(query) &&
+      !(ch.notes || "").toLowerCase().includes(query) &&
+      !officerNote.toLowerCase().includes(query)
+    ) {
+      continue;
+    }
+
+    const key = ch.player_name || "Sin jugador";
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(ch);
+  }
+
+  const canReorder = store.canReorderCensus();
+  const canOfficerNotes = store.canReadWriteOfficerNotes();
+  const isAdmin = store.isAdmin();
+  const entries = Array.from(grouped.entries());
+
+  return (
+    entries
+      .map(([playerName, chars], cardIdx) => {
+        const mains = chars.filter((c) => c.is_main);
+        const alters = chars.filter((c) => !c.is_main);
+        const orderedChars = [...mains, ...alters];
+
+        const rank = orderedChars[0]?.guild_rank || "Miembro";
+        const isMine = store.profile && orderedChars.some((c) => c.owner_profile_id === store.profile.id);
+        const allExternal = orderedChars.every((c) => !c.is_guild);
+
+        const rowsHtml = orderedChars
+          .map((ch) => {
+            const altIdx = alters.findIndex((a) => a.id === ch.id);
+            const officerNote = canOfficerNotes ? store.getOfficerNote(ch.id) : "";
+
+            const moveButtons =
+              canReorder && !ch.is_main
+                ? `
+                  <button class="btn move-btn" data-move-char="${escapeHtml(ch.id)}" data-dir="-1" ${
+                    altIdx <= 0 ? "disabled" : ""
+                  } title="Subir alter">▲</button>
+                  <button class="btn move-btn" data-move-char="${escapeHtml(ch.id)}" data-dir="1" ${
+                    altIdx >= alters.length - 1 ? "disabled" : ""
+                  } title="Bajar alter">▼</button>
+                  <button class="btn move-btn" data-make-main="${escapeHtml(ch.id)}" title="Convertir en Main">⭐</button>
+                `
+                : "";
+
+            return `
+              <div class="char-row ${ch.is_main ? "main-row" : ""}" style="flex-direction:column; align-items:stretch;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <div style="min-width:0;">
+                    <span style="color:${getClassColor(ch.class_key)}; font-weight:700;">${escapeHtml(ch.char_name)}</span>
+                    ${ch.is_main ? `<span class="rank-tag" style="margin-left:4px;">MAIN</span>` : ""}
+                    ${!ch.is_guild ? `<span style="font-size:11px; color:#fdba74; margin-left:4px;">🌐 Fuera</span>` : ""}
+                    <span style="display:block; font-size:11.5px; color:var(--text-muted);">${escapeHtml(ch.spec)} ${
+              ch.notes ? `· ${escapeHtml(ch.notes)}` : ""
+            }</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:4px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
+                    <span class="gs-badge ${getGsBadgeClass(ch.gs, 5400)}" title="${ch.gs || "N/A"} GS">${formatGsShort(
+              ch.gs
+            )}</span>
+                    ${moveButtons}
+                    ${
+                      store.isStaff()
+                        ? `<button class="btn btn-sm btn-ice" data-recruit-char="${escapeHtml(ch.id)}" title="Añadir a la raid activa">⚔️</button>`
+                        : ""
+                    }
+                    ${
+                      store.canManageCharacter(ch)
+                        ? `<button class="btn btn-sm" data-edit-char="${escapeHtml(ch.id)}" title="Editar PJ">✏️</button>`
+                        : ""
+                    }
+                    ${
+                      store.canDeleteCharacter(ch)
+                        ? `<button class="btn btn-sm btn-danger" data-delete-char="${escapeHtml(ch.id)}" title="Eliminar PJ">🗑️</button>`
+                        : ""
+                    }
+                  </div>
+                </div>
+                ${
+                  canOfficerNotes
+                    ? `<div class="officer-note-strip">
+                         <span>🔒 <strong>Oficiales:</strong> ${
+                           officerNote ? escapeHtml(officerNote) : "<em style='opacity:0.7;'>Sin comentario privado</em>"
+                         }</span>
+                         <button class="btn move-btn" data-edit-officer-note="${escapeHtml(ch.id)}" title="Editar comentario privado de oficiales">📝</button>
+                       </div>`
+                    : ""
+                }
+              </div>
+            `;
+          })
+          .join("");
+
+        const cardMoveControls = canReorder
+          ? `
+            <span class="drag-handle" title="Arrastrar ficha para reordenar">⠿</span>
+            <button class="btn move-btn" data-move-player="${escapeHtml(playerName)}" data-dir="-1" ${
+              cardIdx === 0 ? "disabled" : ""
+            } title="Mover ficha antes">◀</button>
+            <button class="btn move-btn" data-move-player="${escapeHtml(playerName)}" data-dir="1" ${
+              cardIdx === entries.length - 1 ? "disabled" : ""
+            } title="Mover ficha después">▶</button>
+          `
+          : "";
+
+        const deletePlayerBtn = isAdmin
+          ? `<button class="btn btn-sm btn-danger" data-delete-player="${escapeHtml(playerName)}" title="Eliminar ficha completa del censo">🗑️</button>`
+          : "";
+
+        return `
+          <article class="census-card ${isMine ? "is-mine" : ""} ${allExternal ? "is-external" : ""}"
+                   data-census-player="${escapeHtml(playerName)}"
+                   ${canReorder ? `draggable="true"` : ""}>
+            <div class="census-card-head">
+              <div>
+                <div class="player-title">${escapeHtml(playerName)}</div>
+                <span class="rank-tag">${escapeHtml(rank)}</span>
+                <span style="font-size:11.5px; color:var(--text-dim); margin-left:6px;">${orderedChars.length} PJ${
+          orderedChars.length > 1 ? "s" : ""
+        }</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:4px;">
+                ${cardMoveControls}
+                ${deletePlayerBtn}
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">${rowsHtml}</div>
+          </article>
+        `;
+      })
+      .join("") || `<div class="empty-state" style="grid-column:1 / -1;">No se encontraron personajes con esos filtros.</div>`
+  );
+}
+
+function bindCensusCardActions(root) {
+  root.querySelectorAll("[data-edit-char]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const ch = store.characters.find((c) => c.id === btn.dataset.editChar);
+      if (ch) openCharModal(ch);
+    });
+  });
+
+  root.querySelectorAll("[data-delete-char]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const ch = store.characters.find((c) => c.id === btn.dataset.deleteChar);
+      if (!ch || !store.canDeleteCharacter(ch)) return;
+      if (!window.confirm(`¿Eliminar al personaje "${ch.char_name}" (${ch.player_name}) del censo?`)) return;
+      await store.deleteCharacter(ch.id);
+      showToast(`PJ ${ch.char_name} eliminado del censo.`);
+    });
+  });
+
+  root.querySelectorAll("[data-delete-player]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const pName = btn.dataset.deletePlayer;
+      if (!store.isAdmin()) return;
+      if (!window.confirm(`¿Eliminar la ficha completa de "${pName}" y todos sus PJs del censo?`)) return;
+      await store.deletePlayerGroup(pName);
+      showToast(`Ficha de ${pName} eliminada.`);
+    });
+  });
+
+  root.querySelectorAll("[data-edit-officer-note]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const ch = store.characters.find((c) => c.id === btn.dataset.editOfficerNote);
+      if (ch) openOfficerNoteModal(ch);
+    });
+  });
+
+  root.querySelectorAll("[data-move-player]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await store.movePlayerOrder(btn.dataset.movePlayer, Number(btn.dataset.dir));
+      showToast(`Ficha "${btn.dataset.movePlayer}" reordenada.`);
+    });
+  });
+
+  root.querySelectorAll("[data-move-char]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await store.moveCharacterWithinPlayer(btn.dataset.moveChar, Number(btn.dataset.dir));
+      showToast("Alter reordenado.");
+    });
+  });
+
+  root.querySelectorAll("[data-make-main]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await store.setMainCharacter(btn.dataset.makeMain);
+      showToast("Personaje marcado como Main.");
+    });
+  });
+
+  root.querySelectorAll("[data-recruit-char]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const ch = store.characters.find((c) => c.id === btn.dataset.recruitChar);
+      const raid = store.raids.find((r) => r.id === state.selectedRaidId) || store.raids[0];
+      if (!ch || !raid) return;
+      await store.upsertSignup({
+        raid_id: raid.id,
+        profile_id: ch.owner_profile_id || null,
+        character_id: ch.id,
+        player_name: ch.player_name,
+        char_name: ch.char_name,
+        class_key: ch.class_key,
+        spec: ch.spec,
+        role: ch.role,
+        gs: ch.gs,
+        status: "confirmed",
+        roster_bucket: "core",
+        notes: ch.notes || ""
+      });
+      showToast(`${ch.char_name} reclutado en ${raid.title}`);
+    });
+  });
+
+  if (store.canReorderCensus()) {
+    let draggedPlayer = null;
+    root.querySelectorAll(".census-card[data-census-player]").forEach((card) => {
+      card.addEventListener("dragstart", (e) => {
+        draggedPlayer = card.dataset.censusPlayer;
+        if (e.dataTransfer) e.dataTransfer.setData("text/plain", draggedPlayer);
+      });
+      card.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        const rect = card.getBoundingClientRect();
+        const before = e.clientY - rect.top < rect.height / 2;
+        card.classList.toggle("drag-over-top", before);
+        card.classList.toggle("drag-over-bottom", !before);
+      });
+      card.addEventListener("dragleave", () => {
+        card.classList.remove("drag-over-top", "drag-over-bottom");
+      });
+      card.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        card.classList.remove("drag-over-top", "drag-over-bottom");
+        const src = draggedPlayer || (e.dataTransfer ? e.dataTransfer.getData("text/plain") : null);
+        const target = card.dataset.censusPlayer;
+        if (!src || !target || src === target) return;
+        const rect = card.getBoundingClientRect();
+        const insertBefore = e.clientY - rect.top < rect.height / 2;
+        await store.reorderPlayerBeforeOrAfter(src, target, insertBefore);
+        showToast(`Ficha "${src}" recolocada.`);
+        draggedPlayer = null;
+      });
+    });
+  }
+}
+
+function renderRosterView() {
+  const container = document.getElementById("roster-container");
+  const myChars = store.profile
+    ? store.characters.filter((c) => c.owner_profile_id === store.profile.id)
+    : [];
+
+  const myCardsHtml = myChars.length
+    ? myChars
+        .map(
+          (ch) => `
+      <div class="char-row ${ch.is_main ? "main-row" : ""}">
+        <div>
+          <strong style="color:${getClassColor(ch.class_key)}">${escapeHtml(ch.char_name)}</strong>
+          ${ch.is_main ? `<span class="rank-tag" style="margin-left:5px;">MAIN</span>` : ""}
+          <span style="display:block; font-size:12px; color:var(--text-muted);">${escapeHtml(ch.spec)} ${
+            ch.notes ? `· ${escapeHtml(ch.notes)}` : ""
+          }</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="gs-badge ready">${formatGsShort(ch.gs)} GS</span>
+          <button class="btn btn-sm" data-edit-char="${escapeHtml(ch.id)}">✏️</button>
+        </div>
+      </div>
+    `
+        )
+        .join("")
+    : `<p style="font-size:13px; color:var(--text-muted);">No tienes PJs vinculados todavía. Crea uno nuevo o reclama tus fichas del censo.</p>`;
+
+  container.innerHTML = `
+    <div class="panel-card">
+      <div class="section-toolbar" style="margin-bottom:10px;">
+        <h3 style="margin:0;">🧙 Mis Personajes (${myChars.length})</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${
+            store.isGuildMember()
+              ? `<button class="btn btn-ice btn-sm" id="btn-claim-census">🔗 Reclamar PJ del Censo</button>
+                 <button class="btn btn-gold btn-sm" id="btn-add-char">+ Nuevo PJ</button>`
+              : `<span style="font-size:12.5px; color:var(--text-muted);">Conecta con Discord (rango Miembro+) para gestionar tus PJs.</span>`
+          }
+        </div>
+      </div>
+      <div id="my-chars-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:8px;">
+        ${myCardsHtml}
+      </div>
+    </div>
+
+    <div class="section-toolbar">
+      <div class="toolbar-left">
+        <h2 class="section-title">📜 Censo de Hermandad World of Wanos</h2>
+      </div>
+      <div class="toolbar-right">
+        <input class="input" id="census-search-input" placeholder="Buscar jugador, PJ, spec..." value="${escapeHtml(
+          state.censusSearch
+        )}" style="width:230px;" />
+        <select class="select" id="census-role-filter" style="width:150px;">
+          <option value="all" ${state.censusRoleFilter === "all" ? "selected" : ""}>Todos los roles</option>
+          <option value="tank" ${state.censusRoleFilter === "tank" ? "selected" : ""}>🛡️ Tanques</option>
+          <option value="healer" ${state.censusRoleFilter === "healer" ? "selected" : ""}>💚 Healers</option>
+          <option value="ranged" ${state.censusRoleFilter === "ranged" ? "selected" : ""}>🏹 Ranged</option>
+          <option value="melee" ${state.censusRoleFilter === "melee" ? "selected" : ""}>🗡️ Melee</option>
+        </select>
+        <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-muted); cursor:pointer;">
+          <input type="checkbox" id="census-guild-only" ${state.censusGuildOnly ? "checked" : ""} />
+          Solo en hermandad
+        </label>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="census-cards-grid">
+      ${getFilteredCensusCardsHtml()}
+    </div>
+  `;
+
+  document.getElementById("btn-add-char")?.addEventListener("click", () => openCharModal(null));
+  document.getElementById("btn-claim-census")?.addEventListener("click", openClaimModal);
+
+  const censusGrid = document.getElementById("census-cards-grid");
+  const refreshGridOnly = () => {
+    censusGrid.innerHTML = getFilteredCensusCardsHtml();
+    bindCensusCardActions(censusGrid);
+  };
+
+  document.getElementById("census-search-input")?.addEventListener("input", (e) => {
+    state.censusSearch = e.target.value;
+    refreshGridOnly();
+  });
+  document.getElementById("census-role-filter")?.addEventListener("change", (e) => {
+    state.censusRoleFilter = e.target.value;
+    refreshGridOnly();
+  });
+  document.getElementById("census-guild-only")?.addEventListener("change", (e) => {
+    state.censusGuildOnly = e.target.checked;
+    refreshGridOnly();
+  });
+
+  bindCensusCardActions(container);
+}
+
+// ----------------------------------------------------------------------------
+// VISTA 4: PERMISOS DISCORD & DATOS
+// ----------------------------------------------------------------------------
+function renderPermissionsView() {
+  const container = document.getElementById("permissions-container");
+  const isAdmin = store.isAdmin();
+
+  const tiersHtml = Object.entries(APP_ROLES_INFO)
+    .map(
+      ([key, info]) => `
+      <div class="perm-tier-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>${info.icon} ${escapeHtml(info.label)}</strong>
+          <span class="role-chip ${key}">${key}</span>
+        </div>
+        <ul>${info.permissions.map((p) => `<li>• ${escapeHtml(p)}</li>`).join("")}</ul>
+      </div>
+    `
+    )
+    .join("");
+
+  const mappingsRows = store.roleMappings
+    .map(
+      (m) => `
+      <tr>
+        <td><code>${escapeHtml(m.discord_role_id)}</code></td>
+        <td><strong>${escapeHtml(m.discord_role_name)}</strong></td>
+        <td><span class="role-chip ${escapeHtml(m.app_role)}">${escapeHtml(m.app_role)}</span></td>
+        <td>${escapeHtml(m.guild_rank_label)}</td>
+        <td>${m.priority}</td>
+        <td style="text-align:right;">
+          ${
+            isAdmin
+              ? `<button class="btn btn-sm btn-danger" data-del-mapping="${escapeHtml(m.discord_role_id)}">✕</button>`
+              : "—"
+          }
+        </td>
+      </tr>
+    `
+    )
+    .join("");
+
+  container.innerHTML = `
+    <div class="panel-card">
+      <h3>🛡️ Niveles de Privilegio en la Web según Discord</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+        Al iniciar sesión con Discord, Supabase consulta tus roles dentro del servidor de <strong>World of Wanos</strong> y aplica estas capacidades tanto en la interfaz como en la base de datos (Row Level Security).
+      </p>
+      <div class="perm-grid">${tiersHtml}</div>
+    </div>
+
+    <div class="panel-card">
+      <div class="section-toolbar" style="margin-bottom:10px;">
+        <h3 style="margin:0;">🔗 Mapeo de Role IDs de tu Servidor Discord</h3>
+        ${isAdmin ? `<button class="btn btn-gold btn-sm" id="btn-add-mapping">+ Añadir Rol de Discord</button>` : ""}
+      </div>
+      <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
+        En Discord activa <em>Ajustes -> Avanzado -> Modo Desarrollador</em>, haz clic derecho sobre cada rol en tu servidor y pulsa <strong>Copiar ID del rol</strong>.
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="roster-table">
+          <thead>
+            <tr>
+              <th>Discord Role ID</th>
+              <th>Nombre del Rol en Discord</th>
+              <th>Privilegio Web</th>
+              <th>Etiqueta visible</th>
+              <th>Prioridad</th>
+              <th style="text-align:right;">Acción</th>
+            </tr>
+          </thead>
+          <tbody>${mappingsRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h3>💾 Copias de Seguridad, Importación JSON y Semilla Supabase</h3>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn btn-ice" id="btn-export-json">⬇️ Exportar Censo y Raids (JSON)</button>
+        ${
+          isAdmin
+            ? `<label class="btn" style="cursor:pointer;">
+                 ⬆️ Importar Censo JSON (formato World of Wanos)
+                 <input type="file" id="input-import-json" accept=".json" class="hidden" />
+               </label>`
+            : ""
+        }
+        ${
+          store.isOnlineMode && isAdmin
+            ? `<button class="btn btn-gold" id="btn-seed-supabase">🌱 Subir Censo y Raids Iniciales a Supabase</button>`
+            : ""
+        }
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-add-mapping")?.addEventListener("click", openMappingModal);
+
+  container.querySelectorAll("[data-del-mapping]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await store.deleteRoleMapping(btn.dataset.delMapping);
+      showToast("Mapeo eliminado.");
+    });
+  });
+
+  document.getElementById("btn-export-json")?.addEventListener("click", () => {
+    const blob = new Blob(
+      [
+        JSON.stringify(
+          {
+            exported_at: new Date().toISOString(),
+            guild: "World of Wanos",
+            characters: store.characters,
+            raids: store.raids,
+            signups: store.signups
+          },
+          null,
+          2
+        )
+      ],
+      { type: "application/json" }
+    );
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `world_of_wanos_raideos_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("input-import-json")?.addEventListener("change", handleImportJson);
+
+  document.getElementById("btn-seed-supabase")?.addEventListener("click", async () => {
+    try {
+      await store.seedOfficialDataToSupabase();
+      showToast("¡Censo oficial y raids iniciales subidos a Supabase!");
+    } catch (err) {
+      showToast(`Error subiendo semilla: ${err.message}`, true);
+    }
+  });
+}
+
+async function handleImportJson(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    let importedCount = 0;
+
+    if (Array.isArray(parsed)) {
+      // Formato clásico de censo_world_of_wanos_*.json
+      for (const player of parsed) {
+        if (player.main) {
+          await store.saveCharacter({
+            id: player.main.id || `char_${player.playerName}_${player.main.name}`.toLowerCase(),
+            player_name: player.playerName,
+            char_name: player.main.name,
+            is_main: true,
+            is_guild: player.isGuild !== false,
+            guild_rank: player.guildRank || "Miembro",
+            class_key: player.main.classKey,
+            spec: player.main.spec,
+            role: resolveCanonicalRole(player.main.spec, player.main.role),
+            gs: player.main.gs || null,
+            notes: player.main.notes || ""
+          });
+          importedCount++;
+        }
+        for (const alt of player.alters || []) {
+          await store.saveCharacter({
+            id: alt.id || `alt_${player.playerName}_${alt.name}`.toLowerCase(),
+            player_name: player.playerName,
+            char_name: alt.name,
+            is_main: false,
+            is_guild: alt.isGuild !== undefined ? alt.isGuild : player.isGuild !== false,
+            guild_rank: player.guildRank || "Miembro",
+            class_key: alt.classKey,
+            spec: alt.spec,
+            role: resolveCanonicalRole(alt.spec, alt.role),
+            gs: alt.gs || null,
+            notes: alt.notes || ""
+          });
+          importedCount++;
+        }
+      }
+    } else if (Array.isArray(parsed.characters)) {
+      for (const ch of parsed.characters) {
+        await store.saveCharacter(ch);
+        importedCount++;
+      }
+    }
+    showToast(`Importados ${importedCount} personajes correctamente.`);
+  } catch (err) {
+    showToast(`Error leyendo JSON: ${err.message}`, true);
+  }
+}
+
+// ----------------------------------------------------------------------------
+// MODALES: CREAR/EDITAR RAID, PJ, RECLAMAR, RECLUTAR, SINERGIAS, MAPEO
+// ----------------------------------------------------------------------------
+function openRaidModal(existingRaid, presetDateIso = null) {
+  const activeTz = getActiveLocalTimeZone();
+  const r = existingRaid || {
+    title: "ICC 25N — Core Hermandad",
+    instance_key: "icc25n",
+    size: 25,
+    raid_date: presetDateIso || buildFutureUtcIso(2, 0, 0),
+    min_gs: 5400,
+    loot_rules: INSTANCE_TEMPLATES.icc25n.defaultLoot,
+    description: "",
+    status: "open",
+    allow_guests: false,
+    slots_config: { tank: 2, healer: 5, ranged: 9, melee: 9 }
+  };
+
+  const tplOptions = Object.entries(INSTANCE_TEMPLATES)
+    .map(
+      ([k, t]) =>
+        `<option value="${k}" ${r.instance_key === k ? "selected" : ""}>${escapeHtml(t.label)} (${t.size}J)</option>`
+    )
+    .join("");
+
+  const serverInitVal = toZoneDatetimeLocalValue(r.raid_date, "UTC");
+  const localInitVal = toZoneDatetimeLocalValue(r.raid_date, activeTz);
+  const tzAbbr = getShortTzAbbr(r.raid_date, activeTz);
+
+  openModal({
+    title: existingRaid ? "✏️ Editar Raid" : "📅 Programar Nueva Raid",
+    bodyHtml: `
+      <div class="form-group">
+        <label>Plantilla de Banda</label>
+        <select class="select" id="m-raid-instance">${tplOptions}</select>
+      </div>
+      <div class="form-grid-2" style="padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color);">
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <label style="color:#fde047;">🌐 Hora Server (UTC / Zulú)</label>
+            <button type="button" class="btn btn-sm" id="m-btn-00-server" style="padding:2px 7px; font-size:11px;">⚡ 00:00 Server</button>
+          </div>
+          <input class="input" type="datetime-local" id="m-raid-date-server" value="${serverInitVal}" />
+        </div>
+        <div class="form-group">
+          <label style="color:#7dd3fc;">🕒 Tu Hora Local (${escapeHtml(tzAbbr)})</label>
+          <input class="input" type="datetime-local" id="m-raid-date-local" value="${localInitVal}" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Título de la Raid</label>
+        <input class="input" id="m-raid-title" value="${escapeHtml(r.title)}" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>GearScore Mínimo (ej. 5400 o 5.4)</label>
+          <input class="input" id="m-raid-mings" value="${r.min_gs || 5400}" />
+        </div>
+        <div class="form-group">
+          <label>Tamaño de Banda</label>
+          <select class="select" id="m-raid-size">
+            <option value="25" ${r.size === 25 ? "selected" : ""}>25 Jugadores</option>
+            <option value="10" ${r.size === 10 ? "selected" : ""}>10 Jugadores</option>
+            <option value="40" ${r.size === 40 ? "selected" : ""}>40 Jugadores (Evento)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px;">
+        <div class="form-group">
+          <label>🛡️ Tanks</label>
+          <input class="input" type="number" min="0" id="m-slot-tank" value="${r.slots_config?.tank ?? 2}" />
+        </div>
+        <div class="form-group">
+          <label>💚 Healers</label>
+          <input class="input" type="number" min="0" id="m-slot-healer" value="${r.slots_config?.healer ?? 5}" />
+        </div>
+        <div class="form-group">
+          <label>🏹 Ranged</label>
+          <input class="input" type="number" min="0" id="m-slot-ranged" value="${r.slots_config?.ranged ?? 9}" />
+        </div>
+        <div class="form-group">
+          <label>🗡️ Melee</label>
+          <input class="input" type="number" min="0" id="m-slot-melee" value="${r.slots_config?.melee ?? 9}" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Reglas de Loot</label>
+        <input class="input" id="m-raid-loot" value="${escapeHtml(r.loot_rules)}" />
+      </div>
+      <div class="form-group">
+        <label>Descripción / Indicaciones</label>
+        <textarea class="textarea" rows="2" id="m-raid-desc">${escapeHtml(r.description || "")}</textarea>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+        <input type="checkbox" id="m-raid-guests" ${r.allow_guests ? "checked" : ""} />
+        Permitir que usuarios sin rol de hermandad (Externos) puedan apuntarse
+      </label>
+    `,
+    footerHtml: `
+      ${existingRaid ? `<button class="btn btn-danger" id="m-raid-delete" style="margin-right:auto;">🗑️ Eliminar</button>` : ""}
+      <button class="btn" id="m-raid-cancel">Cancelar</button>
+      <button class="btn btn-gold" id="m-raid-save">Guardar Raid</button>
+    `,
+    onMount: () => {
+      const serverInput = document.getElementById("m-raid-date-server");
+      const localInput = document.getElementById("m-raid-date-local");
+      let syncingTime = false;
+
+      serverInput.addEventListener("input", () => {
+        if (syncingTime) return;
+        const iso = fromZoneDatetimeLocalValue(serverInput.value, "UTC");
+        if (!iso) return;
+        syncingTime = true;
+        localInput.value = toZoneDatetimeLocalValue(iso, activeTz);
+        syncingTime = false;
+      });
+
+      localInput.addEventListener("input", () => {
+        if (syncingTime) return;
+        const iso = fromZoneDatetimeLocalValue(localInput.value, activeTz);
+        if (!iso) return;
+        syncingTime = true;
+        serverInput.value = toZoneDatetimeLocalValue(iso, "UTC");
+        syncingTime = false;
+      });
+
+      document.getElementById("m-btn-00-server").addEventListener("click", () => {
+        const datePart = (serverInput.value || toZoneDatetimeLocalValue(new Date().toISOString(), "UTC")).split("T")[0];
+        serverInput.value = `${datePart}T00:00`;
+        const iso = fromZoneDatetimeLocalValue(serverInput.value, "UTC");
+        if (iso) {
+          syncingTime = true;
+          localInput.value = toZoneDatetimeLocalValue(iso, activeTz);
+          syncingTime = false;
+        }
+      });
+
+      document.getElementById("m-raid-instance").addEventListener("change", (e) => {
+        const tpl = INSTANCE_TEMPLATES[e.target.value];
+        if (!tpl || existingRaid) return;
+        document.getElementById("m-raid-title").value = `${tpl.label} — World of Wanos`;
+        document.getElementById("m-raid-mings").value = tpl.minGs;
+        document.getElementById("m-raid-size").value = String(tpl.size);
+        document.getElementById("m-raid-loot").value = tpl.defaultLoot;
+        if (tpl.slots) {
+          document.getElementById("m-slot-tank").value = tpl.slots.tank;
+          document.getElementById("m-slot-healer").value = tpl.slots.healer;
+          document.getElementById("m-slot-ranged").value = tpl.slots.ranged;
+          document.getElementById("m-slot-melee").value = tpl.slots.melee;
+        }
+      });
+      document.getElementById("m-raid-cancel").addEventListener("click", closeModal);
+      document.getElementById("m-raid-delete")?.addEventListener("click", async () => {
+        await store.deleteRaid(existingRaid.id);
+        closeModal();
+        showToast("Raid eliminada.");
+      });
+      document.getElementById("m-raid-save").addEventListener("click", async () => {
+        const instanceKey = document.getElementById("m-raid-instance").value;
+        const size = Number(document.getElementById("m-raid-size").value);
+        const slots = {
+          tank: Number(document.getElementById("m-slot-tank").value) || 0,
+          healer: Number(document.getElementById("m-slot-healer").value) || 0,
+          ranged: Number(document.getElementById("m-slot-ranged").value) || 0,
+          melee: Number(document.getElementById("m-slot-melee").value) || 0
+        };
+        const resolvedIso =
+          fromZoneDatetimeLocalValue(serverInput.value, "UTC") ||
+          fromZoneDatetimeLocalValue(localInput.value, activeTz) ||
+          new Date().toISOString();
+
+        const saved = await store.saveRaid({
+          ...r,
+          id: existingRaid?.id,
+          instance_key: instanceKey,
+          size,
+          slots_config: slots,
+          title: document.getElementById("m-raid-title").value.trim() || "Nueva Raid",
+          raid_date: resolvedIso,
+          min_gs: parseGsInput(document.getElementById("m-raid-mings").value) || 5400,
+          loot_rules: document.getElementById("m-raid-loot").value.trim(),
+          description: document.getElementById("m-raid-desc").value.trim(),
+          allow_guests: document.getElementById("m-raid-guests").checked
+        });
+        state.selectedRaidId = saved.id;
+        closeModal();
+        showToast("Raid guardada correctamente.");
+      });
+    }
+  });
+}
+
+function openCharModal(existingChar) {
+  const ch = existingChar || {
+    player_name: store.profile?.discord_global_name || "Aventurero",
+    char_name: "",
+    is_main: false,
+    is_guild: true,
+    guild_rank: store.profile?.guild_rank_label || "Miembro",
+    class_key: "paladin",
+    spec: "Pala Sagrado",
+    gs: 5600,
+    gs_raw: "5600",
+    notes: ""
+  };
+
+  const classOptions = Object.entries(WOW_CLASSES)
+    .filter(([k]) => k !== "none")
+    .map(([k, v]) => `<option value="${k}" ${ch.class_key === k ? "selected" : ""}>${escapeHtml(v.name)}</option>`)
+    .join("");
+
+  const canOfficerNotes = store.canReadWriteOfficerNotes();
+  const currentOfficerNote = existingChar && canOfficerNotes ? store.getOfficerNote(existingChar.id) : "";
+  const canDeleteThisChar = existingChar && store.canDeleteCharacter(existingChar);
+
+  openModal({
+    title: existingChar ? `✏️ Editar PJ: ${existingChar.char_name}` : "🧙 Añadir Nuevo Personaje",
+    bodyHtml: `
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Nombre del PJ (In-game)</label>
+          <input class="input" id="m-char-name" value="${escapeHtml(ch.char_name)}" placeholder="Ej. FranFranco" />
+        </div>
+        <div class="form-group">
+          <label>Jugador (Dueño / Discord)</label>
+          <input class="input" id="m-char-player" value="${escapeHtml(ch.player_name)}" />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Clase</label>
+          <select class="select" id="m-char-class">${classOptions}</select>
+        </div>
+        <div class="form-group">
+          <label>Especialización Principal</label>
+          <select class="select" id="m-char-spec"></select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>GearScore (ej. 5860 o 5.8)</label>
+          <input class="input" id="m-char-gs" value="${escapeHtml(ch.gs_raw || ch.gs || "")}" />
+        </div>
+        <div class="form-group">
+          <label>Rango Hermandad</label>
+          <input class="input" id="m-char-rank" value="${escapeHtml(ch.guild_rank)}" ${store.isStaff() ? "" : "readonly"} />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notas públicas (Dual spec, profesiones, gemas...)</label>
+        <input class="input" id="m-char-notes" value="${escapeHtml(ch.notes || "")}" placeholder="Ej. Dual Tank 5.5k" />
+      </div>
+      ${
+        canOfficerNotes
+          ? `<div class="form-group">
+               <label style="color:#d8b4fe;">🔒 Comentario privado (solo Oficiales y Guild Master)</label>
+               <textarea class="textarea" rows="2" id="m-char-officer-note" placeholder="Evaluación interna, asistencia, actitud, prioridades...">${escapeHtml(
+                 currentOfficerNote
+               )}</textarea>
+             </div>`
+          : ""
+      }
+      <div style="display:flex; gap:18px; flex-wrap:wrap;">
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" id="m-char-main" ${ch.is_main ? "checked" : ""} /> Es personaje Main
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" id="m-char-guild" ${ch.is_guild ? "checked" : ""} /> Está dentro de la hermandad
+        </label>
+      </div>
+    `,
+    footerHtml: `
+      ${canDeleteThisChar ? `<button class="btn btn-danger" id="m-char-del" style="margin-right:auto;">🗑️ Eliminar PJ</button>` : ""}
+      <button class="btn" id="m-char-cancel">Cancelar</button>
+      <button class="btn btn-gold" id="m-char-save">Guardar PJ</button>
+    `,
+    onMount: () => {
+      const classSel = document.getElementById("m-char-class");
+      const specSel = document.getElementById("m-char-spec");
+      const fillSpecs = (selectedSpec) => {
+        const specs = (WOW_CLASSES[classSel.value] || WOW_CLASSES.none).specs;
+        specSel.innerHTML = specs
+          .map((sp) => `<option value="${escapeHtml(sp)}" ${sp === selectedSpec ? "selected" : ""}>${escapeHtml(sp)}</option>`)
+          .join("");
+      };
+      fillSpecs(ch.spec);
+      classSel.addEventListener("change", () => fillSpecs(""));
+
+      document.getElementById("m-char-cancel").addEventListener("click", closeModal);
+      document.getElementById("m-char-del")?.addEventListener("click", async () => {
+        if (!window.confirm(`¿Eliminar al personaje "${existingChar.char_name}"?`)) return;
+        await store.deleteCharacter(existingChar.id);
+        closeModal();
+        showToast("Personaje eliminado.");
+      });
+      document.getElementById("m-char-save").addEventListener("click", async () => {
+        const charName = document.getElementById("m-char-name").value.trim();
+        if (!charName) return showToast("Escribe el nombre del PJ.", true);
+        const gsRaw = document.getElementById("m-char-gs").value.trim();
+        const spec = specSel.value;
+
+        const savedChar = await store.saveCharacter({
+          ...ch,
+          id: existingChar?.id,
+          char_name: charName,
+          player_name: document.getElementById("m-char-player").value.trim() || "Aventurero",
+          class_key: classSel.value,
+          spec,
+          role: resolveCanonicalRole(spec, ch.role),
+          gs: parseGsInput(gsRaw),
+          gs_raw: gsRaw,
+          guild_rank: document.getElementById("m-char-rank").value.trim() || "Miembro",
+          notes: document.getElementById("m-char-notes").value.trim(),
+          is_main: document.getElementById("m-char-main").checked,
+          is_guild: document.getElementById("m-char-guild").checked
+        });
+
+        if (canOfficerNotes) {
+          const noteEl = document.getElementById("m-char-officer-note");
+          if (noteEl) {
+            await store.saveOfficerNote(savedChar.id, noteEl.value);
+          }
+        }
+        closeModal();
+        showToast(`PJ ${charName} guardado.`);
+      });
+    }
+  });
+}
+
+function openOfficerNoteModal(ch) {
+  if (!store.canReadWriteOfficerNotes()) return;
+  const current = store.getOfficerNote(ch.id);
+  openModal({
+    title: `🔒 Nota Privada de Oficiales — ${ch.char_name}`,
+    bodyHtml: `
+      <p style="font-size:12.5px; color:var(--text-muted);">
+        Visible y editable exclusivamente por <strong>Oficiales</strong> y <strong>Guild Master</strong>. Los miembros normales no pueden ver este comentario.
+      </p>
+      <div class="form-group">
+        <label>Comentario sobre ${escapeHtml(ch.char_name)} (${escapeHtml(ch.player_name)})</label>
+        <textarea class="textarea" rows="4" id="m-off-note-text" placeholder="Ej. Cumple mecánicas en Profano/LK, pendiente de revisar gemas...">${escapeHtml(
+          current
+        )}</textarea>
+      </div>
+    `,
+    footerHtml: `
+      <button class="btn" id="m-off-note-cancel">Cancelar</button>
+      <button class="btn btn-gold" id="m-off-note-save">Guardar Nota Privada</button>
+    `,
+    onMount: () => {
+      document.getElementById("m-off-note-cancel").addEventListener("click", closeModal);
+      document.getElementById("m-off-note-save").addEventListener("click", async () => {
+        await store.saveOfficerNote(ch.id, document.getElementById("m-off-note-text").value);
+        closeModal();
+        showToast(`Nota privada actualizada para ${ch.char_name}.`);
+      });
+    }
+  });
+}
+
+function openClaimModal() {
+  const unclaimed = store.characters.filter((c) => !c.owner_profile_id || store.isStaff());
+  const players = Array.from(new Set(unclaimed.map((c) => c.player_name)));
+
+  openModal({
+    title: "🔗 Reclamar PJs del Censo de World of Wanos",
+    bodyHtml: `
+      <p style="font-size:13px; color:var(--text-muted);">
+        Selecciona tu nombre de jugador del censo oficial para vincular de golpe tu Main y todos tus Alters a tu cuenta de Discord actual:
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${players
+          .map((p) => {
+            const pChars = store.characters.filter((c) => c.player_name === p);
+            return `
+              <div class="char-row">
+                <div>
+                  <strong>${escapeHtml(p)}</strong>
+                  <span style="display:block; font-size:12px; color:var(--text-muted);">
+                    ${pChars.map((c) => escapeHtml(c.char_name)).join(", ")}
+                  </span>
+                </div>
+                <button class="btn btn-gold btn-sm" data-claim-player="${escapeHtml(p)}">Vincular a mi Discord</button>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    `,
+    footerHtml: `<button class="btn" id="m-claim-close">Cerrar</button>`,
+    onMount: () => {
+      document.getElementById("m-claim-close").addEventListener("click", closeModal);
+      document.querySelectorAll("[data-claim-player]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const pName = btn.dataset.claimPlayer;
+          const targets = store.characters.filter((c) => c.player_name === pName);
+          for (const ch of targets) {
+            await store.saveCharacter({ ...ch, owner_profile_id: store.profile.id });
+          }
+          closeModal();
+          showToast(`Vinculados ${targets.length} PJs de ${pName} a tu perfil.`);
+        });
+      });
+    }
+  });
+}
+
+function openRecruitModal(raid) {
+  const already = new Set(
+    store.signups.filter((s) => s.raid_id === raid.id).map((s) => s.char_name.toLowerCase())
+  );
+  const candidates = store.characters.filter((c) => !already.has(c.char_name.toLowerCase()));
+
+  openModal({
+    title: `⚔️ Reclutar desde Censo -> ${raid.title}`,
+    wide: true,
+    bodyHtml: `
+      <input class="input" id="m-recruit-search" placeholder="Filtrar por nombre, jugador o clase..." />
+      <div id="m-recruit-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:8px; max-height:420px; overflow-y:auto;"></div>
+    `,
+    footerHtml: `<button class="btn" id="m-recruit-close">Cerrar</button>`,
+    onMount: () => {
+      const renderList = (q = "") => {
+        const listEl = document.getElementById("m-recruit-list");
+        const filtered = candidates.filter(
+          (c) =>
+            !q ||
+            c.char_name.toLowerCase().includes(q) ||
+            c.player_name.toLowerCase().includes(q) ||
+            c.spec.toLowerCase().includes(q)
+        );
+        listEl.innerHTML = filtered
+          .map(
+            (c) => `
+            <div class="char-row">
+              <div>
+                <strong style="color:${getClassColor(c.class_key)}">${escapeHtml(c.char_name)}</strong>
+                <span style="display:block; font-size:11.5px; color:var(--text-muted);">${escapeHtml(c.spec)} · ${formatGsShort(c.gs)} GS (${escapeHtml(c.player_name)})</span>
+              </div>
+              <button class="btn btn-sm btn-gold" data-do-recruit="${escapeHtml(c.id)}">+ Añadir</button>
+            </div>
+          `
+          )
+          .join("");
+
+        listEl.querySelectorAll("[data-do-recruit]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const ch = store.characters.find((x) => x.id === btn.dataset.doRecruit);
+            if (!ch) return;
+            await store.upsertSignup({
+              raid_id: raid.id,
+              profile_id: ch.owner_profile_id || null,
+              character_id: ch.id,
+              player_name: ch.player_name,
+              char_name: ch.char_name,
+              class_key: ch.class_key,
+              spec: ch.spec,
+              role: ch.role,
+              gs: ch.gs,
+              status: "confirmed",
+              roster_bucket: "core",
+              notes: ch.notes || ""
+            });
+            btn.disabled = true;
+            btn.textContent = "✓";
+            showToast(`${ch.char_name} añadido a ${raid.title}`);
+          });
+        });
+      };
+      renderList();
+      document.getElementById("m-recruit-search").addEventListener("input", (e) =>
+        renderList(e.target.value.toLowerCase().trim())
+      );
+      document.getElementById("m-recruit-close").addEventListener("click", closeModal);
+    }
+  });
+}
+
+function openSynergiesModal(raid, core) {
+  const tpl = INSTANCE_TEMPLATES[raid.instance_key] || { label: raid.title, short: raid.instance_key };
+  const syn = evaluateRaidSynergies(raid, core);
+  const priorityOrder = { required: 0, recommended: 1, optional: 2 };
+  const sortedItems = syn.items
+    .map((item, idx) => ({ ...item, idx }))
+    .sort((a, b) => {
+      if (a.covered !== b.covered) return a.covered ? 1 : -1;
+      return priorityOrder[a.priority] - priorityOrder[b.priority];
+    });
+
+  const prioMeta = {
+    required: { label: "Esencial", cls: "required" },
+    recommended: { label: "Recomendado", cls: "recommended" },
+    optional: { label: `Opcional (${raid.size}J)`, cls: "optional" }
+  };
+
+  const cards = sortedItems
+    .map(({ buff, providers, covered, priority, idx }) => {
+      const pInfo = prioMeta[priority] || prioMeta.recommended;
+      const cardClass = covered ? "covered" : priority === "optional" ? "optional" : "missing";
+      const statusPill = covered
+        ? `<span class="status-pill confirmed">Cubierto ✓</span>`
+        : priority === "optional"
+        ? `<span class="status-pill" style="background:rgba(148,163,184,0.16); color:#cbd5e1;">Opcional</span>`
+        : `<span class="status-pill absent">Faltante ✗</span>`;
+
+      return `
+        <div class="buff-card ${cardClass}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+            <div>
+              <strong>${buff.icon} ${escapeHtml(buff.name)}</strong>
+              <div style="margin-top:3px;"><span class="priority-pill ${pInfo.cls}">${pInfo.label}</span></div>
+            </div>
+            ${statusPill}
+          </div>
+          <p style="font-size:12px; color:var(--text-muted);">${escapeHtml(buff.desc)}</p>
+          <div style="font-size:12px;">
+            ${
+              covered
+                ? providers
+                    .map(
+                      (p) =>
+                        `<span style="color:${getClassColor(p.class_key)}; font-weight:700; margin-right:6px;">${escapeHtml(
+                          p.char_name
+                        )} <span style="opacity:0.8; font-weight:500;">(${escapeHtml(p.spec)})</span></span>`
+                    )
+                    .join("")
+                : priority === "optional"
+                ? `<span style="color:var(--text-dim);">No obligatorio en formato ${raid.size} jugadores.</span>`
+                : `<span style="color:#fda4af;">⚠️ Ningún jugador del Core lo aporta.</span>`
+            }
+          </div>
+          <div style="margin-top:auto; padding-top:6px; display:flex; justify-content:flex-end;">
+            <button class="btn btn-sm btn-ice" data-buff-detail-idx="${idx}">ℹ️ ¿Quién lo da y qué hace?</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  openModal({
+    title: `✨ Sinergias y Utilidades — ${tpl.short} (${raid.size}J)`,
+    wide: true,
+    bodyHtml: `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color);">
+        <div style="font-size:13px; color:var(--text-muted);">
+          Adaptado a <strong>${escapeHtml(tpl.label)}</strong> (${raid.size}J · ${core.length} activos en Core)
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="priority-pill required">Esenciales: ${syn.requiredCovered}/${syn.requiredCount}</span>
+          <span class="priority-pill recommended">Totales: ${syn.totalCovered}/${syn.totalCount}</span>
+        </div>
+      </div>
+      <div class="buffs-grid">${cards}</div>
+    `,
+    footerHtml: `<button class="btn btn-gold" id="m-syn-close">Cerrar</button>`,
+    onMount: () => {
+      document.getElementById("m-syn-close").addEventListener("click", closeModal);
+      document.querySelectorAll("[data-buff-detail-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openBuffDetailModal(raid, core, Number(btn.dataset.buffDetailIdx), syn.items);
+        });
+      });
+    }
+  });
+}
+
+function openBuffDetailModal(raid, core, index, raidItems = null) {
+  const items = raidItems || evaluateRaidSynergies(raid, core).items;
+  const safeIdx = ((index % items.length) + items.length) % items.length;
+  const { buff, providers: activeProviders, covered, priority } = items[safeIdx];
+  const prioText =
+    priority === "required"
+      ? "🔥 Esencial en esta banda"
+      : priority === "recommended"
+      ? "⭐ Recomendado en esta banda"
+      : `🔹 Opcional en ${raid.size}J`;
+
+  const statusHtml = covered
+    ? `
+      <div class="buff-detail-status-box active">
+        <div style="font-size:22px; line-height:1;">✅</div>
+        <div>
+          <strong style="color:#a7f3d0;">CUBIERTO EN ESTE CORE (${activeProviders.length})</strong>
+          <div style="font-size:12.5px; margin-top:3px;">
+            Aportado por: ${activeProviders
+              .map(
+                (p) =>
+                  `<strong style="color:${getClassColor(p.class_key)}">${escapeHtml(p.char_name)}</strong> (${escapeHtml(
+                    p.spec
+                  )})`
+              )
+              .join(", ")}
+          </div>
+        </div>
+      </div>
+    `
+    : `
+      <div class="buff-detail-status-box ${priority === "optional" ? "" : "missing"}">
+        <div style="font-size:22px; line-height:1;">${priority === "optional" ? "ℹ️" : "⚠️"}</div>
+        <div>
+          <strong style="color:${priority === "optional" ? "#cbd5e1" : "#fecdd3"};">${
+      priority === "optional" ? `NO CUBIERTO (OPCIONAL EN ${raid.size}J)` : "FALTANTE EN ESTE CORE"
+    }</strong>
+          <div style="font-size:12.5px; margin-top:3px; color:${priority === "optional" ? "var(--text-muted)" : "#fecdd3"};">
+            ${
+              priority === "optional"
+                ? "Este bufo no es obligatorio en formato de 10 jugadores, aunque suma si encaja en la composición."
+                : "Ningún jugador del Core actual aporta esta sinergia/utilidad. Revisa abajo qué clases pueden cubrirlo."
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+  const providersHtml = (buff.providers || [])
+    .map((pr) => {
+      const clsColor = getClassColor(pr.classKey);
+      const clsName = getClassName(pr.classKey);
+      return `
+        <div class="buff-provider-card" style="border-left-color:${clsColor};">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <strong style="color:${clsColor}; font-size:13px;">${escapeHtml(pr.specName)}</strong>
+            <span class="rank-tag">${escapeHtml(clsName)}</span>
+          </div>
+          <div style="font-size:12.5px; color:#f8fafc; font-weight:600;">🔹 ${escapeHtml(pr.spellName)}</div>
+          <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(pr.talentNote)}</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  openModal({
+    title: `${buff.icon} ${buff.name}`,
+    wide: true,
+    bodyHtml: `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <span class="badge-server">${escapeHtml(buff.category || "Bufo de Banda WotLK 3.3.5a")}</span>
+          <span class="priority-pill ${priority}">${escapeHtml(prioText)}</span>
+        </div>
+        <span style="font-size:12px; color:var(--text-dim);">${safeIdx + 1} de ${items.length} para esta banda</span>
+      </div>
+      ${statusHtml}
+      <div class="buff-explanation-box">${escapeHtml(buff.detailedDesc || buff.desc)}</div>
+      <div>
+        <h4 style="font-family:'Cinzel', serif; color:var(--gold); margin-bottom:8px;">Clases, Ramas y Talentos que lo aportan</h4>
+        <div class="buff-providers-grid">${providersHtml}</div>
+      </div>
+    `,
+    footerHtml: `
+      <button class="btn btn-ice" id="m-buff-back" style="margin-right:auto;">← Volver a Sinergias</button>
+      <button class="btn" id="m-buff-prev">◀ Anterior</button>
+      <button class="btn" id="m-buff-next">Siguiente ▶</button>
+      <button class="btn btn-gold" id="m-buff-close">Cerrar</button>
+    `,
+    onMount: () => {
+      document.getElementById("m-buff-back").addEventListener("click", () => openSynergiesModal(raid, core));
+      document.getElementById("m-buff-prev").addEventListener("click", () => openBuffDetailModal(raid, core, safeIdx - 1, items));
+      document.getElementById("m-buff-next").addEventListener("click", () => openBuffDetailModal(raid, core, safeIdx + 1, items));
+      document.getElementById("m-buff-close").addEventListener("click", closeModal);
+    }
+  });
+}
+
+function openMappingModal() {
+  openModal({
+    title: "🔗 Añadir Mapeo de Rol de Discord",
+    bodyHtml: `
+      <div class="form-group">
+        <label>ID numérico del Rol en Discord</label>
+        <input class="input" id="m-map-id" placeholder="Ej. 112233445566778899" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Nombre del Rol en Discord</label>
+          <input class="input" id="m-map-name" placeholder="Ej. Oficial Raid" />
+        </div>
+        <div class="form-group">
+          <label>Privilegio en la Web</label>
+          <select class="select" id="m-map-role">
+            <option value="admin">👑 admin (Guild Master)</option>
+            <option value="officer">⚔️ officer (Oficial / RL)</option>
+            <option value="raider">🛡️ raider (Core Raider)</option>
+            <option value="member">🌿 member (Miembro)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Etiqueta visible en ficha</label>
+          <input class="input" id="m-map-label" placeholder="Ej. Oficial / RL" />
+        </div>
+        <div class="form-group">
+          <label>Prioridad (mayor gana si tiene varios roles)</label>
+          <input class="input" type="number" id="m-map-prio" value="70" />
+        </div>
+      </div>
+    `,
+    footerHtml: `
+      <button class="btn" id="m-map-cancel">Cancelar</button>
+      <button class="btn btn-gold" id="m-map-save">Guardar Mapeo</button>
+    `,
+    onMount: () => {
+      document.getElementById("m-map-cancel").addEventListener("click", closeModal);
+      document.getElementById("m-map-save").addEventListener("click", async () => {
+        const id = document.getElementById("m-map-id").value.trim();
+        if (!id) return showToast("Introduce el Role ID de Discord.", true);
+        await store.saveRoleMapping({
+          discord_role_id: id,
+          discord_role_name: document.getElementById("m-map-name").value.trim() || "Rol Hermandad",
+          app_role: document.getElementById("m-map-role").value,
+          guild_rank_label: document.getElementById("m-map-label").value.trim() || "Miembro",
+          priority: Number(document.getElementById("m-map-prio").value) || 10
+        });
+        closeModal();
+        showToast("Mapeo guardado.");
+      });
+    }
+  });
+}
+
+// ----------------------------------------------------------------------------
+// EXPORTACIÓN Y ANUNCIO EN DISCORD
+// ----------------------------------------------------------------------------
+function buildDiscordSummaryText(raid) {
+  const signups = store.signups.filter((s) => s.raid_id === raid.id);
+  const core = signups.filter((s) => s.roster_bucket === "core" && s.status !== "absent");
+  const bench = signups.filter((s) => s.roster_bucket === "bench" && s.status !== "absent");
+
+  const byRole = (roleKey) =>
+    core
+      .filter((s) => s.role === roleKey)
+      .map((s) => `• **${s.char_name}** — ${s.spec} (${formatGsShort(s.gs)} GS)${s.notes ? ` · _${s.notes}_` : ""}`)
+      .join("\n") || "• _Libre_";
+
+  const unixTs = Math.floor(new Date(raid.raid_date).getTime() / 1000);
+  const timeDisplay = Number.isNaN(unixTs)
+    ? formatRaidServerDate(raid.raid_date)
+    : `${formatRaidServerDate(raid.raid_date)} UTC (<t:${unixTs}:F> · <t:${unixTs}:R>)`;
+
+  return [
+    `# ⚔️ ${raid.title}`,
+    `📅 **Hora Server:** ${timeDisplay} | 🛡️ **GS mín:** ${formatGsShort(raid.min_gs)}`,
+    `🎲 **Botín:** ${raid.loot_rules}`,
+    `👥 **Core:** ${core.length}/${raid.size} | **Banquillo:** ${bench.length}`,
+    "",
+    `### 🛡️ Tanques\n${byRole("tank")}`,
+    `### 💚 Sanadores\n${byRole("healer")}`,
+    `### 🏹 Ranged\n${byRole("ranged")}`,
+    `### 🗡️ Melee\n${byRole("melee")}`,
+    bench.length
+      ? `\n### 👥 Banquillo\n${bench.map((s) => `• ${s.char_name} (${s.spec} · ${formatGsShort(s.gs)})`).join("\n")}`
+      : ""
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+async function copyRosterForDiscord(raid) {
+  const txt = buildDiscordSummaryText(raid);
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast("¡Roster copiado en formato Discord Markdown!");
+  } catch {
+    openModal({
+      title: "📋 Copiar para Discord",
+      bodyHtml: `<textarea class="textarea" rows="14">${escapeHtml(txt)}</textarea>`,
+      footerHtml: `<button class="btn btn-gold" onclick="document.getElementById('modal-close-btn').click()">Cerrar</button>`
+    });
+  }
+}
+
+async function announceRaidWebhook(raid) {
+  const webhookUrl = window.WANOS_CONFIG?.DISCORD_WEBHOOK_URL;
+  if (!webhookUrl) {
+    showToast("Configura DISCORD_WEBHOOK_URL en config.js para anunciar directo en tu canal.", true);
+    return;
+  }
+  const content = buildDiscordSummaryText(raid);
+  try {
+    const res = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: "World of Wanos · Raids",
+        content: content.slice(0, 1950)
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    showToast("¡Anuncio enviado al canal de Discord!");
+  } catch (err) {
+    showToast(`No se pudo enviar al Webhook: ${err.message}`, true);
+  }
+}
