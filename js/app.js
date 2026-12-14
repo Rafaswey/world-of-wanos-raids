@@ -494,7 +494,11 @@ function renderHeaderAuth() {
 
   const rankLabel = profile?.guild_rank_label || roleInfo.label;
   const chipClass =
-    appRole === "admin" && /oficial|coronel/i.test(rankLabel) ? "officer" : appRole;
+    appRole === "admin" && /coronel/i.test(rankLabel)
+      ? "coronel"
+      : appRole === "admin" && /oficial/i.test(rankLabel)
+      ? "officer"
+      : appRole;
   const chipIcon = /coronel/i.test(rankLabel)
     ? "🎖️"
     : chipClass === "officer"
@@ -2479,7 +2483,7 @@ function openCharModal(existingChar) {
         </div>
         <div class="form-group">
           <label>Rango Hermandad</label>
-          <input class="input" id="m-char-rank" value="${escapeHtml(ch.guild_rank)}" ${store.isStaff() ? "" : "readonly"} />
+          <input class="input" id="m-char-rank" value="${escapeHtml(ch.guild_rank)}" ${store.isCensusEditor() ? "" : "readonly"} />
         </div>
       </div>
       <div class="form-group">
@@ -2916,9 +2920,11 @@ function openMappingModal() {
           <label>Privilegio en la Web</label>
           <select class="select" id="m-map-role">
             <option value="admin">👑 admin (Guild Master)</option>
+            <option value="coronel">🎖️ coronel (Coronel · edita censo)</option>
             <option value="officer">⚔️ officer (Oficial / RL)</option>
             <option value="raider">🛡️ raider (Core Raider)</option>
             <option value="member">🌿 member (Miembro)</option>
+            <option value="guest">🌐 guest (Invitado)</option>
           </select>
         </div>
       </div>

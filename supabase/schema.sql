@@ -14,7 +14,7 @@ create table if not exists public.profiles (
   avatar_url text,
   guild_member boolean not null default false,
   discord_role_ids jsonb not null default '[]'::jsonb,
-  app_role text not null default 'guest' check (app_role in ('admin', 'officer', 'raider', 'member', 'guest')),
+  app_role text not null default 'guest' check (app_role in ('admin', 'coronel', 'officer', 'raider', 'member', 'guest')),
   guild_rank_label text not null default 'Externo',
   synced_at timestamptz,
   created_at timestamptz not null default now(),
@@ -25,7 +25,7 @@ create table if not exists public.profiles (
 create table if not exists public.discord_role_mappings (
   discord_role_id text primary key,
   discord_role_name text not null,
-  app_role text not null check (app_role in ('admin', 'officer', 'raider', 'member', 'guest')),
+  app_role text not null check (app_role in ('admin', 'coronel', 'officer', 'raider', 'member', 'guest')),
   guild_rank_label text not null,
   priority integer not null default 0,
   updated_at timestamptz not null default now()
@@ -199,7 +199,17 @@ stable
 security definer
 set search_path = public
 as $$
-  select public.current_app_role() in ('admin', 'officer');
+  select public.current_app_role() in ('admin', 'coronel', 'officer');
+$$;
+
+create or replace function public.is_census_editor()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.current_app_role() in ('admin', 'coronel');
 $$;
 
 create or replace function public.is_guild_member()
@@ -209,8 +219,17 @@ stable
 security definer
 set search_path = public
 as $$
-  select public.current_app_role() in ('admin', 'officer', 'raider', 'member');
+  select public.current_app_role() in ('admin', 'coronel', 'officer', 'raider', 'member');
 $$;
+
+-- Actualizar constraints si las tablas ya existían previamente
+alter table public.profiles drop constraint if exists profiles_app_role_check;
+alter table public.profiles add constraint profiles_app_role_check
+  check (app_role in ('admin', 'coronel', 'officer', 'raider', 'member', 'guest'));
+
+alter table public.discord_role_mappings drop constraint if exists discord_role_mappings_app_role_check;
+alter table public.discord_role_mappings add constraint discord_role_mappings_app_role_check
+  check (app_role in ('admin', 'coronel', 'officer', 'raider', 'member', 'guest'));
 
 -- ============================================================================
 -- ROW LEVEL SECURITY (RLS)
@@ -241,8 +260,8 @@ with check (public.current_app_role() = 'admin');
 
 -- CHARACTERS:
 -- Lectura: pública
--- Crear/Editar: miembros en sus propios PJs; oficiales y GM/delegados en cualquiera
--- Eliminar: GM/delegados en cualquiera, miembros en sus propios PJs
+-- Crear/Editar cualquier PJ: Admin y Coronel (Oficiales solo los suyos propios)
+-- Eliminar cualquier PJ: Admin únicamente (miembros/oficiales/coroneles solo los suyos)
 drop policy if exists "characters_select_all" on public.characters;
 create policy "characters_select_all" on public.characters
 for select using (true);
@@ -250,18 +269,18 @@ for select using (true);
 drop policy if exists "characters_insert_member_or_staff" on public.characters;
 create policy "characters_insert_member_or_staff" on public.characters
 for insert with check (
-  public.is_raid_staff()
+  public.is_census_editor()
   or (public.is_guild_member() and owner_profile_id = auth.uid())
 );
 
 drop policy if exists "characters_update_owner_or_staff" on public.characters;
 create policy "characters_update_owner_or_staff" on public.characters
 for update using (
-  public.is_raid_staff()
+  public.is_census_editor()
   or (public.is_guild_member() and owner_profile_id = auth.uid())
 )
 with check (
-  public.is_raid_staff()
+  public.is_census_editor()
   or (public.is_guild_member() and owner_profile_id = auth.uid())
 );
 
@@ -374,7 +393,7 @@ end $$;
 insert into public.discord_role_mappings (discord_role_id, discord_role_name, app_role, guild_rank_label, priority)
 values
   ('1471631342654718042', 'Admin',    'admin',   'Guild Master / Admin', 100),
-  ('1471632110199771240', 'CORONEL',  'officer', 'Coronel',               80),
+  ('1471632110199771240', 'CORONEL',  'coronel', 'Coronel',               80),
   ('1494381832894943262', 'OFICIAL',  'officer', 'Oficial',               60),
   ('1545933041648795710', 'Miembro',  'member',  'Miembro',               30),
   ('1555830448767242241', 'Invitado', 'guest',   'Invitado',              10)

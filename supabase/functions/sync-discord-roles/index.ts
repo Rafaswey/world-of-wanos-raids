@@ -15,7 +15,7 @@ const corsHeaders = {
 interface RoleMapping {
   discord_role_id: string;
   discord_role_name: string;
-  app_role: "admin" | "officer" | "raider" | "member" | "guest";
+  app_role: "admin" | "coronel" | "officer" | "raider" | "member" | "guest";
   guild_rank_label: string;
   priority: number;
 }

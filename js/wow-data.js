@@ -340,12 +340,21 @@ const INSTANCE_TEMPLATES = {
 
 const APP_ROLES_INFO = {
   admin: {
-    label: "Guild Master",
+    label: "Guild Master / Admin",
     icon: "👑",
     permissions: [
-      "Todo lo de Oficial / Raid Leader",
+      "Todo lo de Coronel",
       "Eliminar cualquier PJ o ficha completa del Censo",
       "Configurar mapeo de Roles de Discord y copias JSON"
+    ]
+  },
+  coronel: {
+    label: "Coronel",
+    icon: "🎖️",
+    permissions: [
+      "Todo lo de Oficial / Raid Leader",
+      "Editar cualquier PJ del Censo completo",
+      "Reordenar fichas y alters dentro del Censo"
     ]
   },
   officer: {
@@ -354,9 +363,9 @@ const APP_ROLES_INFO = {
     permissions: [
       "Crear, editar, cerrar o cancelar raids",
       "Leer y escribir notas privadas de Oficial por PJ",
-      "Reordenar fichas y alters dentro del Censo",
       "Mover jugadores entre Core, Banquillo y Grupos 5x5",
-      "Reclutar cualquier PJ del censo y anunciar en Discord"
+      "Reclutar cualquier PJ del censo y anunciar en Discord",
+      "Editar sus propios PJs (sin editar PJs ajenos)"
     ]
   },
   raider: {

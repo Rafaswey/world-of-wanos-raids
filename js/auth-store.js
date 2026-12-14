@@ -69,9 +69,12 @@ class WanosStore {
         const hasOnlyDemoPlaceholders =
           loadedMappings.length === 0 ||
           loadedMappings.every((m) => String(m.discord_role_id).startsWith("demo-role-"));
-        this.roleMappings = hasOnlyDemoPlaceholders
+        this.roleMappings = (hasOnlyDemoPlaceholders
           ? [...(this.cfg.DEFAULT_ROLE_MAPPINGS || [])]
-          : loadedMappings;
+          : loadedMappings
+        ).map((m) =>
+          m.discord_role_id === "1471632110199771240" ? { ...m, app_role: "coronel" } : m
+        );
         this.profile = parsed.profile || this.createDemoProfile("officer_admin");
         this.user = { id: this.profile.id };
         return;
@@ -86,7 +89,7 @@ class WanosStore {
     const presets = {
       admin: { app_role: "admin", label: "Guild Master / Admin", mode: "admin" },
       officer_admin: { app_role: "admin", label: "Coronel", mode: "officer_admin" },
-      coronel: { app_role: "officer", label: "Coronel", mode: "coronel" },
+      coronel: { app_role: "coronel", label: "Coronel", mode: "coronel" },
       officer: { app_role: "officer", label: "Oficial", mode: "officer" },
       raider: { app_role: "raider", label: "Core Raider", mode: "raider" },
       member: { app_role: "member", label: "Miembro", mode: "member" },
@@ -295,14 +298,19 @@ class WanosStore {
     return this.getAppRole() === "admin";
   }
 
+  isCensusEditor() {
+    const r = this.getAppRole();
+    return r === "admin" || r === "coronel";
+  }
+
   isStaff() {
     const r = this.getAppRole();
-    return r === "admin" || r === "officer";
+    return r === "admin" || r === "coronel" || r === "officer";
   }
 
   isGuildMember() {
     const r = this.getAppRole();
-    return ["admin", "officer", "raider", "member"].includes(r);
+    return ["admin", "coronel", "officer", "raider", "member"].includes(r);
   }
 
   canSignupRaid(raid) {
@@ -314,13 +322,13 @@ class WanosStore {
 
   canManageCharacter(char) {
     if (!this.profile) return false;
-    if (this.isStaff()) return true;
+    if (this.isCensusEditor()) return true;
     return this.isGuildMember() && char.owner_profile_id === this.profile.id;
   }
 
   canDeleteCharacter(char) {
     if (!this.profile) return false;
-    if (this.isAdmin()) return true; // Guild Master y Oficiales con poderes GM
+    if (this.isAdmin()) return true;
     return this.isGuildMember() && char.owner_profile_id === this.profile.id;
   }
 
@@ -329,7 +337,7 @@ class WanosStore {
   }
 
   canReorderCensus() {
-    return this.isStaff();
+    return this.isCensusEditor();
   }
 
   canModifySignup(signup, raid) {

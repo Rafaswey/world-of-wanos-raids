@@ -32,7 +32,7 @@ window.WANOS_CONFIG = {
     {
       discord_role_id: "1471632110199771240",
       discord_role_name: "CORONEL",
-      app_role: "officer",
+      app_role: "coronel",
       guild_rank_label: "Coronel",
       priority: 80
     },
