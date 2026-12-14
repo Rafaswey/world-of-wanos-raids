@@ -319,10 +319,18 @@ body {
   position: relative;
   z-index: 2;
   display: flex;
-  gap: 6px;
-  padding: 0 20px 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  padding-top: 10px;
+  gap: 8px;
+  padding: 12px 20px;
+  background: linear-gradient(
+    90deg,
+    rgba(14, 116, 144, 0.26) 0%,
+    rgba(30, 58, 138, 0.3) 52%,
+    rgba(180, 130, 35, 0.22) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   flex-wrap: wrap;
 }
 
@@ -332,9 +340,9 @@ body {
   gap: 8px;
   padding: 9px 15px;
   border-radius: 10px;
-  border: 1px solid transparent;
-  background: rgba(15, 22, 36, 0.72);
-  color: var(--text-muted);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(8, 12, 22, 0.56);
+  color: #cbd5e1;
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 600;
@@ -344,15 +352,15 @@ body {
 
 .nav-tab:hover {
   color: #fff;
-  background: rgba(25, 36, 58, 0.9);
-  border-color: var(--border-color);
+  background: rgba(14, 165, 233, 0.22);
+  border-color: rgba(56, 189, 248, 0.55);
 }
 
 .nav-tab.active {
   color: var(--gold);
-  background: linear-gradient(180deg, rgba(198, 155, 58, 0.2), rgba(198, 155, 58, 0.07));
-  border-color: rgba(198, 155, 58, 0.55);
-  box-shadow: 0 0 14px rgba(198, 155, 58, 0.14);
+  background: linear-gradient(135deg, rgba(198, 155, 58, 0.36), rgba(146, 102, 18, 0.2));
+  border-color: rgba(255, 209, 0, 0.8);
+  box-shadow: 0 0 18px rgba(255, 209, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .nav-pill {
@@ -360,12 +368,12 @@ body {
   font-weight: 700;
   padding: 1px 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.12);
+  color: #f1f5f9;
 }
 
 .nav-tab.active .nav-pill {
-  background: rgba(255, 209, 0, 0.18);
+  background: rgba(255, 209, 0, 0.24);
   color: var(--gold);
 }
 
