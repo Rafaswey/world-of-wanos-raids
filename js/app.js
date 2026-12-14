@@ -1946,8 +1946,8 @@ function getFilteredCensusCardsHtml() {
 
             return `
               <div class="char-row ${ch.is_main ? "main-row" : ""}" style="flex-direction:column; align-items:stretch;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <div style="min-width:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                  <div style="min-width:0; flex:1;">
                     <span style="color:${getClassColor(ch.class_key)}; font-weight:700;">${escapeHtml(ch.char_name)}</span>
                     ${ch.is_main ? `<span class="rank-tag" style="margin-left:4px;">MAIN</span>` : ""}
                     ${!ch.is_guild ? `<span style="font-size:11px; color:#fdba74; margin-left:4px;">🌐 Fuera</span>` : ""}
@@ -1955,26 +1955,28 @@ function getFilteredCensusCardsHtml() {
               ch.notes ? `· ${escapeHtml(ch.notes)}` : ""
             }</span>
                   </div>
-                  <div style="display:flex; align-items:center; gap:4px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
-                    <span class="gs-badge ${getGsBadgeClass(ch.gs, 5400)}" title="${ch.gs || "N/A"} GS">${formatGsShort(
+                  <div class="char-row-actions">
+                    <div class="char-row-actions-main">
+                      <span class="gs-badge ${getGsBadgeClass(ch.gs, 5400)}" title="${ch.gs || "N/A"} GS">${formatGsShort(
               ch.gs
             )}</span>
-                    ${moveButtons}
-                    ${
-                      store.isStaff()
-                        ? `<button class="btn btn-sm btn-ice" data-recruit-char="${escapeHtml(ch.id)}" title="Añadir a la raid activa">⚔️</button>`
-                        : ""
-                    }
-                    ${
-                      store.canManageCharacter(ch)
-                        ? `<button class="btn btn-sm" data-edit-char="${escapeHtml(ch.id)}" title="Editar PJ">✏️</button>`
-                        : ""
-                    }
-                    ${
-                      store.canDeleteCharacter(ch)
-                        ? `<button class="btn btn-sm btn-danger" data-delete-char="${escapeHtml(ch.id)}" title="Eliminar PJ">🗑️</button>`
-                        : ""
-                    }
+                      ${
+                        store.isStaff()
+                          ? `<button class="btn btn-sm btn-ice" data-recruit-char="${escapeHtml(ch.id)}" title="Añadir a la raid activa">⚔️</button>`
+                          : ""
+                      }
+                      ${
+                        store.canManageCharacter(ch)
+                          ? `<button class="btn btn-sm" data-edit-char="${escapeHtml(ch.id)}" title="Editar PJ">✏️</button>`
+                          : ""
+                      }
+                      ${
+                        store.canDeleteCharacter(ch)
+                          ? `<button class="btn btn-sm btn-danger" data-delete-char="${escapeHtml(ch.id)}" title="Eliminar PJ">🗑️</button>`
+                          : ""
+                      }
+                    </div>
+                    ${moveButtons ? `<div class="char-row-actions-move">${moveButtons}</div>` : ""}
                   </div>
                 </div>
                 ${

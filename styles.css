@@ -1148,6 +1148,28 @@ body {
   border-color: rgba(198, 155, 58, 0.25);
 }
 
+.char-row-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.char-row-actions-main,
+.char-row-actions-move {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.char-row-actions-move .move-btn {
+  min-width: 32px;
+  text-align: center;
+  justify-content: center;
+}
+
 /* ==========================================================================
    FORMULARIOS, MODALES Y SINERGIAS
    ========================================================================== */
