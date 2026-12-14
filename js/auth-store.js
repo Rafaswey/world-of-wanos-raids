@@ -841,7 +841,9 @@ class WanosStore {
     const raids = buildInitialRaids().map((r) => ({ ...r, created_by: this.profile?.id || null }));
     const signups = buildInitialSignups().map((s) => ({ ...s, profile_id: null }));
 
-    const { error: cErr } = await this.sb.from("characters").upsert(chars, { onConflict: "id" });
+    const { error: cErr } = await this.sb
+      .from("characters")
+      .upsert(chars, { onConflict: "id", ignoreDuplicates: true });
     if (cErr) throw cErr;
     const { error: rErr } = await this.sb.from("raids").upsert(raids, { onConflict: "id" });
     if (rErr) throw rErr;

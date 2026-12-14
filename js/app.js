@@ -951,20 +951,30 @@ function renderCalendarView() {
 
   const grid = document.getElementById("raids-grid");
   if (raids.length === 0) {
-    const showQuickSeed = store.isOnlineMode && store.isAdmin() && store.raids.length === 0;
+    const isFreshEmptyDb =
+      store.isOnlineMode &&
+      store.isAdmin() &&
+      store.raids.length === 0 &&
+      store.characters.length === 0;
+    const canProgramHere = store.raids.length === 0 && store.isStaff();
+
     grid.innerHTML = `
       <div class="empty-state" style="grid-column: 1 / -1;">
-        <h3>${store.raids.length === 0 ? "Aún no hay raids en la base de datos" : "No hay raids para este filtro"}</h3>
+        <h3>${store.raids.length === 0 ? "No hay raids programadas todavía" : "No hay raids para este filtro"}</h3>
         <p style="margin-top:6px;">
           ${
-            showQuickSeed
+            isFreshEmptyDb
               ? "La base de datos está lista. Puedes cargar ahora el censo oficial de World of Wanos y las raids de ejemplo en 1 clic:"
-              : "Prueba otro filtro o programa una nueva banda si eres Oficial / Coronel."
+              : canProgramHere
+              ? "El censo ya está cargado. Pulsa en + Programar Raid (o haz clic en un día del calendario de arriba) para crear la primera banda real."
+              : "Prueba otro filtro o espera a que un Oficial / Coronel programe la próxima banda."
           }
         </p>
         ${
-          showQuickSeed
+          isFreshEmptyDb
             ? `<button class="btn btn-gold" id="btn-empty-seed-supabase" style="margin-top:12px;">🌱 Cargar Censo Oficial y Raids en Supabase</button>`
+            : canProgramHere
+            ? `<button class="btn btn-gold" id="btn-empty-create-raid" style="margin-top:12px;">+ Programar Raid</button>`
             : ""
         }
       </div>
@@ -977,6 +987,7 @@ function renderCalendarView() {
         showToast(`Error cargando datos: ${err.message}`, true);
       }
     });
+    document.getElementById("btn-empty-create-raid")?.addEventListener("click", () => openRaidModal(null));
     return;
   }
 
