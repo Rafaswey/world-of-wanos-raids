@@ -1056,9 +1056,15 @@ function renderTwoWeekCalendar() {
                       );
                     const serverTime = formatTimeOnlyInZone(r.raid_date, "UTC");
                     const localTime = formatShortTime(r.raid_date);
+                    const isIccRaid =
+                      /^icc/i.test(r.instance_key || "") || /\bicc\b/i.test(r.title || "");
+                    const isFarmRun = /\bfarm\b/i.test(r.title || "");
+                    const iccBadgeHtml = isIccRaid
+                      ? `<span class="day-pill-mode ${isFarmRun ? "farm" : "lk"}">${isFarmRun ? "FARM" : "x LK"}</span>`
+                      : "";
                     return `
                       <span class="day-raid-pill ${tpl.heroic ? "heroic" : ""}" data-cal-raid="${escapeHtml(r.id)}" title="${escapeHtml(r.title)} · ${serverTime} Server (UTC) / ${localTime} Local">
-                        <span>${escapeHtml(localTime)} ${escapeHtml(tpl.short)}</span>
+                        <span class="day-raid-pill-main">${escapeHtml(localTime)} ${escapeHtml(tpl.short)}${iccBadgeHtml}</span>
                         <span>${mine ? "✅" : "⚔️"}</span>
                       </span>
                     `;

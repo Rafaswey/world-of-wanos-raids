@@ -1900,6 +1900,36 @@ textarea.textarea,
   border-color: rgba(244, 63, 94, 0.4);
 }
 
+.day-raid-pill-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.day-pill-mode {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+}
+
+.day-pill-mode.farm {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.day-pill-mode.lk {
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+}
+
 .day-empty-hint {
   margin-top: auto;
   font-size: 11px;
