@@ -11,11 +11,11 @@ window.WANOS_CONFIG = {
   SERVER_NAME: "UltimoWoW · WotLK 3.3.5a",
 
   // Rellenar tras crear el proyecto en Supabase:
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_URL: "https://wqtkvbjtutqyamhkbvde.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_PA_n7_ai8RVb28-_9s2BPQ_bwaT8_z2",
 
   // ID del servidor de Discord de World of Wanos (Modo Desarrollador -> Copiar ID del servidor)
-  DISCORD_GUILD_ID: "",
+  DISCORD_GUILD_ID: "1461511689206890539",
 
   // (Opcional) Webhook de un canal de Discord para anunciar raids con 1 clic
   DISCORD_WEBHOOK_URL: "",

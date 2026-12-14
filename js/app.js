@@ -942,12 +942,32 @@ function renderCalendarView() {
 
   const grid = document.getElementById("raids-grid");
   if (raids.length === 0) {
+    const showQuickSeed = store.isOnlineMode && store.isAdmin() && store.raids.length === 0;
     grid.innerHTML = `
       <div class="empty-state" style="grid-column: 1 / -1;">
-        <h3>No hay raids para este filtro</h3>
-        <p style="margin-top:6px;">Prueba otro filtro o programa una nueva banda si eres Oficial / Guild Master.</p>
+        <h3>${store.raids.length === 0 ? "Aún no hay raids en la base de datos" : "No hay raids para este filtro"}</h3>
+        <p style="margin-top:6px;">
+          ${
+            showQuickSeed
+              ? "La base de datos está lista. Puedes cargar ahora el censo oficial de World of Wanos y las raids de ejemplo en 1 clic:"
+              : "Prueba otro filtro o programa una nueva banda si eres Oficial / Coronel."
+          }
+        </p>
+        ${
+          showQuickSeed
+            ? `<button class="btn btn-gold" id="btn-empty-seed-supabase" style="margin-top:12px;">🌱 Cargar Censo Oficial y Raids en Supabase</button>`
+            : ""
+        }
       </div>
     `;
+    document.getElementById("btn-empty-seed-supabase")?.addEventListener("click", async () => {
+      try {
+        await store.seedOfficialDataToSupabase();
+        showToast("¡Censo oficial y raids iniciales subidos a Supabase!");
+      } catch (err) {
+        showToast(`Error cargando datos: ${err.message}`, true);
+      }
+    });
     return;
   }
 
