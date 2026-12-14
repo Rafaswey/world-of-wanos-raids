@@ -10,6 +10,7 @@ const SOUND_MUTED_KEY = "wanos_sound_muted";
 const state = {
   activeTab: "calendar",
   calendarFilter: "all",
+  calendarWeekOffset: 0,
   selectedDayKey: null,
   selectedRaidId: null,
   raidViewMode: "roles", // 'roles' | 'groups'
@@ -713,15 +714,23 @@ function renderTwoWeekCalendar() {
   const host = document.getElementById("two-week-calendar");
   if (!host) return;
 
-  const now = new Date();
-  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const todayKey = toLocalDateKey(todayMidnight);
+  const activeTz = getActiveLocalTimeZone();
+  // Margen de madrugada (hasta las 05:00 AM): la noche del domingo (ej. 00:30 del lunes)
+  // sigue contando como la semana que termina para que no desaparezca antes de la raid.
+  const logicalNow = new Date(Date.now() - 5 * 3600000);
+  const logicalParts = getZoneParts(logicalNow, activeTz);
+  const todayMidnight = new Date(
+    Number(logicalParts.year),
+    Number(logicalParts.month) - 1,
+    Number(logicalParts.day)
+  );
+  const todayKey = toLocalDateKey(logicalNow);
 
   // Lunes de la semana actual (en España la semana empieza en lunes: 1..7)
   const dayOfWeek = todayMidnight.getDay(); // 0=Dom, 1=Lun...
   const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
   const startOfCurrentWeek = new Date(todayMidnight);
-  startOfCurrentWeek.setDate(todayMidnight.getDate() + diffToMonday);
+  startOfCurrentWeek.setDate(todayMidnight.getDate() + diffToMonday + state.calendarWeekOffset * 7);
 
   // Agrupar raids por día local YYYY-MM-DD
   const raidsByDay = new Map();
@@ -732,10 +741,30 @@ function renderTwoWeekCalendar() {
     raidsByDay.get(key).push(r);
   }
 
-  const weeks = [
-    { title: "Semana Actual", offsetDays: 0 },
-    { title: "Próxima Semana", offsetDays: 7 }
-  ];
+  const weeks =
+    state.calendarWeekOffset === 0
+      ? [
+          { title: "Semana Actual", offsetDays: 0 },
+          { title: "Próxima Semana", offsetDays: 7 }
+        ]
+      : [
+          {
+            title:
+              state.calendarWeekOffset < 0
+                ? `Hace ${Math.abs(state.calendarWeekOffset)} sem.`
+                : `En ${state.calendarWeekOffset} sem.`,
+            offsetDays: 0
+          },
+          {
+            title:
+              state.calendarWeekOffset + 1 === 0
+                ? "Semana Actual"
+                : state.calendarWeekOffset + 1 < 0
+                ? `Hace ${Math.abs(state.calendarWeekOffset + 1)} sem.`
+                : `En ${state.calendarWeekOffset + 1} sem.`,
+            offsetDays: 7
+          }
+        ];
 
   const dayNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
@@ -755,7 +784,8 @@ function renderTwoWeekCalendar() {
 
       const cellsHtml = days
         .map((d) => {
-          const key = toLocalDateKey(d);
+          const pad = (n) => String(n).padStart(2, "0");
+          const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
           const dayRaids = (raidsByDay.get(key) || []).sort(
             (a, b) => new Date(a.raid_date) - new Date(b.raid_date)
           );
@@ -838,7 +868,14 @@ function renderTwoWeekCalendar() {
 
   host.innerHTML = `
     <div class="two-week-header">
-      <h3>📆 Agenda de Raideos (Semana Actual y Siguiente)</h3>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h3>📆 Agenda de Raideos</h3>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <button type="button" class="btn btn-sm" id="btn-cal-prev-week" title="Semana anterior">◀</button>
+          <button type="button" class="btn btn-sm ${state.calendarWeekOffset === 0 ? "btn-ice" : ""}" id="btn-cal-today-week">Hoy</button>
+          <button type="button" class="btn btn-sm" id="btn-cal-next-week" title="Semana siguiente">▶</button>
+        </div>
+      </div>
       <div class="calendar-legend">
         <span>🟦 Hoy</span>
         <span>🟨 Día de Raid (clic para entrar)</span>
@@ -848,6 +885,19 @@ function renderTwoWeekCalendar() {
     </div>
     ${weeksHtml}
   `;
+
+  document.getElementById("btn-cal-prev-week")?.addEventListener("click", () => {
+    state.calendarWeekOffset -= 1;
+    renderTwoWeekCalendar();
+  });
+  document.getElementById("btn-cal-today-week")?.addEventListener("click", () => {
+    state.calendarWeekOffset = 0;
+    renderTwoWeekCalendar();
+  });
+  document.getElementById("btn-cal-next-week")?.addEventListener("click", () => {
+    state.calendarWeekOffset += 1;
+    renderTwoWeekCalendar();
+  });
 
   // Clic directo en una pill de raid dentro del día -> abre la Sala de Raid
   host.querySelectorAll("[data-cal-raid]").forEach((pill) => {
