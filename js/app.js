@@ -117,14 +117,9 @@ function formatDateInZone(iso, timeZone) {
 }
 
 function formatTimeOnlyInZone(iso, timeZone) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("es-ES", {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false
-  }).format(d);
+  const parts = getZoneParts(iso, timeZone);
+  if (!parts) return "";
+  return `${parts.hour}:${parts.minute}`;
 }
 
 function getShortTzAbbr(iso, timeZone) {
@@ -245,10 +240,21 @@ function getCountdownLabel(iso) {
   const diffMs = new Date(iso).getTime() - Date.now();
   const absH = Math.round(Math.abs(diffMs) / 3600000);
   if (diffMs < 0) {
-    return absH < 24 ? `Hace ${absH}h` : `Hace ${Math.round(absH / 24)}d`;
+    if (absH < 24) return `Hace ${absH}h`;
+    if (absH < 72) {
+      const d = Math.floor(absH / 24);
+      const h = absH % 24;
+      return h ? `Hace ${d}d ${h}h` : `Hace ${d}d`;
+    }
+    return `Hace ${Math.round(absH / 24)}d`;
   }
   if (absH < 1) return "¡En breve!";
   if (absH < 24) return `En ${absH}h`;
+  if (absH < 72) {
+    const d = Math.floor(absH / 24);
+    const h = absH % 24;
+    return h ? `En ${d}d ${h}h` : `En ${d} días`;
+  }
   return `En ${Math.round(absH / 24)} días`;
 }
 
@@ -722,6 +728,32 @@ function toLocalDateKey(dateInput) {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
+function addDaysToDateKey(dateKey, days) {
+  const [y, m, d] = String(dateKey || "").split("-").map(Number);
+  if (!y || !m || !d) return dateKey;
+  const dt = new Date(Date.UTC(y, m - 1, d + days, 12, 0, 0));
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
+}
+
+function toRaidNightDateKey(dateInput) {
+  const t = new Date(dateInput).getTime();
+  if (Number.isNaN(t)) return "";
+  // Las raids de madrugada (00:00–04:59 hora local) pertenecen a la noche del día anterior en el calendario
+  return toLocalDateKey(new Date(t - 5 * 3600000));
+}
+
+function formatDateKeyShort(dateKey) {
+  const [y, m, d] = String(dateKey || "").split("-").map(Number);
+  if (!y || !m || !d) return dateKey;
+  return new Intl.DateTimeFormat("es-ES", {
+    timeZone: "UTC",
+    weekday: "short",
+    day: "numeric",
+    month: "short"
+  }).format(new Date(Date.UTC(y, m - 1, d, 12, 0, 0)));
+}
+
 function formatShortTime(iso) {
   return formatTimeOnlyInZone(iso, getActiveLocalTimeZone());
 }
@@ -882,10 +914,10 @@ function renderTwoWeekCalendar() {
   const startOfCurrentWeek = new Date(todayMidnight);
   startOfCurrentWeek.setDate(todayMidnight.getDate() + diffToMonday + state.calendarWeekOffset * 7);
 
-  // Agrupar raids por día local YYYY-MM-DD
+  // Agrupar raids por "noche de raideo" YYYY-MM-DD (madrugada 00:00–04:59 local cuenta en el día anterior)
   const raidsByDay = new Map();
   for (const r of store.raids) {
-    const key = toLocalDateKey(r.raid_date);
+    const key = toRaidNightDateKey(r.raid_date);
     if (!key) continue;
     if (!raidsByDay.has(key)) raidsByDay.set(key, []);
     raidsByDay.get(key).push(r);
@@ -1074,7 +1106,8 @@ function renderTwoWeekCalendar() {
         renderCalendarView();
       } else if (store.isStaff()) {
         playClickSound();
-        const preset = fromZoneDatetimeLocalValue(`${dayKey}T00:00`, "UTC");
+        // Al programar en un día (ej. MAR 15), por defecto se prepara la noche de ese día (00:00 Server = madrugada siguiente)
+        const preset = fromZoneDatetimeLocalValue(`${addDaysToDateKey(dayKey, 1)}T00:00`, "UTC");
         openRaidModal(null, preset);
       }
     });
@@ -1108,7 +1141,7 @@ function renderCalendarView() {
   }
 
   const raids = store.raids.filter((r) => {
-    if (state.selectedDayKey && toLocalDateKey(r.raid_date) !== state.selectedDayKey) return false;
+    if (state.selectedDayKey && toRaidNightDateKey(r.raid_date) !== state.selectedDayKey) return false;
     if (state.calendarFilter === "open") return r.status === "open";
     if (state.calendarFilter === "25") return r.size === 25;
     if (state.calendarFilter === "10") return r.size === 10;
@@ -1257,6 +1290,14 @@ function renderRaidCard(raid) {
 
   const activeTz = getActiveLocalTimeZone();
   const tzAbbr = getShortTzAbbr(raid.raid_date, activeTz);
+  const nightKey = toRaidNightDateKey(raid.raid_date);
+  const literalKey = toLocalDateKey(raid.raid_date);
+  const nightTagHtml =
+    nightKey && literalKey && nightKey !== literalKey
+      ? `<div style="font-size:11.5px; color:#c4b5fd; margin-top:2px;">🌙 Noche del <strong>${escapeHtml(
+          formatDateKeyShort(nightKey)
+        )}</strong> (madrugada siguiente)</div>`
+      : "";
 
   return `
     <article class="raid-card ${tpl.heroic ? "heroic" : ""} ${raid.status === "locked" ? "locked" : ""}">
@@ -1280,6 +1321,7 @@ function renderRaidCard(raid) {
             formatRaidDate(raid.raid_date)
           )}</strong></span>
         </div>
+        ${nightTagHtml}
       </div>
 
       <div class="raid-meta-line">
@@ -1375,6 +1417,7 @@ function renderRaidRoomView() {
         <option value="completed" ${raid.status === "completed" ? "selected" : ""}>🏁 Completada</option>
         <option value="cancelled" ${raid.status === "cancelled" ? "selected" : ""}>❌ Cancelada</option>
       </select>
+      <button class="btn btn-sm" id="btn-edit-active-raid" title="Editar detalles, fecha u hora de esta raid">✏️ Editar Raid</button>
       <button class="btn btn-gold btn-sm" id="btn-recruit-from-census">+ Reclutar del Censo</button>
     `
     : "";
@@ -1773,6 +1816,7 @@ function bindRaidRoomEvents(raid, core) {
   document.getElementById("btn-open-synergies")?.addEventListener("click", () => openSynergiesModal(raid, core));
   document.getElementById("btn-copy-discord")?.addEventListener("click", () => copyRosterForDiscord(raid));
   document.getElementById("btn-webhook-discord")?.addEventListener("click", () => announceRaidWebhook(raid));
+  document.getElementById("btn-edit-active-raid")?.addEventListener("click", () => openRaidModal(raid));
   document.getElementById("btn-recruit-from-census")?.addEventListener("click", () => openRecruitModal(raid));
 
   // Cambio de personaje en caja de inscripción -> actualiza opciones de spec
@@ -2590,9 +2634,14 @@ function openRaidModal(existingRaid, presetDateIso = null) {
     )
     .join("");
 
-  const serverInitVal = toZoneDatetimeLocalValue(r.raid_date, "UTC");
-  const localInitVal = toZoneDatetimeLocalValue(r.raid_date, activeTz);
-  const tzAbbr = getShortTzAbbr(r.raid_date, activeTz);
+  const initialIso = r.raid_date || buildFutureUtcIso(2, 0, 0);
+  const initialDayKey = toRaidNightDateKey(initialIso) || toLocalDateKey(new Date());
+  const initialServerTime = formatTimeOnlyInZone(initialIso, "UTC") || "00:00";
+  const initialLocalTime = formatTimeOnlyInZone(initialIso, activeTz) || "00:00";
+  const initServerHour = Number(initialServerTime.split(":")[0]);
+  const initLocalHour = Number(initialLocalTime.split(":")[0]);
+  const initialOvernight = initLocalHour < 5 || initServerHour < 5;
+  const tzAbbr = getShortTzAbbr(initialIso, activeTz);
 
   openModal({
     title: existingRaid ? "✏️ Editar Raid" : "📅 Programar Nueva Raid",
@@ -2601,18 +2650,29 @@ function openRaidModal(existingRaid, presetDateIso = null) {
         <label>Plantilla de Banda</label>
         <select class="select" id="m-raid-instance">${tplOptions}</select>
       </div>
-      <div class="form-grid-2" style="padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color);">
+      <div style="padding:11px 12px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color); display:flex; flex-direction:column; gap:10px;">
         <div class="form-group">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <label style="color:#fde047;">🌐 Hora Server (UTC / Zulú)</label>
-            <button type="button" class="btn btn-sm" id="m-btn-00-server" style="padding:2px 7px; font-size:11px;">⚡ 00:00 Server</button>
+          <label>📅 Día de la Raid (en el Calendario)</label>
+          <input class="input" type="date" id="m-raid-day" value="${escapeHtml(initialDayKey)}" />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <label style="color:#fde047;">🌐 Hora Server (UTC / Zulú)</label>
+              <button type="button" class="btn btn-sm" id="m-btn-00-server" style="padding:2px 7px; font-size:11px;">⚡ 00:00 Server</button>
+            </div>
+            <input class="input" type="time" id="m-raid-time-server" value="${escapeHtml(initialServerTime)}" />
           </div>
-          <input class="input" type="datetime-local" id="m-raid-date-server" value="${serverInitVal}" />
+          <div class="form-group">
+            <label style="color:#7dd3fc;">🕒 Tu Hora Local (${escapeHtml(tzAbbr)})</label>
+            <input class="input" type="time" id="m-raid-time-local" value="${escapeHtml(initialLocalTime)}" />
+          </div>
         </div>
-        <div class="form-group">
-          <label style="color:#7dd3fc;">🕒 Tu Hora Local (${escapeHtml(tzAbbr)})</label>
-          <input class="input" type="datetime-local" id="m-raid-date-local" value="${localInitVal}" />
-        </div>
+        <label style="display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:#e9d5ff; cursor:pointer; line-height:1.35;">
+          <input type="checkbox" id="m-raid-overnight" style="margin-top:2px;" ${initialOvernight ? "checked" : ""} />
+          <span>🌙 <strong>Noche de ese día (madrugada siguiente)</strong> — Si la hora cae entre 00:00 y 04:59, pertenece a la noche de ese día (ej. Martes 00:00 Server = madrugada del Miércoles).</span>
+        </label>
+        <div id="m-raid-time-preview" style="font-size:12px; padding:7px 10px; border-radius:8px; background:rgba(10,15,26,0.75); border:1px solid rgba(56,189,248,0.25);"></div>
       </div>
       <div class="form-group">
         <label>Título de la Raid</label>
@@ -2669,37 +2729,118 @@ function openRaidModal(existingRaid, presetDateIso = null) {
       <button class="btn btn-gold" id="m-raid-save">Guardar Raid</button>
     `,
     onMount: () => {
-      const serverInput = document.getElementById("m-raid-date-server");
-      const localInput = document.getElementById("m-raid-date-local");
+      const dayInput = document.getElementById("m-raid-day");
+      const serverTimeInput = document.getElementById("m-raid-time-server");
+      const localTimeInput = document.getElementById("m-raid-time-local");
+      const overnightCheck = document.getElementById("m-raid-overnight");
+      const previewEl = document.getElementById("m-raid-time-preview");
+      let currentIso = initialIso;
+      let lastSource = "server";
       let syncingTime = false;
 
-      serverInput.addEventListener("input", () => {
+      const updatePreview = (iso) => {
+        if (!previewEl || !iso) return;
+        const calKey = toRaidNightDateKey(iso);
+        const calLabel = formatDateKeyShort(calKey);
+        const srvLabel = formatRaidServerDate(iso);
+        const locLabel = formatRaidDate(iso);
+        const locAbbr = getShortTzAbbr(iso, activeTz);
+        const cdLabel = getCountdownLabel(iso);
+        previewEl.innerHTML = `
+          <div>📌 En el calendario saldrá en: <strong style="color:#fde047;">${escapeHtml(calLabel)}</strong> · <span style="color:#6ee7b7; font-weight:700;">${escapeHtml(cdLabel)}</span></div>
+          <div style="margin-top:3px; color:var(--text-muted);">
+            Inicio real: <strong>${escapeHtml(srvLabel)}</strong> UTC &nbsp;/&nbsp; <strong>${escapeHtml(locLabel)}</strong> (${escapeHtml(locAbbr)})
+          </div>
+        `;
+      };
+
+      const syncFromServer = (autoUpdateOvernight = true) => {
         if (syncingTime) return;
-        const iso = fromZoneDatetimeLocalValue(serverInput.value, "UTC");
-        if (!iso) return;
+        const dayKey = dayInput.value || initialDayKey;
+        const sTime = serverTimeInput.value;
+        if (!sTime || !sTime.includes(":")) return;
+        const sHour = Number(sTime.split(":")[0]);
+        if (Number.isNaN(sHour)) return;
+
         syncingTime = true;
-        localInput.value = toZoneDatetimeLocalValue(iso, activeTz);
+        if (autoUpdateOvernight) {
+          overnightCheck.checked = sHour < 5;
+        }
+        const utcDateKey = overnightCheck.checked && sHour < 5 ? addDaysToDateKey(dayKey, 1) : dayKey;
+        const iso = fromZoneDatetimeLocalValue(`${utcDateKey}T${sTime}`, "UTC");
+        if (iso) {
+          currentIso = iso;
+          const syncedLocal = formatTimeOnlyInZone(iso, activeTz);
+          if (syncedLocal) localTimeInput.value = syncedLocal;
+          if (autoUpdateOvernight) {
+            const lHour = Number((syncedLocal || "12:00").split(":")[0]);
+            if (lHour < 5) overnightCheck.checked = true;
+          }
+          updatePreview(iso);
+        }
         syncingTime = false;
+      };
+
+      const syncFromLocal = (autoUpdateOvernight = true) => {
+        if (syncingTime) return;
+        const dayKey = dayInput.value || initialDayKey;
+        const lTime = localTimeInput.value;
+        if (!lTime || !lTime.includes(":")) return;
+        const lHour = Number(lTime.split(":")[0]);
+        if (Number.isNaN(lHour)) return;
+
+        syncingTime = true;
+        if (autoUpdateOvernight) {
+          overnightCheck.checked = lHour < 5;
+        }
+        const localDateKey = overnightCheck.checked && lHour < 5 ? addDaysToDateKey(dayKey, 1) : dayKey;
+        const iso = fromZoneDatetimeLocalValue(`${localDateKey}T${lTime}`, activeTz);
+        if (iso) {
+          currentIso = iso;
+          const syncedServer = formatTimeOnlyInZone(iso, "UTC");
+          if (syncedServer) serverTimeInput.value = syncedServer;
+          if (autoUpdateOvernight) {
+            const sHour = Number((syncedServer || "12:00").split(":")[0]);
+            if (sHour < 5) overnightCheck.checked = true;
+          }
+          updatePreview(iso);
+        }
+        syncingTime = false;
+      };
+
+      updatePreview(currentIso);
+
+      dayInput.addEventListener("change", () => {
+        if (lastSource === "local") syncFromLocal(false);
+        else syncFromServer(false);
       });
 
-      localInput.addEventListener("input", () => {
-        if (syncingTime) return;
-        const iso = fromZoneDatetimeLocalValue(localInput.value, activeTz);
-        if (!iso) return;
-        syncingTime = true;
-        serverInput.value = toZoneDatetimeLocalValue(iso, "UTC");
-        syncingTime = false;
+      serverTimeInput.addEventListener("input", () => {
+        lastSource = "server";
+        syncFromServer(true);
+      });
+
+      localTimeInput.addEventListener("input", () => {
+        lastSource = "local";
+        syncFromLocal(true);
+      });
+
+      overnightCheck.addEventListener("change", () => {
+        const lHour = Number((localTimeInput.value || "12:00").split(":")[0]);
+        const sHour = Number((serverTimeInput.value || "12:00").split(":")[0]);
+        if (lastSource === "local" && lHour < 5) {
+          syncFromLocal(false);
+        } else if (sHour < 5) {
+          syncFromServer(false);
+        } else {
+          syncFromLocal(false);
+        }
       });
 
       document.getElementById("m-btn-00-server").addEventListener("click", () => {
-        const datePart = (serverInput.value || toZoneDatetimeLocalValue(new Date().toISOString(), "UTC")).split("T")[0];
-        serverInput.value = `${datePart}T00:00`;
-        const iso = fromZoneDatetimeLocalValue(serverInput.value, "UTC");
-        if (iso) {
-          syncingTime = true;
-          localInput.value = toZoneDatetimeLocalValue(iso, activeTz);
-          syncingTime = false;
-        }
+        lastSource = "server";
+        serverTimeInput.value = "00:00";
+        syncFromServer(true);
       });
 
       document.getElementById("m-raid-instance").addEventListener("change", (e) => {
@@ -2731,10 +2872,9 @@ function openRaidModal(existingRaid, presetDateIso = null) {
           ranged: Number(document.getElementById("m-slot-ranged").value) || 0,
           melee: Number(document.getElementById("m-slot-melee").value) || 0
         };
-        const resolvedIso =
-          fromZoneDatetimeLocalValue(serverInput.value, "UTC") ||
-          fromZoneDatetimeLocalValue(localInput.value, activeTz) ||
-          new Date().toISOString();
+        if (lastSource === "local") syncFromLocal(false);
+        else syncFromServer(false);
+        const resolvedIso = currentIso || r.raid_date || new Date().toISOString();
 
         const saved = await store.saveRaid({
           ...r,
