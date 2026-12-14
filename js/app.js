@@ -2279,7 +2279,7 @@ function renderRosterView() {
       </div>
       <div class="toolbar-right">
         <div style="display:flex; align-items:center; gap:5px;">
-          <input class="input" type="search" id="census-search-input" name="census-search-filter" autocomplete="off" placeholder="Buscar jugador, PJ, spec..." value="${escapeHtml(
+          <input class="input" type="text" id="census-search-input" name="census-search-filter" autocomplete="off" placeholder="Buscar jugador, PJ, spec..." value="${escapeHtml(
             state.censusSearch
           )}" style="width:230px;" />
           <button class="btn btn-sm ${state.censusSearch ? "" : "hidden"}" id="btn-clear-census-search" title="Limpiar búsqueda">✕</button>

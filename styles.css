@@ -1198,13 +1198,34 @@ body {
   font-family: inherit;
   font-size: 13.5px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input,
+.textarea {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #0a0f1a inset;
+  -webkit-text-fill-color: var(--text-main);
+  border-color: var(--border-color);
 }
 
 .input:focus,
 .select:focus,
 .textarea:focus {
   border-color: var(--gold-soft);
+  box-shadow: 0 0 0 2px rgba(226, 185, 75, 0.14);
 }
 
 .form-grid-2 {
