@@ -1190,6 +1190,37 @@ body {
   border-color: rgba(198, 155, 58, 0.25);
 }
 
+.char-row.recruit-match-exact {
+  background: linear-gradient(135deg, rgba(198, 155, 58, 0.22), rgba(255, 209, 0, 0.08));
+  border-color: rgba(255, 209, 0, 0.52);
+  box-shadow: 0 0 16px rgba(255, 209, 0, 0.12), inset 0 0 14px rgba(255, 209, 0, 0.06);
+}
+
+.char-row.recruit-match-class {
+  background: rgba(198, 155, 58, 0.11);
+  border-color: rgba(198, 155, 58, 0.36);
+}
+
+.recruit-match-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  background: rgba(255, 209, 0, 0.15);
+  border: 1px solid rgba(255, 209, 0, 0.42);
+  vertical-align: middle;
+}
+
+.recruit-match-tag.soft {
+  color: var(--gold-soft);
+  background: rgba(198, 155, 58, 0.14);
+  border-color: rgba(198, 155, 58, 0.35);
+}
+
 .char-row-actions {
   display: flex;
   flex-direction: column;

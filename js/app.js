@@ -1717,6 +1717,7 @@ function renderRosterTable(list, raid, roleKey = null, targetCap = 0) {
               data-recruit-hint="${escapeHtml(slot.spec)}"
               data-recruit-role="${escapeHtml(roleKey || "")}"
               data-recruit-class="${escapeHtml(slot.classKey || "")}"
+              data-recruit-alts="${escapeHtml((slot.altClassKeys || []).join(","))}"
               data-recruit-reason="${escapeHtml(slot.reason || "")}"
               title="Reclutar del censo para este hueco">+ Reclutar</button>`
         : `<span style="font-size:11.5px; color:var(--text-dim);">Abierto</span>`;
@@ -1863,6 +1864,7 @@ function bindRaidRoomEvents(raid, core) {
         spec: btn.dataset.recruitHint,
         roleKey: btn.dataset.recruitRole,
         classKey: btn.dataset.recruitClass,
+        altClassKeys: (btn.dataset.recruitAlts || "").split(",").filter(Boolean),
         reason: btn.dataset.recruitReason
       });
     });
@@ -3206,13 +3208,30 @@ function openRecruitModal(raid, slotHint = null) {
   );
   const candidates = store.characters.filter((c) => !already.has(c.char_name.toLowerCase()));
 
+  const getMatchLevel = (c) => {
+    if (!slotHint) return "none";
+    const pSpec = (c.spec || "").trim().toLowerCase();
+    const specParts = String(slotHint.spec || "")
+      .split("/")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    if (pSpec && specParts.some((sp) => pSpec === sp || (sp.length > 4 && pSpec.includes(sp)))) {
+      return "exact";
+    }
+    const validClasses = [slotHint.classKey, ...(slotHint.altClassKeys || [])].filter(Boolean);
+    if (validClasses.includes(c.class_key) && (!slotHint.roleKey || c.role === slotHint.roleKey)) {
+      return "class";
+    }
+    return "none";
+  };
+
   if (slotHint) {
     const score = (c) => {
-      let s = 0;
-      if (slotHint.classKey && c.class_key === slotHint.classKey) s += 100;
-      if (slotHint.roleKey && c.role === slotHint.roleKey) s += 30;
-      if (slotHint.spec && c.spec && slotHint.spec.toLowerCase().includes(c.spec.toLowerCase())) s += 200;
-      return s;
+      const m = getMatchLevel(c);
+      if (m === "exact") return 300;
+      if (m === "class") return 150;
+      if (slotHint.roleKey && c.role === slotHint.roleKey) return 30;
+      return 0;
     };
     candidates.sort((a, b) => score(b) - score(a) || (b.gs || 0) - (a.gs || 0));
   }
@@ -3245,17 +3264,30 @@ function openRecruitModal(raid, slotHint = null) {
             c.spec.toLowerCase().includes(q)
         );
         listEl.innerHTML = filtered
-          .map(
-            (c) => `
-            <div class="char-row">
-              <div>
-                <strong style="color:${getClassColor(c.class_key)}">${escapeHtml(c.char_name)}</strong>
+          .map((c) => {
+            const matchLevel = getMatchLevel(c);
+            const rowClass =
+              matchLevel === "exact"
+                ? "recruit-match-exact"
+                : matchLevel === "class"
+                ? "recruit-match-class"
+                : "";
+            const matchTag =
+              matchLevel === "exact"
+                ? `<span class="recruit-match-tag">★ Ideal</span>`
+                : matchLevel === "class"
+                ? `<span class="recruit-match-tag soft">★ Rol/Clase</span>`
+                : "";
+            return `
+            <div class="char-row ${rowClass}">
+              <div style="min-width:0; flex:1;">
+                <strong style="color:${getClassColor(c.class_key)}">${escapeHtml(c.char_name)}</strong>${matchTag}
                 <span style="display:block; font-size:11.5px; color:var(--text-muted);">${escapeHtml(c.spec)} · ${formatGsShort(c.gs)} GS (${escapeHtml(c.player_name)})</span>
               </div>
-              <button class="btn btn-sm btn-gold" data-do-recruit="${escapeHtml(c.id)}">+ Añadir</button>
+              <button class="btn btn-sm btn-gold" data-do-recruit="${escapeHtml(c.id)}" style="flex-shrink:0; white-space:nowrap;">+ Añadir</button>
             </div>
-          `
-          )
+          `;
+          })
           .join("");
 
         listEl.querySelectorAll("[data-do-recruit]").forEach((btn) => {
