@@ -1388,7 +1388,7 @@ function renderRaidCard(raid) {
 
       <div class="raid-meta-line">
         <span>⚔️ GS mín: <strong>${formatGsShort(raid.min_gs)}</strong></span>
-        <span>🎲 ${escapeHtml(raid.loot_rules)}</span>
+        <span>🎲 ${escapeHtml((raid.loot_rules && raid.loot_rules.trim()) || tpl.defaultLoot || "MS > OS")}</span>
       </div>
 
       <div class="role-progress-grid">
@@ -1484,6 +1484,12 @@ function renderRaidRoomView() {
     `
     : "";
 
+  const effectiveLoot = (raid.loot_rules && raid.loot_rules.trim()) || tpl.defaultLoot || "MS > OS";
+  const fullRules = typeof getFullLootRulesForRaid === "function" ? getFullLootRulesForRaid(raid) : [];
+  const fullRulesHtml = fullRules
+    .map((rule, idx) => `<li><strong>(${idx + 1})</strong> ${escapeHtml(rule)}</li>`)
+    .join("");
+
   container.innerHTML = `
     <div class="raid-selector-bar">
       <label style="font-size:12.5px; color:var(--text-muted); font-weight:600;">Raid activa:</label>
@@ -1492,7 +1498,7 @@ function renderRaidRoomView() {
     </div>
 
     <div class="raid-room-header">
-      <div>
+      <div style="min-width:0; flex:1;">
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
           <span class="raid-instance-badge ${tpl.heroic ? "heroic" : ""}">${escapeHtml(tpl.short)} · ${raid.size} Jugadores</span>
           <span class="raid-status-pill ${escapeHtml(raid.status)}">${escapeHtml(raid.status.toUpperCase())}</span>
@@ -1501,11 +1507,22 @@ function renderRaidRoomView() {
         </div>
         <h2 class="section-title" style="font-size:1.4rem;">${escapeHtml(raid.title)}</h2>
         <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">
-          <strong>Botín:</strong> ${escapeHtml(raid.loot_rules)} · <strong>GS mín:</strong> ${formatGsShort(raid.min_gs)}
+          <strong>🎲 Botín (resumen):</strong> <span style="color:#e6edf7;">${escapeHtml(effectiveLoot)}</span> · <strong>GS mín:</strong> ${formatGsShort(raid.min_gs)}
         </p>
         ${
           raid.description
             ? `<p style="font-size:13px; color:#cbd5e1; margin-top:4px;">${escapeHtml(raid.description)}</p>`
+            : ""
+        }
+        ${
+          fullRules.length
+            ? `<details class="raid-rules-box">
+                 <summary>
+                   <span>📜 Ver reglas completas de ${escapeHtml(tpl.short)} (${fullRules.length} normas)</span>
+                   <button type="button" class="btn btn-sm" id="btn-copy-loot-rules" title="Copiar reglas completas para Discord" style="padding:2px 8px; font-size:11px;">📋 Copiar reglas</button>
+                 </summary>
+                 <ol class="raid-rules-list">${fullRulesHtml}</ol>
+               </details>`
             : ""
         }
       </div>
@@ -1935,6 +1952,23 @@ function bindRaidRoomEvents(raid, core) {
   document.getElementById("btn-copy-discord")?.addEventListener("click", () => copyRosterForDiscord(raid));
   document.getElementById("btn-webhook-discord")?.addEventListener("click", () => announceRaidWebhook(raid));
   document.getElementById("btn-edit-active-raid")?.addEventListener("click", () => openRaidModal(raid));
+  document.getElementById("btn-copy-loot-rules")?.addEventListener("click", async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const tpl = INSTANCE_TEMPLATES[raid.instance_key] || { short: raid.instance_key };
+    const rules = typeof getFullLootRulesForRaid === "function" ? getFullLootRulesForRaid(raid) : [];
+    const txt = `📜 **REGLAS DE LOOT — ${raid.title} (${tpl.short})**\n` + rules.map((r, i) => `(${i + 1}) ${r}`).join("\n");
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast("¡Reglas completas copiadas para pegar en Discord!");
+    } catch {
+      openModal({
+        title: `📜 Reglas — ${raid.title}`,
+        bodyHtml: `<textarea class="textarea" rows="14">${escapeHtml(txt)}</textarea>`,
+        footerHtml: `<button class="btn btn-gold" onclick="document.getElementById('modal-close-btn').click()">Cerrar</button>`
+      });
+    }
+  });
   document.getElementById("btn-recruit-from-census")?.addEventListener("click", () => openRecruitModal(raid));
   document.querySelectorAll("[data-recruit-hint]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2851,8 +2885,11 @@ function openRaidModal(existingRaid, presetDateIso = null) {
         </div>
       </div>
       <div class="form-group">
-        <label>Reglas de Loot</label>
-        <input class="input" id="m-raid-loot" value="${escapeHtml(r.loot_rules)}" />
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <label>Reglas de Loot (resumen)</label>
+          <button type="button" class="btn btn-sm" id="m-btn-default-loot" style="padding:2px 7px; font-size:11px;">⚡ Reglas Hermandad</button>
+        </div>
+        <input class="input" id="m-raid-loot" value="${escapeHtml(r.loot_rules || "")}" placeholder="Resumen corto de normas de botín..." />
       </div>
       <div class="form-group">
         <label>Descripción / Indicaciones</label>
@@ -2981,6 +3018,14 @@ function openRaidModal(existingRaid, presetDateIso = null) {
         lastSource = "server";
         serverTimeInput.value = "00:00";
         syncFromServer(true);
+      });
+
+      document.getElementById("m-btn-default-loot")?.addEventListener("click", () => {
+        const instKey = document.getElementById("m-raid-instance").value;
+        const tpl = INSTANCE_TEMPLATES[instKey];
+        if (tpl?.defaultLoot) {
+          document.getElementById("m-raid-loot").value = tpl.defaultLoot;
+        }
       });
 
       document.getElementById("m-raid-instance").addEventListener("change", (e) => {
@@ -3749,10 +3794,13 @@ function buildDiscordSummaryText(raid) {
     ? formatRaidServerDate(raid.raid_date)
     : `${formatRaidServerDate(raid.raid_date)} UTC (<t:${unixTs}:F> · <t:${unixTs}:R>)`;
 
+  const tpl = INSTANCE_TEMPLATES[raid.instance_key] || { short: raid.instance_key };
+  const effectiveLoot = (raid.loot_rules && raid.loot_rules.trim()) || tpl.defaultLoot || "MS > OS";
+
   return [
     `# ⚔️ ${raid.title}`,
     `📅 **Hora Server:** ${timeDisplay} | 🛡️ **GS mín:** ${formatGsShort(raid.min_gs)}`,
-    `🎲 **Botín:** ${raid.loot_rules}`,
+    `🎲 **Botín:** ${effectiveLoot}`,
     `👥 **Core:** ${core.length}/${raid.size} | **Banquillo:** ${bench.length}`,
     "",
     `### 🛡️ Tanques\n${byRole("tank")}`,

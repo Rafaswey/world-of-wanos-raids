@@ -118,7 +118,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 5400,
     slots: { tank: 2, healer: 5, ranged: 9, melee: 9 },
-    defaultLoot: "SR (2 reservas) > MS > OS · Saros reservados banco hermandad"
+    defaultLoot: "MS > OS (mín. 8k DPS) · 1 Marca/ID (1x T10 gem/enc) · Sin límite ítems · Saros/BOEs/Sangres Hermandad"
   },
   icc25h: {
     label: "ICC 25 Heroico",
@@ -127,7 +127,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 5800,
     slots: { tank: 2, healer: 5, ranged: 9, melee: 9 },
-    defaultLoot: "Prioridad Core + SR > MS > OS · Marcas H por rendimiento/asistencia"
+    defaultLoot: "MS > OS por rendimiento (mín. 8k+ DPS) · 1 Marca H/ID (T10 gem/enc) · Sin límite ítems · Saros/BOEs Hermandad"
   },
   icc10h: {
     label: "ICC 10 Heroico",
@@ -136,7 +136,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 5600,
     slots: { tank: 2, healer: 2, ranged: 3, melee: 3 },
-    defaultLoot: "MS > OS · Sin reservas"
+    defaultLoot: "MS > OS · Discord obligatorio · Sin límite ítems · Verdes/Azules prohibido Need"
   },
   icc10n: {
     label: "ICC 10 Normal",
@@ -145,7 +145,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 5100,
     slots: { tank: 2, healer: 2, ranged: 3, melee: 3 },
-    defaultLoot: "MS > OS · Ideal alters / equipamiento"
+    defaultLoot: "MS > OS · Ideal alters / equipamiento · Sin límite ítems · Verdes/Azules prohibido Need"
   },
   rs25n: {
     label: "Sagrario Rubí 25N (Halion)",
@@ -154,7 +154,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 5500,
     slots: { tank: 2, healer: 5, ranged: 9, melee: 9 },
-    defaultLoot: "SR (1 reserva) > MS > OS"
+    defaultLoot: "MS > OS por rendimiento (Escamas Top DPS/Heal) · Discord obligatorio · Sin límite ítems · BOEs Hermandad"
   },
   rs25h: {
     label: "Sagrario Rubí 25H (Halion)",
@@ -163,7 +163,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 6000,
     slots: { tank: 2, healer: 5, ranged: 9, melee: 9 },
-    defaultLoot: "Core 25H · Abalorios por rendimiento"
+    defaultLoot: "MS > OS Core 25H (Escamas Top DPS/Heal) · Discord obligatorio · Sin límite ítems · BOEs Hermandad"
   },
   rs10h: {
     label: "Sagrario Rubí 10H (Halion)",
@@ -172,7 +172,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 5700,
     slots: { tank: 2, healer: 2, ranged: 3, melee: 3 },
-    defaultLoot: "MS > OS · Requisitos de DPS/Heal"
+    defaultLoot: "MS > OS por rendimiento · Discord obligatorio · Sin límite ítems"
   },
   rs10n: {
     label: "Sagrario Rubí 10N (Halion)",
@@ -181,7 +181,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 5200,
     slots: { tank: 2, healer: 2, ranged: 3, melee: 3 },
-    defaultLoot: "MS > OS · Semanal"
+    defaultLoot: "MS > OS · Semanal · Discord obligatorio · Sin límite ítems"
   },
   toc25h: {
     label: "Prueba del Gran Cruzado 25H (TOGC)",
@@ -190,7 +190,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 5400,
     slots: { tank: 2, healer: 5, ranged: 9, melee: 9 },
-    defaultLoot: "SR > MS > OS · Capa 50 intentos por dados Core"
+    defaultLoot: "MS > OS por rendimiento · Capa 50 intentos Core · Orbes/BOEs Hermandad"
   },
   toc25n: {
     label: "Prueba del Cruzado 25N (TOC)",
@@ -199,7 +199,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 4800,
     slots: { tank: 2, healer: 5, ranged: 9, melee: 9 },
-    defaultLoot: "MS > OS · Trofeos de la Cruzada"
+    defaultLoot: "MS > OS · Trofeos de la Cruzada · Sin límite ítems · Orbes/BOEs Hermandad"
   },
   toc10h: {
     label: "Prueba del Gran Cruzado 10H",
@@ -208,7 +208,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 5200,
     slots: { tank: 2, healer: 2, ranged: 3, melee: 3 },
-    defaultLoot: "MS > OS · Logro 50 intentos"
+    defaultLoot: "MS > OS · Logro 50 intentos · Sin límite ítems"
   },
   toc10n: {
     label: "Prueba del Cruzado 10N",
@@ -217,7 +217,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 4500,
     slots: { tank: 2, healer: 2, ranged: 3, melee: 3 },
-    defaultLoot: "MS > OS · Equipar alters"
+    defaultLoot: "MS > OS · Equipar alters · Sin límite ítems"
   },
   ulduar25: {
     label: "Ulduar 25 (Logros / Val'anyr / Yogg+0)",
@@ -226,7 +226,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 4900,
     slots: { tank: 2, healer: 5, ranged: 9, melee: 9 },
-    defaultLoot: "Fragmentos Val'anyr reservados · Resto MS > OS"
+    defaultLoot: "Fragmentos Val'anyr Hermandad · Resto MS > OS · Sin límite ítems"
   },
   ulduar10: {
     label: "Ulduar 10 (Algalon / Logros)",
@@ -235,7 +235,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 4700,
     slots: { tank: 2, healer: 2, ranged: 3, melee: 3 },
-    defaultLoot: "MS > OS · Montura Protodraco"
+    defaultLoot: "MS > OS · Montura Protodraco / Logros · Sin límite ítems"
   },
   voa25: {
     label: "Cámara de Archavon 25 (Toravon)",
@@ -244,7 +244,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 4800,
     slots: { tank: 2, healer: 4, ranged: 10, melee: 9 },
-    defaultLoot: "Por clase y especificación (PvE > PvP)"
+    defaultLoot: "Por clase y especialización (PvE > PvP) · Discord obligatorio"
   },
   voa10: {
     label: "Cámara de Archavon 10",
@@ -253,7 +253,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 4600,
     slots: { tank: 2, healer: 2, ranged: 3, melee: 3 },
-    defaultLoot: "Por clase y especificación"
+    defaultLoot: "Por clase y especialización · MS > OS"
   },
   onyxia25: {
     label: "Guarida de Onyxia 25",
@@ -262,7 +262,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 4600,
     slots: { tank: 2, healer: 4, ranged: 10, melee: 9 },
-    defaultLoot: "MS > OS · Montura y bolsas por dados"
+    defaultLoot: "MS > OS · Montura y bolsas por dados · Sin límite ítems"
   },
   onyxia10: {
     label: "Guarida de Onyxia 10",
@@ -271,7 +271,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 4400,
     slots: { tank: 1, healer: 2, ranged: 4, melee: 3 },
-    defaultLoot: "MS > OS · Montura por dados"
+    defaultLoot: "MS > OS · Montura por dados · Sin límite ítems"
   },
   naxx25: {
     label: "Naxxramas 25 (Semanal / Logros)",
@@ -280,7 +280,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 3800,
     slots: { tank: 2, healer: 5, ranged: 9, melee: 9 },
-    defaultLoot: "MS > OS · Transfiguración y logros"
+    defaultLoot: "MS > OS · Transfiguración y logros · Sin límite ítems"
   },
   naxx10: {
     label: "Naxxramas 10",
@@ -289,7 +289,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 3500,
     slots: { tank: 2, healer: 2, ranged: 3, melee: 3 },
-    defaultLoot: "MS > OS"
+    defaultLoot: "MS > OS · Sin límite ítems"
   },
   os25: {
     label: "Sagrario Obsidiana 25 (Sartharion 3D)",
@@ -298,7 +298,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 4600,
     slots: { tank: 2, healer: 4, ranged: 10, melee: 9 },
-    defaultLoot: "MS > OS · Draco Crepuscular por dados"
+    defaultLoot: "MS > OS · Draco Crepuscular por dados · Sin límite ítems"
   },
   os10: {
     label: "Sagrario Obsidiana 10 (Sartharion 3D)",
@@ -307,7 +307,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 4400,
     slots: { tank: 2, healer: 2, ranged: 3, melee: 3 },
-    defaultLoot: "MS > OS · Draco Negro por dados"
+    defaultLoot: "MS > OS · Draco Negro por dados · Sin límite ítems"
   },
   eoe25: {
     label: "Ojo de la Eternidad 25 (Malygos)",
@@ -316,7 +316,7 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 4300,
     slots: { tank: 1, healer: 5, ranged: 10, melee: 9 },
-    defaultLoot: "MS > OS · Semanal / Montura"
+    defaultLoot: "MS > OS · Semanal / Montura · Sin límite ítems"
   },
   eoe10: {
     label: "Ojo de la Eternidad 10 (Malygos)",
@@ -325,7 +325,7 @@ const INSTANCE_TEMPLATES = {
     size: 10,
     minGs: 4000,
     slots: { tank: 1, healer: 2, ranged: 4, melee: 3 },
-    defaultLoot: "MS > OS"
+    defaultLoot: "MS > OS · Sin límite ítems"
   },
   custom: {
     label: "Banda Personalizada / Evento",
@@ -334,9 +334,73 @@ const INSTANCE_TEMPLATES = {
     size: 25,
     minGs: 5000,
     slots: { tank: 2, healer: 5, ranged: 9, melee: 9 },
-    defaultLoot: "A definir por el Raid Leader"
+    defaultLoot: "MS > OS · A definir por el Raid Leader"
   }
 };
+
+// Reglas completas de banda World of Wanos
+const ICC25_FULL_RULES = [
+  "Quien no está en Discord no rolea; manqueos reiterados, AFKs o pullear sin ser el tank es KICK. Los DPS deberán pegar mínimo 8k en todos los jefes (si no llegas NO tienes derecho a loot).",
+  "1 marca por ID de Main (se pide 1 T10 engemado y encantado). Marca por Dual no se pide nada. NO hay límite de ítems.",
+  "Testamento del Libramorte: 5% de daño en adds (Libramorte) y Top 5 cerrado (Panzachancro). Si alguien del Top 5 ya posee este trinket, cede lugar al siguiente en lista. Rolean de main: Hunter, Rogue Combate, DK, Warrior, Chamán Mejora y Feral (Paladín no rolea Testa).",
+  "Abominación diminuta en un tarro: 5% de daño en adds (Libramorte) y Top 5 cerrado (Panzachancro). Si el Top 5 ya lo posee, cede lugar al siguiente en lista. Rolean: Paladines y Pícaro Asesinato.",
+  "Objeto desprendido extraño: Top 5 cerrado (Libramorte). Prioridad Brujo / Sacer Sombras / Mago Arcano (Mago Fuego / Pollo / Elemental rolean si la prioridad no lo necesita).",
+  "Filacteria del exánime innombrable: 12% de daño en mocos en total (Putricidio) y Top 3 cerrado en Putricidio; Brujo Demo / Pollo / Elemental Top 4 (Mago Arcano no rolea).",
+  "Ábaco de Althor: Top 3 heal en Reina (Paladín no rolea).",
+  "Trauma: Top 3 heal en Reina; prioridad Druida Árbol y Sacer Sagrado (Chamán rolea de dual; Pala / Disci no rolean).",
+  "Armas de Rey Exánime (LK): Top 10 cerrado (Druida heal no rolea Cetro real de Terenas II).",
+  "Saronitas primordiales y BOEs no se rolean (van para la hermandad).",
+  "Para poder shardear (Agonía) es obligatorio tankear o ser Pala Holy. Shard por posada: 2k de oro c/u + festín de pescado.",
+  "Sangres de Panzachancro/Carapútrea son para la hermandad, salvo que ya las tengan.",
+  "El tiempo de roll de ítems puede ser en trash o al final de la raid, sin excepción (si te tienes que ir queda bajo tu responsabilidad).",
+  "Queda totalmente prohibido dar Need a ítems verdes y azules (no hay honor haciendo esto y deja mucho que desear como persona)."
+];
+
+const RAID_FULL_RULES = {
+  icc25n: ICC25_FULL_RULES,
+  icc25h: [
+    ...ICC25_FULL_RULES.slice(0, 1),
+    "1 Marca Heroica por ID de Main (se pide T10 correspondiente engemado y encantado). Por Dual sin requisito adicional. NO hay límite de ítems.",
+    ...ICC25_FULL_RULES.slice(2)
+  ],
+  rs25n: [
+    "Quien no está en Discord no rolea; AFKs o pullear sin ser el tank es KICK. Rendimiento mínimo exigido por el RL.",
+    "Loteo MS > OS sin límite de ítems.",
+    "Escamas Crepusculares (Afilada / Carbonizada / Resplandeciente / Escama): por rendimiento en Top DPS físico, Top DPS caster o Top Heal / función de reino según indique el RL.",
+    "BOEs y materiales especiales van para el banco de la hermandad.",
+    "El roll de ítems puede hacerse al finalizar Halion o durante limpieza, sin excepción.",
+    "Queda totalmente prohibido dar Need a ítems verdes y azules."
+  ],
+  rs25h: [
+    "Quien no está en Discord no rolea; AFKs, fallos repetidos en corte/meteoritos o pullear sin ser el tank es KICK.",
+    "Loteo MS > OS por rendimiento Core 25H sin límite de ítems.",
+    "Escamas Crepusculares Heroicas: según Top DPS/Heal y cumplimiento mecánico en Reino Físico / Crepuscular.",
+    "BOEs para el banco de la hermandad.",
+    "Prohibido dar Need a ítems verdes y azules."
+  ],
+  _default: [
+    "Obligatorio estar en Discord durante toda la banda para poder rolear.",
+    "AFKs sin aviso, manqueos graves o pullear antes que el tanque = KICK.",
+    "Loteo MS > OS (Main > Dual), sin límite de ítems por jugador.",
+    "El tiempo de roll puede ser en trash o al final de la raid, sin excepción.",
+    "Queda totalmente prohibido dar Need a ítems verdes y azules."
+  ]
+};
+
+function getFullLootRulesForRaid(raid) {
+  if (!raid) return RAID_FULL_RULES._default;
+  if (RAID_FULL_RULES[raid.instance_key]) return RAID_FULL_RULES[raid.instance_key];
+  if (raid.instance_key === "toc25h" || raid.instance_key === "toc25n") {
+    return [
+      ...RAID_FULL_RULES._default,
+      "Orbes de cruzado y BOEs reservados para el banco de la hermandad.",
+      raid.instance_key === "toc25h"
+        ? "Cofre de 50 intentos (Capas): a dados entre miembros Core sin muertes evitables."
+        : "Trofeos de la Cruzada por MS > OS."
+    ];
+  }
+  return RAID_FULL_RULES._default;
+}
 
 // Recomendaciones por casilla según mecánicas y bufos (ICC 25N basado en ficha oficial World of Wanos)
 const RAID_SLOT_TEMPLATES = {
@@ -1543,7 +1607,7 @@ function buildInitialRaids() {
       size: 25,
       raid_date: buildFutureUtcIso(2, 0, 0),
       min_gs: 5400,
-      loot_rules: "SR (2 reservas) > MS > OS · Saros reservados banco hermandad",
+      loot_rules: INSTANCE_TEMPLATES.icc25n.defaultLoot,
       description: "Limpieza completa 12/12 + intentos a Rey Exánime. Estar en Discord 15 min antes con frascos y comidas.",
       status: "open",
       allow_guests: false,
@@ -1556,7 +1620,7 @@ function buildInitialRaids() {
       size: 25,
       raid_date: buildFutureUtcIso(3, 0, 0),
       min_gs: 5800,
-      loot_rules: "Prioridad Core + SR > MS > OS · Marcas H por rendimiento y gemas/encantos",
+      loot_rules: INSTANCE_TEMPLATES.icc25h.defaultLoot,
       description: "Avance en modos heroicos (Tuétano, Lady, Barcos, Libramorte, Carapútrea, Panzachancro).",
       status: "open",
       allow_guests: false,
@@ -1569,7 +1633,7 @@ function buildInitialRaids() {
       size: 25,
       raid_date: buildFutureUtcIso(4, 0, 0),
       min_gs: 5500,
-      loot_rules: "SR (1 reserva) > MS > OS · Escamas por dados entre top/requisitos",
+      loot_rules: INSTANCE_TEMPLATES.rs25n.defaultLoot,
       description: "Halion 25N rápido antes del reinicio semanal.",
       status: "open",
       allow_guests: true,
@@ -1582,7 +1646,7 @@ function buildInitialRaids() {
       size: 10,
       raid_date: buildFutureUtcIso(6, 0, 0),
       min_gs: 5600,
-      loot_rules: "MS > OS · Sin reservas",
+      loot_rules: INSTANCE_TEMPLATES.icc10h.defaultLoot,
       description: "Run ágil de 10 jugadores para marcas y armas heroicas.",
       status: "open",
       allow_guests: false,

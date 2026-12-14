@@ -840,6 +840,59 @@ body {
   flex-wrap: wrap;
 }
 
+.raid-rules-box {
+  margin-top: 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.raid-rules-box[open] {
+  border-color: rgba(198, 155, 58, 0.42);
+  background: rgba(10, 15, 26, 0.65);
+}
+
+.raid-rules-box summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gold-soft);
+  cursor: pointer;
+  user-select: none;
+}
+
+.raid-rules-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.raid-rules-box summary:hover {
+  background: rgba(198, 155, 58, 0.08);
+}
+
+.raid-rules-list {
+  list-style: none;
+  padding: 10px 14px 12px;
+  margin: 0;
+  border-top: 1px solid rgba(35, 48, 74, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.raid-rules-list li strong {
+  color: var(--gold);
+  margin-right: 4px;
+}
+
 .raid-selector-bar {
   display: flex;
   align-items: center;
