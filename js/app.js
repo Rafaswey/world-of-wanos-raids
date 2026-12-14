@@ -3207,6 +3207,43 @@ function openRecruitModal(raid, slotHint = null) {
     store.signups.filter((s) => s.raid_id === raid.id).map((s) => s.char_name.toLowerCase())
   );
   const candidates = store.characters.filter((c) => !already.has(c.char_name.toLowerCase()));
+  const addedInModal = new Set();
+
+  const normalizeOwnerName = (name) => {
+    const n = String(name || "").trim().toLowerCase();
+    if (!n || n === "aventurero" || n === "pendiente") return "";
+    return n;
+  };
+
+  const getOwnerConflict = (c) => {
+    const cOwnerId = c.owner_profile_id || null;
+    const cOwnerName = normalizeOwnerName(c.player_name);
+    const cNameLower = (c.char_name || "").toLowerCase();
+    const activeSignups = store.signups.filter(
+      (s) => s.raid_id === raid.id && s.status !== "absent"
+    );
+
+    for (const s of activeSignups) {
+      if ((s.char_name || "").toLowerCase() === cNameLower) continue;
+      const sChar = store.characters.find(
+        (x) => x.id === s.character_id || x.char_name.toLowerCase() === (s.char_name || "").toLowerCase()
+      );
+      const sOwnerId = s.profile_id || sChar?.owner_profile_id || null;
+      const sOwnerName = normalizeOwnerName(s.player_name || sChar?.player_name);
+
+      const sameProfile = Boolean(cOwnerId && sOwnerId && cOwnerId === sOwnerId);
+      const samePlayerName = Boolean(cOwnerName && sOwnerName && cOwnerName === sOwnerName);
+
+      if (sameProfile || samePlayerName) {
+        return {
+          ownerLabel: c.player_name || s.player_name || "Este jugador",
+          charName: s.char_name,
+          isBench: s.roster_bucket === "bench"
+        };
+      }
+    }
+    return null;
+  };
 
   const getMatchLevel = (c) => {
     if (!slotHint) return "none";
@@ -3225,16 +3262,21 @@ function openRecruitModal(raid, slotHint = null) {
     return "none";
   };
 
-  if (slotHint) {
+  const sortCandidates = () => {
     const score = (c) => {
-      const m = getMatchLevel(c);
-      if (m === "exact") return 300;
-      if (m === "class") return 150;
-      if (slotHint.roleKey && c.role === slotHint.roleKey) return 30;
-      return 0;
+      let s = 0;
+      if (slotHint) {
+        const m = getMatchLevel(c);
+        if (m === "exact") s += 300;
+        else if (m === "class") s += 150;
+        else if (slotHint.roleKey && c.role === slotHint.roleKey) s += 30;
+      }
+      if (!getOwnerConflict(c)) s += 50;
+      return s;
     };
     candidates.sort((a, b) => score(b) - score(a) || (b.gs || 0) - (a.gs || 0));
-  }
+  };
+  sortCandidates();
 
   const hintBanner = slotHint
     ? `<div style="padding:8px 11px; border-radius:8px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); font-size:12.5px;">
@@ -3254,6 +3296,7 @@ function openRecruitModal(raid, slotHint = null) {
     `,
     footerHtml: `<button class="btn" id="m-recruit-close">Cerrar</button>`,
     onMount: () => {
+      const searchEl = document.getElementById("m-recruit-search");
       const renderList = (q = "") => {
         const listEl = document.getElementById("m-recruit-list");
         const filtered = candidates.filter(
@@ -3266,6 +3309,8 @@ function openRecruitModal(raid, slotHint = null) {
         listEl.innerHTML = filtered
           .map((c) => {
             const matchLevel = getMatchLevel(c);
+            const conflict = getOwnerConflict(c);
+            const isAdded = addedInModal.has(c.id);
             const rowClass =
               matchLevel === "exact"
                 ? "recruit-match-exact"
@@ -3279,12 +3324,21 @@ function openRecruitModal(raid, slotHint = null) {
                 ? `<span class="recruit-match-tag soft">★ Rol/Clase</span>`
                 : "";
             return `
-            <div class="char-row ${rowClass}">
-              <div style="min-width:0; flex:1;">
-                <strong style="color:${getClassColor(c.class_key)}">${escapeHtml(c.char_name)}</strong>${matchTag}
-                <span style="display:block; font-size:11.5px; color:var(--text-muted);">${escapeHtml(c.spec)} · ${formatGsShort(c.gs)} GS (${escapeHtml(c.player_name)})</span>
+            <div class="char-row ${rowClass} ${conflict ? "has-owner-conflict" : ""}" style="flex-direction:column; align-items:stretch; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div style="min-width:0; flex:1;">
+                  <strong style="color:${getClassColor(c.class_key)}">${escapeHtml(c.char_name)}</strong>${matchTag}
+                  <span style="display:block; font-size:11.5px; color:var(--text-muted);">${escapeHtml(c.spec)} · ${formatGsShort(c.gs)} GS (${escapeHtml(c.player_name)})</span>
+                </div>
+                <button class="btn btn-sm btn-gold" data-do-recruit="${escapeHtml(c.id)}" ${isAdded ? "disabled" : ""} style="flex-shrink:0; white-space:nowrap;">${isAdded ? "✓" : "+ Añadir"}</button>
               </div>
-              <button class="btn btn-sm btn-gold" data-do-recruit="${escapeHtml(c.id)}" style="flex-shrink:0; white-space:nowrap;">+ Añadir</button>
+              ${
+                conflict
+                  ? `<div class="recruit-conflict-corner">
+                       <span class="recruit-conflict-badge">🚨 ${escapeHtml(conflict.ownerLabel)} ya está en esta raid con el PJ <strong>${escapeHtml(conflict.charName)}</strong>${conflict.isBench ? " (Banquillo)" : ""}</span>
+                     </div>`
+                  : ""
+              }
             </div>
           `;
           })
@@ -3308,14 +3362,14 @@ function openRecruitModal(raid, slotHint = null) {
               roster_bucket: "core",
               notes: ch.notes || ""
             });
-            btn.disabled = true;
-            btn.textContent = "✓";
+            addedInModal.add(ch.id);
             showToast(`${ch.char_name} añadido a ${raid.title}`);
+            renderList(searchEl?.value.toLowerCase().trim() || "");
           });
         });
       };
       renderList();
-      document.getElementById("m-recruit-search").addEventListener("input", (e) =>
+      searchEl.addEventListener("input", (e) =>
         renderList(e.target.value.toLowerCase().trim())
       );
       document.getElementById("m-recruit-close").addEventListener("click", closeModal);
