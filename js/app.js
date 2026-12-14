@@ -3335,7 +3335,14 @@ function openRecruitModal(raid, slotHint = null) {
               ${
                 conflict
                   ? `<div class="recruit-conflict-corner">
-                       <span class="recruit-conflict-badge">🚨 ${escapeHtml(conflict.ownerLabel)} ya está en esta raid con el PJ <strong>${escapeHtml(conflict.charName)}</strong>${conflict.isBench ? " (Banquillo)" : ""}</span>
+                       <div class="recruit-conflict-badge">
+                         <svg class="recruit-conflict-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                           <path d="M12 2.6L1.8 20.4h20.4L12 2.6z" fill="rgba(244, 63, 94, 0.22)" stroke="#f43f5e" stroke-width="2.1" stroke-linejoin="round"/>
+                           <line x1="12" y1="9" x2="12" y2="14.2" stroke="#ffe4e6" stroke-width="2.2" stroke-linecap="round"/>
+                           <circle cx="12" cy="17.5" r="1.25" fill="#ffe4e6"/>
+                         </svg>
+                         <span class="recruit-conflict-text">${escapeHtml(conflict.ownerLabel)} ya está en esta raid con el PJ <strong>${escapeHtml(conflict.charName)}</strong>${conflict.isBench ? " (Banquillo)" : ""}</span>
+                       </div>
                      </div>`
                   : ""
               }
