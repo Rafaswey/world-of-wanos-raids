@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261214m" />
+  <link rel="stylesheet" href="styles.css?v=20261215a" />
 </head>
 <body>
   <div class="frost-ambient" aria-hidden="true"></div>
@@ -135,11 +135,33 @@
   <!-- TOASTS -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
+  <!-- TUTORIAL INTERACTIVO PASO A PASO -->
+  <div id="tutorial-overlay" class="tutorial-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div id="tutorial-highlight" class="tutorial-highlight" style="display: none;"></div>
+    <div id="tutorial-card" class="tutorial-card">
+      <div class="tutorial-card-header">
+        <div class="tutorial-step-badge" id="tutorial-step-indicator">Paso 1 de 6</div>
+        <button type="button" id="tutorial-btn-close" class="modal-close" title="Cerrar y saltar tutorial" aria-label="Cerrar tutorial">&times;</button>
+      </div>
+      <div class="tutorial-card-body">
+        <h3 id="tutorial-title" class="tutorial-step-title">Bienvenido a World of Wanos</h3>
+        <div id="tutorial-description" class="tutorial-step-desc"></div>
+      </div>
+      <div class="tutorial-card-footer">
+        <button type="button" id="tutorial-btn-skip" class="btn btn-sm btn-ghost">Saltar Tutorial</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="tutorial-btn-prev" class="btn btn-sm" style="display: none;">← Anterior</button>
+          <button type="button" id="tutorial-btn-next" class="btn btn-gold btn-sm">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Supabase JS v2 (CDN ligero para GitHub Pages; si no hay red o claves, el modo local sigue funcionando) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=20261214m"></script>
-  <script src="js/wow-data.js?v=20261214m"></script>
-  <script src="js/auth-store.js?v=20261214m"></script>
-  <script src="js/app.js?v=20261214m"></script>
+  <script src="config.js?v=20261215a"></script>
+  <script src="js/wow-data.js?v=20261215a"></script>
+  <script src="js/auth-store.js?v=20261215a"></script>
+  <script src="js/app.js?v=20261215a"></script>
 </body>
 </html>

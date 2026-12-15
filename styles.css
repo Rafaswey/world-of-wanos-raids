@@ -2072,3 +2072,132 @@ textarea.textarea,
   background: #0e1422;
   color: #e6edf7;
 }
+
+/* ==========================================================================
+   TUTORIAL INTERACTIVO PASO A PASO (ONBOARDING TOUR)
+   ========================================================================== */
+.tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 14, 0.56);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease;
+}
+
+.tutorial-backdrop.has-highlight {
+  background: transparent;
+}
+
+.tutorial-highlight {
+  position: fixed;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 20px rgba(255, 209, 0, 0.45), 0 0 0 9999px rgba(4, 7, 14, 0.58);
+  pointer-events: none;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 3001;
+}
+
+.tutorial-card {
+  position: fixed;
+  z-index: 3002;
+  background: linear-gradient(145deg, #131b2e 0%, #0b101b 100%);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  width: 470px;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85), 0 0 26px rgba(255, 209, 0, 0.22);
+  animation: tutorialFadeIn 0.22s ease-out;
+}
+
+@keyframes tutorialFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.tutorial-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.tutorial-step-badge {
+  background: rgba(255, 209, 0, 0.14);
+  color: var(--gold);
+  border: 1px solid rgba(255, 209, 0, 0.36);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.tutorial-step-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 17.5px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 9px;
+}
+
+.tutorial-step-desc {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.tutorial-step-desc p {
+  margin-bottom: 8px;
+}
+
+.tutorial-step-desc ul {
+  padding-left: 18px;
+  margin: 8px 0;
+}
+
+.tutorial-step-desc li {
+  margin-bottom: 5px;
+}
+
+.tutorial-status-chip {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  color: #6ee7b7;
+}
+
+.tutorial-status-chip.pending {
+  background: rgba(88, 101, 242, 0.16);
+  border-color: rgba(111, 123, 247, 0.45);
+  color: #c7d2fe;
+}
+
+.tutorial-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}

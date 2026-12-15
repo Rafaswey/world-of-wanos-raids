@@ -7,6 +7,7 @@ const store = window.wanosStore;
 const TZ_STORAGE_KEY = "wanos_user_tz";
 const SOUND_MUTED_KEY = "wanos_sound_muted";
 const PARTICLES_OFF_KEY = "wanos_particles_off";
+const TUTORIAL_SEEN_KEY = "wanos_raids_tutorial_seen_v1";
 
 const state = {
   activeTab: "calendar",
@@ -304,6 +305,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   store.subscribe(renderApp);
   await store.init();
   startCountdownLoop();
+
+  const isOAuthCallback =
+    window.location.hash.includes("access_token=") ||
+    window.location.search.includes("code=");
+  if (!isOAuthCallback && !localStorage.getItem(TUTORIAL_SEEN_KEY)) {
+    setTimeout(() => {
+      startTutorial();
+    }, 650);
+  }
 });
 
 // ----------------------------------------------------------------------------
@@ -472,6 +482,19 @@ function bindStaticEvents() {
   document.getElementById("modal-backdrop").addEventListener("click", (e) => {
     if (e.target.id === "modal-backdrop") closeModal();
   });
+
+  document.getElementById("tutorial-btn-close")?.addEventListener("click", () => endTutorial(true));
+  document.getElementById("tutorial-btn-skip")?.addEventListener("click", () => endTutorial(true));
+  document.getElementById("tutorial-btn-prev")?.addEventListener("click", prevTutorialStep);
+  document.getElementById("tutorial-btn-next")?.addEventListener("click", nextTutorialStep);
+
+  window.addEventListener("keydown", (e) => {
+    const overlay = document.getElementById("tutorial-overlay");
+    if (!overlay || overlay.style.display === "none") return;
+    if (e.key === "Escape") endTutorial(true);
+    else if (e.key === "ArrowRight") nextTutorialStep();
+    else if (e.key === "ArrowLeft") prevTutorialStep();
+  });
 }
 
 function switchTab(tabId) {
@@ -584,6 +607,7 @@ function renderHeaderAuth() {
     .join("");
 
   const utilityControlsHtml = `
+    <button class="btn btn-sm btn-ice" id="btn-start-tutorial" title="Ver tutorial paso a paso">❓ Tutorial</button>
     <div class="tz-control-pill" title="Zona horaria detectada automáticamente sin pedir ubicación (puedes cambiarla aquí)">
       <span>🕒</span>
       <select class="tz-select" id="tz-pref-select" aria-label="Tu zona horaria">
@@ -677,6 +701,8 @@ function renderHeaderAuth() {
 }
 
 function bindHeaderUtilityEvents() {
+  document.getElementById("btn-start-tutorial")?.addEventListener("click", () => startTutorial());
+
   document.getElementById("tz-pref-select")?.addEventListener("change", (e) => {
     state.tzPref = e.target.value;
     localStorage.setItem(TZ_STORAGE_KEY, state.tzPref);
@@ -2477,7 +2503,7 @@ function renderRosterView() {
   container.innerHTML = `
     ${adminClaimsPanelHtml}
 
-    <div class="panel-card">
+    <div class="panel-card" id="my-chars-panel">
       <div class="section-toolbar" style="margin-bottom:10px;">
         <h3 style="margin:0;">🧙 Mis Personajes (${myChars.length})</h3>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -2634,7 +2660,7 @@ function renderPermissionsView() {
     .join("");
 
   container.innerHTML = `
-    <div class="panel-card">
+    <div class="panel-card" id="my-chars-panel">
       <h3>🛡️ Niveles de Privilegio en la Web según Discord</h3>
       <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
         Al iniciar sesión con Discord, Supabase consulta tus roles dentro del servidor de <strong>World of Wanos</strong> y aplica estas capacidades tanto en la interfaz como en la base de datos (Row Level Security).
@@ -2642,7 +2668,7 @@ function renderPermissionsView() {
       <div class="perm-grid">${tiersHtml}</div>
     </div>
 
-    <div class="panel-card">
+    <div class="panel-card" id="my-chars-panel">
       <div class="section-toolbar" style="margin-bottom:10px;">
         <h3 style="margin:0;">🔗 Mapeo de Role IDs de tu Servidor Discord</h3>
         ${isAdmin ? `<button class="btn btn-gold btn-sm" id="btn-add-mapping">+ Añadir Rol de Discord</button>` : ""}
@@ -2667,7 +2693,7 @@ function renderPermissionsView() {
       </div>
     </div>
 
-    <div class="panel-card">
+    <div class="panel-card" id="my-chars-panel">
       <h3>💾 Copias de Seguridad, Importación JSON y Semilla Supabase</h3>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
         <button class="btn btn-ice" id="btn-export-json">⬇️ Exportar Censo y Raids (JSON)</button>
@@ -3856,4 +3882,274 @@ async function announceRaidWebhook(raid) {
   } catch (err) {
     showToast(`No se pudo enviar al Webhook: ${err.message}`, true);
   }
+}
+
+// ----------------------------------------------------------------------------
+// TUTORIAL INTERACTIVO PASO A PASO (PRIMER ACCESO Y GUÍA RÁPIDA)
+// ----------------------------------------------------------------------------
+const TUTORIAL_STEPS = [
+  {
+    badge: "Paso 1 de 6 · Bienvenida",
+    title: "⚔️ ¡Bienvenido al Portal de Raideos!",
+    desc: () => `
+      <p>Aquí organizamos las bandas de <strong>World of Wanos (WotLK 3.3.5a)</strong>:</p>
+      <ul>
+        <li>📅 <strong>Calendario de 2 semanas</strong> adaptado automáticamente a tu zona horaria.</li>
+        <li>🧙 <strong>Tus PJs y Censo</strong> sincronizados con tu cuenta de Discord.</li>
+        <li>⚔️ <strong>Inscripción en 1 clic</strong>, reglas de loot y matriz de bufos/sinergias.</li>
+      </ul>
+      <p style="margin-top:8px; font-size:12.5px; color:var(--text-muted);">
+        Sigue esta guía rápida para dejar tu cuenta lista en menos de 1 minuto (puedes repetirla cuando quieras desde <strong>❓ Tutorial</strong>).
+      </p>
+    `,
+    tab: "calendar",
+    target: null
+  },
+  {
+    badge: "Paso 2 de 6 · Paso 1: Discord",
+    title: "💬 Entra con tu cuenta de Discord",
+    desc: () => {
+      const loggedIn = store.isOnlineMode ? Boolean(store.user) : Boolean(store.profile);
+      const name = store.profile?.discord_global_name || store.profile?.discord_username || "tu cuenta";
+      const rank = store.profile?.guild_rank_label || "";
+      const statusChip = loggedIn && store.user
+        ? `<div class="tutorial-status-chip">✅ Sesión iniciada como ${escapeHtml(name)}${rank ? ` (${escapeHtml(rank)})` : ""}</div>`
+        : `<div class="tutorial-status-chip pending">👉 Paso recomendado: pulsa "💬 Entrar con Discord" arriba a la derecha</div>`;
+      return `
+        <p>Lo primero es iniciar sesión arriba a la derecha pulsando <strong>💬 Entrar con Discord</strong>:</p>
+        <ul>
+          <li>La web detecta automáticamente tu <strong>rango de hermandad</strong> (Miembro, Raider, Oficial, Coronel o GM).</li>
+          <li>Justo al lado tienes tu <strong>zona horaria (🕒)</strong> ajustada sin pedir ubicación, además de controles para sonido y partículas.</li>
+        </ul>
+        ${statusChip}
+      `;
+    },
+    tab: "calendar",
+    target: "#auth-panel"
+  },
+  {
+    badge: "Paso 3 de 6 · Paso 2: Tus PJs",
+    title: "🧙 Reclama tu ficha o crea tus PJs",
+    desc: () => {
+      const myCount = store.profile
+        ? store.characters.filter((c) => c.owner_profile_id === store.profile.id).length
+        : 0;
+      const claimBtnLabel = store.isCensusEditor() ? "🔗 Reclamar / Vincular Ficha" : "📩 Solicitar mi Ficha del Censo";
+      const statusChip = myCount > 0
+        ? `<div class="tutorial-status-chip">✅ Ya tienes ${myCount} PJ${myCount > 1 ? "s" : ""} vinculado${myCount > 1 ? "s" : ""}</div>`
+        : `<div class="tutorial-status-chip pending">👉 Vincula tu ficha del censo o añade tu PJ con "+ Nuevo PJ"</div>`;
+      return `
+        <p>En la pestaña <strong>Mis PJs y Censo</strong> preparas tus personajes para poder apuntarte a las bandas:</p>
+        <ul>
+          <li><strong>¿Ya estás en el censo de World of Wanos?</strong> Pulsa <strong>${claimBtnLabel}</strong> y elige tu nombre. Un Coronel o GM validará tu solicitud para vincular todos tus alters de golpe.</li>
+          <li><strong>¿Eres nuevo o te falta algún alter?</strong> Pulsa <strong>+ Nuevo PJ</strong> e indica nombre, clase, especialización y <strong>GearScore</strong> (ej. <code>5.9</code> o <code>5900</code>).</li>
+        </ul>
+        ${statusChip}
+      `;
+    },
+    tab: "roster",
+    target: "#my-chars-panel"
+  },
+  {
+    badge: "Paso 4 de 6 · Paso 3: Calendario",
+    title: "📅 Agenda de Raideos y Horarios",
+    desc: () => `
+      <p>En <strong>Calendario de Raids</strong> ves la semana actual y la siguiente de un vistazo:</p>
+      <ul>
+        <li>Las horas del calendario ya salen en <strong>tu hora local</strong> (las tarjetas muestran también la <strong>Hora Server UTC</strong> y la cuenta atrás).</li>
+        <li>En las ICC verás si la run es <strong style="color:#6ee7b7;">FARM</strong> o <strong style="color:#bae6fd;">x LK</strong>.</li>
+        <li>Haz clic en un día con raid o en <strong>⚔️ Abrir Sala &amp; Apuntarme</strong> para entrar.</li>
+      </ul>
+    `,
+    tab: "calendar",
+    target: "#two-week-calendar"
+  },
+  {
+    badge: "Paso 5 de 6 · Paso 4: Inscripción y Reglas",
+    title: "⚔️ Apúntate y revisa las Reglas de Loot",
+    desc: () => `
+      <p>Dentro de la <strong>Sala de Raid</strong> encontrarás todo listo para la banda:</p>
+      <ul>
+        <li><strong>Inscripción rápida</strong>: elige tu <em>Personaje</em>, tu <em>Especialización</em> para esa raid, tu <em>Estado</em> (Confirmado / Duda / Ausente), añade una nota si tienes dual y pulsa <strong>Apuntarme</strong>.</li>
+        <li><strong>📜 Reglas completas</strong>: justo debajo del título tienes el resumen de botín y el desplegable con las <strong>normas completas de hermandad</strong> (mínimo DPS, marcas, requisitos de abalorios y normas en Discord).</li>
+      </ul>
+    `,
+    tab: "raid-room",
+    target: "#raid-room-container .signup-box, #raid-room-container .raid-room-header"
+  },
+  {
+    badge: "Paso 6 de 6 · Huecos y Sinergias",
+    title: "✨ Huecos recomendados, Sinergias y Ayuda",
+    desc: () => `
+      <p>Antes de empezar la banda puedes consultar el estado del grupo completo:</p>
+      <ul>
+        <li><strong>Huecos libres recomendados</strong>: en cada rol verás qué clase/spec falta y por qué, por si quieres ayudar entrando con un alter.</li>
+        <li><strong>✨ Sinergias y Grupos 5×5</strong>: comprueba los bufos cubiertos y cómo se reparten los grupos.</li>
+        <li><strong>❓ Tutorial</strong>: siempre disponible arriba a la derecha por si quieres repasar estos pasos.</li>
+      </ul>
+    `,
+    tab: "raid-room",
+    target: "#raid-room-container .kpi-strip, #btn-open-synergies, #btn-start-tutorial"
+  }
+];
+
+let currentTutorialStep = 0;
+let tutorialReturnTab = "calendar";
+
+function startTutorial() {
+  tutorialReturnTab = state.activeTab || "calendar";
+  currentTutorialStep = 0;
+  const overlay = document.getElementById("tutorial-overlay");
+  if (!overlay) return;
+
+  overlay.style.display = "flex";
+  renderTutorialStep();
+
+  window.addEventListener("resize", updateTutorialPosition);
+  window.addEventListener("scroll", updateTutorialPosition, true);
+}
+
+function renderTutorialStep() {
+  if (currentTutorialStep < 0 || currentTutorialStep >= TUTORIAL_STEPS.length) return;
+  const step = TUTORIAL_STEPS[currentTutorialStep];
+
+  if (step.tab && state.activeTab !== step.tab) {
+    switchTab(step.tab);
+  }
+
+  const indicator = document.getElementById("tutorial-step-indicator");
+  if (indicator) indicator.textContent = step.badge;
+
+  const titleEl = document.getElementById("tutorial-title");
+  if (titleEl) titleEl.innerHTML = step.title;
+
+  const descEl = document.getElementById("tutorial-description");
+  if (descEl) descEl.innerHTML = typeof step.desc === "function" ? step.desc() : step.desc;
+
+  const btnPrev = document.getElementById("tutorial-btn-prev");
+  if (btnPrev) {
+    btnPrev.style.display = currentTutorialStep > 0 ? "inline-flex" : "none";
+  }
+
+  const btnNext = document.getElementById("tutorial-btn-next");
+  if (btnNext) {
+    btnNext.textContent =
+      currentTutorialStep === TUTORIAL_STEPS.length - 1 ? "¡Comenzar! ✓" : "Siguiente →";
+  }
+
+  requestAnimationFrame(() => {
+    updateTutorialPosition();
+  });
+}
+
+function findFirstVisibleTarget(selectorList) {
+  if (!selectorList) return null;
+  const selectors = selectorList.split(",").map((s) => s.trim()).filter(Boolean);
+  for (const sel of selectors) {
+    const el = document.querySelector(sel);
+    if (el && el.offsetParent !== null) {
+      return el;
+    }
+  }
+  return null;
+}
+
+function updateTutorialPosition() {
+  const overlay = document.getElementById("tutorial-overlay");
+  if (!overlay || overlay.style.display === "none") return;
+
+  const step = TUTORIAL_STEPS[currentTutorialStep];
+  const card = document.getElementById("tutorial-card");
+  const highlight = document.getElementById("tutorial-highlight");
+  if (!step || !card || !highlight) return;
+
+  const targetEl = findFirstVisibleTarget(step.target);
+  if (!targetEl) {
+    overlay.classList.remove("has-highlight");
+    highlight.style.display = "none";
+    card.style.top = "50%";
+    card.style.left = "50%";
+    card.style.transform = "translate(-50%, -50%)";
+    return;
+  }
+
+  overlay.classList.add("has-highlight");
+  targetEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const rect = targetEl.getBoundingClientRect();
+
+  highlight.style.display = "block";
+  const pad = 6;
+  const hTop = Math.max(4, rect.top - pad);
+  const hLeft = Math.max(4, rect.left - pad);
+  const hWidth = Math.min(window.innerWidth - 8, rect.width + pad * 2);
+  const hHeight = Math.min(window.innerHeight - 8, rect.height + pad * 2);
+
+  highlight.style.top = `${hTop}px`;
+  highlight.style.left = `${hLeft}px`;
+  highlight.style.width = `${hWidth}px`;
+  highlight.style.height = `${hHeight}px`;
+
+  card.style.transform = "none";
+  const cardRect = card.getBoundingClientRect();
+  const cardWidth = cardRect.width || 470;
+  const cardHeight = cardRect.height || 300;
+
+  let cardLeft = rect.left + (rect.width - cardWidth) / 2;
+  cardLeft = Math.max(14, Math.min(window.innerWidth - cardWidth - 14, cardLeft));
+
+  if (rect.bottom + 14 + cardHeight < window.innerHeight - 10) {
+    card.style.top = `${Math.max(14, rect.bottom + 14)}px`;
+    card.style.left = `${cardLeft}px`;
+  } else if (rect.top - 14 - cardHeight > 10) {
+    card.style.top = `${Math.max(14, rect.top - 14 - cardHeight)}px`;
+    card.style.left = `${cardLeft}px`;
+  } else {
+    card.style.top = "50%";
+    card.style.left = "50%";
+    card.style.transform = "translate(-50%, -50%)";
+  }
+}
+
+function nextTutorialStep() {
+  if (currentTutorialStep < TUTORIAL_STEPS.length - 1) {
+    currentTutorialStep++;
+    renderTutorialStep();
+  } else {
+    endTutorial(true);
+  }
+}
+
+function prevTutorialStep() {
+  if (currentTutorialStep > 0) {
+    currentTutorialStep--;
+    renderTutorialStep();
+  }
+}
+
+function endTutorial(markAsSeen = true) {
+  if (markAsSeen) {
+    try {
+      localStorage.setItem(TUTORIAL_SEEN_KEY, "true");
+    } catch {
+      // noop
+    }
+  }
+
+  const overlay = document.getElementById("tutorial-overlay");
+  if (overlay) {
+    overlay.style.display = "none";
+    overlay.classList.remove("has-highlight");
+  }
+
+  const highlight = document.getElementById("tutorial-highlight");
+  if (highlight) highlight.style.display = "none";
+
+  window.removeEventListener("resize", updateTutorialPosition);
+  window.removeEventListener("scroll", updateTutorialPosition, true);
+
+  if (state.activeTab !== tutorialReturnTab) {
+    switchTab(tutorialReturnTab || "calendar");
+  }
+
+  showToast("💡 Puedes volver a ver la guía cuando quieras pulsando '❓ Tutorial'");
 }
