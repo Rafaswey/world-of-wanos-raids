@@ -1702,7 +1702,7 @@ function renderPlayerSignupBox(raid, signups) {
         </div>
         <div class="form-group">
           <label for="signup-note-input">Nota (dual, logros, hora...)</label>
-          <input class="input" id="signup-note-input" placeholder="Ej. Puedo ir de heal si falta" value="${escapeHtml(
+          <input class="input" type="text" id="signup-note-input" placeholder="Ej. Puedo ir de heal si falta" value="${escapeHtml(
             existingMine?.notes || ""
           )}" />
         </div>
@@ -2882,12 +2882,12 @@ function openRaidModal(existingRaid, presetDateIso = null) {
       </div>
       <div class="form-group">
         <label>Título de la Raid</label>
-        <input class="input" id="m-raid-title" value="${escapeHtml(r.title)}" />
+        <input class="input" type="text" id="m-raid-title" value="${escapeHtml(r.title)}" />
       </div>
       <div class="form-grid-2">
         <div class="form-group">
           <label>GearScore Mínimo (ej. 5.4 o 5400)</label>
-          <input class="input" id="m-raid-mings" value="${r.min_gs ? formatGsShort(r.min_gs) : "5.4"}" placeholder="Ej. 5.4 o 5400" />
+          <input class="input" type="text" id="m-raid-mings" value="${r.min_gs ? formatGsShort(r.min_gs) : "5.4"}" placeholder="Ej. 5.4 o 5400" />
         </div>
         <div class="form-group">
           <label>Tamaño de Banda</label>
@@ -2921,7 +2921,7 @@ function openRaidModal(existingRaid, presetDateIso = null) {
           <label>Reglas de Loot (resumen)</label>
           <button type="button" class="btn btn-sm" id="m-btn-default-loot" style="padding:2px 7px; font-size:11px;">⚡ Reglas Hermandad</button>
         </div>
-        <input class="input" id="m-raid-loot" value="${escapeHtml(r.loot_rules || "")}" placeholder="Resumen corto de normas de botín..." />
+        <input class="input" type="text" id="m-raid-loot" value="${escapeHtml(r.loot_rules || "")}" placeholder="Resumen corto de normas de botín..." />
       </div>
       <div class="form-group">
         <label>Descripción / Indicaciones</label>
@@ -3143,11 +3143,11 @@ function openCharModal(existingChar) {
       <div class="form-grid-2">
         <div class="form-group">
           <label>Nombre del PJ (In-game)</label>
-          <input class="input" id="m-char-name" value="${escapeHtml(ch.char_name)}" placeholder="Ej. FranFranco" />
+          <input class="input" type="text" id="m-char-name" value="${escapeHtml(ch.char_name)}" placeholder="Ej. FranFranco" />
         </div>
         <div class="form-group">
           <label>Jugador (Dueño / Discord)</label>
-          <input class="input" id="m-char-player" value="${escapeHtml(ch.player_name)}" />
+          <input class="input" type="text" id="m-char-player" value="${escapeHtml(ch.player_name)}" />
         </div>
       </div>
       <div class="form-grid-2">
@@ -3163,18 +3163,18 @@ function openCharModal(existingChar) {
       <div class="form-grid-2">
         <div class="form-group">
           <label>GearScore (ej. 5.9 o 5860)</label>
-          <input class="input" id="m-char-gs" value="${escapeHtml(
+          <input class="input" type="text" id="m-char-gs" value="${escapeHtml(
             ch.gs ? formatGsShort(ch.gs) : ch.gs_raw ? formatGsShort(parseGsInput(ch.gs_raw)) : ""
           )}" placeholder="Ej. 5.9 o 5860" />
         </div>
         <div class="form-group">
           <label>Rango Hermandad</label>
-          <input class="input" id="m-char-rank" value="${escapeHtml(ch.guild_rank)}" ${store.isCensusEditor() ? "" : "readonly"} />
+          <input class="input" type="text" id="m-char-rank" value="${escapeHtml(ch.guild_rank)}" ${store.isCensusEditor() ? "" : "readonly"} />
         </div>
       </div>
       <div class="form-group">
         <label>Notas públicas (Dual spec, profesiones, gemas...)</label>
-        <input class="input" id="m-char-notes" value="${escapeHtml(ch.notes || "")}" placeholder="Ej. Dual Tank 5.5k" />
+        <input class="input" type="text" id="m-char-notes" value="${escapeHtml(ch.notes || "")}" placeholder="Ej. Dual Tank 5.5k" />
       </div>
       ${
         canOfficerNotes
@@ -3458,7 +3458,7 @@ function openRecruitModal(raid, slotHint = null) {
     wide: true,
     bodyHtml: `
       ${hintBanner}
-      <input class="input" id="m-recruit-search" placeholder="Filtrar por nombre, jugador o clase..." />
+      <input class="input" type="text" id="m-recruit-search" placeholder="Filtrar por nombre, jugador o clase..." />
       <div id="m-recruit-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:8px; max-height:420px; overflow-y:auto;"></div>
     `,
     footerHtml: `<button class="btn" id="m-recruit-close">Cerrar</button>`,
@@ -3754,12 +3754,12 @@ function openMappingModal() {
     bodyHtml: `
       <div class="form-group">
         <label>ID numérico del Rol en Discord</label>
-        <input class="input" id="m-map-id" placeholder="Ej. 112233445566778899" />
+        <input class="input" type="text" id="m-map-id" placeholder="Ej. 112233445566778899" />
       </div>
       <div class="form-grid-2">
         <div class="form-group">
           <label>Nombre del Rol en Discord</label>
-          <input class="input" id="m-map-name" placeholder="Ej. Oficial Raid" />
+          <input class="input" type="text" id="m-map-name" placeholder="Ej. Oficial Raid" />
         </div>
         <div class="form-group">
           <label>Privilegio en la Web</label>
@@ -3776,7 +3776,7 @@ function openMappingModal() {
       <div class="form-grid-2">
         <div class="form-group">
           <label>Etiqueta visible en ficha</label>
-          <input class="input" id="m-map-label" placeholder="Ej. Oficial / RL" />
+          <input class="input" type="text" id="m-map-label" placeholder="Ej. Oficial / RL" />
         </div>
         <div class="form-group">
           <label>Prioridad (mayor gana si tiene varios roles)</label>

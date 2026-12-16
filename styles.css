@@ -1356,6 +1356,8 @@ textarea.textarea,
 .select,
 .textarea {
   width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
   background: #0a0f1a;
   background-color: #0a0f1a;
   color: var(--text-main);
@@ -1368,15 +1370,23 @@ textarea.textarea,
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-input.input,
-textarea.textarea,
-.input,
-.textarea {
-  -webkit-appearance: none;
-  appearance: none;
+select.select,
+.select {
+  -webkit-appearance: auto;
+  appearance: auto;
 }
 
-#census-search-input {
+.form-group input.input,
+.signup-box input.input,
+.modal-body input.input,
+.toolbar-right input.input,
+.form-group textarea.textarea,
+.modal-body textarea.textarea,
+#census-search-input,
+#signup-note-input,
+#m-recruit-search,
+#m-raid-loot {
+  background: #0a0f1a;
   background-color: #0a0f1a;
   border: 1px solid var(--border-color);
   border-radius: 8px;
@@ -1397,6 +1407,12 @@ textarea.textarea,
   border-color: var(--border-color);
 }
 
+.form-group input.input:focus,
+.signup-box input.input:focus,
+.modal-body input.input:focus,
+.toolbar-right input.input:focus,
+.form-group textarea.textarea:focus,
+.modal-body textarea.textarea:focus,
 .input:focus,
 .select:focus,
 .textarea:focus {
