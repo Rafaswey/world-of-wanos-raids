@@ -2445,10 +2445,22 @@ function renderRosterView() {
         <div style="display:flex; flex-direction:column; gap:8px;">
           ${allPendingClaims
             .map((req) => {
-              const targetChars = store.characters
-                .filter((c) => c.player_name === req.player_name)
+              const targetCharsList = store.characters.filter((c) => c.player_name === req.player_name);
+              const targetChars = targetCharsList
                 .map((c) => `<span style="color:${getClassColor(c.class_key)}">${escapeHtml(c.char_name)}</span>`)
                 .join(", ");
+              const alreadyOwnedByRequester = store.characters.filter(
+                (c) => c.owner_profile_id === req.requester_profile_id && c.player_name !== req.player_name
+              );
+              const requesterOwnedHtml = alreadyOwnedByRequester.length
+                ? `<span style="display:block; margin-top:4px; padding:3px 7px; border-radius:6px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:#fde68a; font-size:11.5px;">⚠️ <strong>Atención:</strong> Este Discord ya tiene vinculados a ${alreadyOwnedByRequester
+                    .map((c) => `${escapeHtml(c.char_name)} (${escapeHtml(c.player_name)})`)
+                    .join(", ")}</span>`
+                : "";
+              const targetAlreadyClaimed = targetCharsList.some((c) => c.owner_profile_id);
+              const targetClaimedHtml = targetAlreadyClaimed
+                ? `<span style="display:block; margin-top:4px; padding:3px 7px; border-radius:6px; background:rgba(244,63,94,0.14); border:1px solid rgba(244,63,94,0.45); color:#fecdd3; font-size:11.5px;">🚫 Esta ficha ya está vinculada a otro usuario de Discord.</span>`
+                : "";
               return `
                 <div class="char-row" style="background: rgba(10, 15, 26, 0.75);">
                   <div style="display:flex; align-items:center; gap:10px;">
@@ -2466,6 +2478,8 @@ function renderRosterView() {
                       <span style="color:var(--text-muted); font-size:12.5px;"> solicita vincular la ficha de </span>
                       <strong style="color:var(--gold);">${escapeHtml(req.player_name)}</strong>
                       <span style="display:block; font-size:11.5px; color:var(--text-dim);">PJs: ${targetChars || "—"}</span>
+                      ${requesterOwnedHtml}
+                      ${targetClaimedHtml}
                     </div>
                   </div>
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -3136,6 +3150,7 @@ function openCharModal(existingChar) {
   const canOfficerNotes = store.canReadWriteOfficerNotes();
   const currentOfficerNote = existingChar && canOfficerNotes ? store.getOfficerNote(existingChar.id) : "";
   const canDeleteThisChar = existingChar && store.canDeleteCharacter(existingChar);
+  const canUnlinkThisChar = Boolean(existingChar && existingChar.owner_profile_id && store.isCensusEditor());
 
   openModal({
     title: existingChar ? `✏️ Editar PJ: ${existingChar.char_name}` : "🧙 Añadir Nuevo Personaje",
@@ -3196,8 +3211,9 @@ function openCharModal(existingChar) {
       </div>
     `,
     footerHtml: `
-      ${canDeleteThisChar ? `<button class="btn btn-danger" id="m-char-del" style="margin-right:auto;">🗑️ Eliminar PJ</button>` : ""}
-      <button class="btn" id="m-char-cancel">Cancelar</button>
+      ${canDeleteThisChar ? `<button class="btn btn-danger" id="m-char-del">🗑️ Eliminar PJ</button>` : ""}
+      ${canUnlinkThisChar ? `<button class="btn" id="m-char-unlink" title="Deja esta ficha libre sin dueño de Discord para que pueda reclamarla su propietario real">🔓 Desvincular</button>` : ""}
+      <button class="btn" id="m-char-cancel" style="margin-left:auto;">Cancelar</button>
       <button class="btn btn-gold" id="m-char-save">Guardar PJ</button>
     `,
     onMount: () => {
@@ -3213,6 +3229,18 @@ function openCharModal(existingChar) {
       classSel.addEventListener("change", () => fillSpecs(""));
 
       document.getElementById("m-char-cancel").addEventListener("click", closeModal);
+      document.getElementById("m-char-unlink")?.addEventListener("click", async () => {
+        if (
+          !window.confirm(
+            `¿Desvincular "${existingChar.char_name}" de su usuario actual de Discord?\n\nQuedará libre en el censo para que su dueño real pueda reclamarla.`
+          )
+        ) {
+          return;
+        }
+        await store.saveCharacter({ ...existingChar, owner_profile_id: null });
+        closeModal();
+        showToast(`🔓 ${existingChar.char_name} desvinculado. Ya aparece libre en el censo.`);
+      });
       document.getElementById("m-char-del")?.addEventListener("click", async () => {
         if (!window.confirm(`¿Eliminar al personaje "${existingChar.char_name}"?`)) return;
         await store.deleteCharacter(existingChar.id);
@@ -3290,11 +3318,20 @@ function openClaimModal() {
   const isEditor = store.isCensusEditor();
   const unclaimed = store.characters.filter((c) => !c.owner_profile_id || isEditor);
   const players = Array.from(new Set(unclaimed.map((c) => c.player_name)));
+  const myChars = store.characters.filter((c) => store.profile && c.owner_profile_id === store.profile.id);
   const myPendingSet = new Set(
     store.claimRequests
       .filter((r) => store.profile && r.requester_profile_id === store.profile.id && r.status === "pending")
       .map((r) => r.player_name)
   );
+  const alreadyHasCharsNotice =
+    !isEditor && myChars.length
+      ? `<div class="officer-note-strip" style="background:rgba(245,158,11,0.1); border-color:rgba(245,158,11,0.45); color:#fde68a; margin-bottom:4px;">
+           <span>⚠️ Ya tienes vinculados <strong>${myChars.length} PJ(s)</strong> (${myChars
+          .map((c) => escapeHtml(c.char_name))
+          .join(", ")}). Solo reclama otra ficha de abajo si esos personajes también son tuyos. Para crear un alter nuevo, usa <strong>+ Nuevo PJ</strong>.</span>
+         </div>`
+      : "";
 
   openModal({
     title: isEditor
@@ -3308,6 +3345,7 @@ function openClaimModal() {
             : "Elige tu ficha del censo oficial para enviar una solicitud de vinculación. Un Coronel o Admin la validará para proteger tu cuenta."
         }
       </p>
+      ${alreadyHasCharsNotice}
       <div style="display:flex; flex-direction:column; gap:8px;">
         ${
           players.length
@@ -3356,6 +3394,12 @@ function openClaimModal() {
         btn.addEventListener("click", async () => {
           try {
             const pName = btn.dataset.requestClaim;
+            if (myChars.length) {
+              const ok = window.confirm(
+                `Ya tienes vinculados a: ${myChars.map((c) => c.char_name).join(", ")}.\n\n¿Seguro que la ficha de "${pName}" también te pertenece? (Si quieres añadir un PJ nuevo tuyo, usa "+ Nuevo PJ").`
+              );
+              if (!ok) return;
+            }
             await store.submitClaimRequest(pName);
             closeModal();
             showToast(`📩 Solicitud enviada para "${pName}". Un Coronel / Admin la aprobará pronto.`);
