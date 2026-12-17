@@ -19,6 +19,10 @@ const state = {
   censusSearch: "",
   censusRoleFilter: "all",
   censusGuildOnly: false,
+  attSearch: "",
+  attPeriod: "all", // 'all' | '30' | '90'
+  attInstance: "all", // 'all' | 'icc' | 'rs' | 'toc' | 'other'
+  attShowZero: false,
   tzPref: localStorage.getItem(TZ_STORAGE_KEY) || "auto",
   soundMuted: localStorage.getItem(SOUND_MUTED_KEY) === "1",
   particlesOff: localStorage.getItem(PARTICLES_OFF_KEY) === "1"
@@ -525,6 +529,7 @@ function renderActiveView() {
   if (state.activeTab === "calendar") renderCalendarView();
   else if (state.activeTab === "raid-room") renderRaidRoomView();
   else if (state.activeTab === "roster") renderRosterView();
+  else if (state.activeTab === "attendance") renderAttendanceView();
   else if (state.activeTab === "permissions") renderPermissionsView();
 }
 
@@ -551,6 +556,10 @@ function renderBadgesAndBanner() {
   document.getElementById("nav-count-chars").textContent = pendingClaimsCount
     ? `${store.characters.length} · 📩${pendingClaimsCount}`
     : String(store.characters.length);
+  const logsCountEl = document.getElementById("nav-count-logs");
+  if (logsCountEl) {
+    logsCountEl.textContent = String((store.raidLogs || []).length);
+  }
 
   const newRaidBtn = document.getElementById("btn-new-raid");
   if (newRaidBtn) {
@@ -1512,6 +1521,7 @@ function renderRaidRoomView() {
         <option value="cancelled" ${raid.status === "cancelled" ? "selected" : ""}>❌ Cancelada</option>
       </select>
       <button class="btn btn-sm" id="btn-edit-active-raid" title="Editar detalles, fecha u hora de esta raid">✏️ Editar Raid</button>
+      <button class="btn btn-ice btn-sm" id="btn-import-mrt" title="Importar XML exportado por Mizus RaidTracker">📥 Importar Log MRT</button>
       <button class="btn btn-gold btn-sm" id="btn-recruit-from-census">+ Reclutar del Censo</button>
     `
     : "";
@@ -1572,6 +1582,8 @@ function renderRaidRoomView() {
     </div>
 
     ${renderPlayerSignupBox(raid, signups)}
+
+    ${renderRaidMrtBanner(raid)}
 
     <div class="kpi-strip">
       <div class="kpi-card">
@@ -1984,6 +1996,8 @@ function bindRaidRoomEvents(raid, core) {
   document.getElementById("btn-copy-discord")?.addEventListener("click", () => copyRosterForDiscord(raid));
   document.getElementById("btn-webhook-discord")?.addEventListener("click", () => announceRaidWebhook(raid));
   document.getElementById("btn-edit-active-raid")?.addEventListener("click", () => openRaidModal(raid));
+  document.getElementById("btn-import-mrt")?.addEventListener("click", () => openMrtImportModal(raid));
+  document.getElementById("btn-view-mrt-attendance")?.addEventListener("click", () => switchTab("attendance"));
   document.getElementById("btn-copy-loot-rules")?.addEventListener("click", async (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -4196,4 +4210,731 @@ function endTutorial(markAsSeen = true) {
   }
 
   showToast("💡 Puedes volver a ver la guía cuando quieras pulsando '❓ Tutorial'");
+}
+
+// ============================================================================
+// ASISTENCIA REAL, IMPORTADOR MRT Y HISTORIAL DE BOTÍN
+// ============================================================================
+
+function resolveCensusCharacterByName(charName) {
+  const clean = String(charName || "").trim().toLowerCase();
+  if (!clean) return null;
+  return store.characters.find((c) => c.char_name.toLowerCase() === clean) || null;
+}
+
+function getCharacterOwnerClusterKey(ch) {
+  if (!ch) return "";
+  return ch.owner_profile_id ? `profile:${ch.owner_profile_id}` : `player:${(ch.player_name || ch.char_name).toLowerCase()}`;
+}
+
+function classifyLogZoneCategory(zoneName) {
+  const z = String(zoneName || "").toLowerCase();
+  if (z.includes("corona de hielo") || z.includes("icecrown")) return "icc";
+  if (z.includes("sagrario rub") || z.includes("ruby sanctum")) return "rs";
+  if (z.includes("cruzado") || z.includes("crusader") || z.includes("champion")) return "toc";
+  return "other";
+}
+
+function formatMrtDuration(startIso, endIso) {
+  if (!startIso || !endIso) return "";
+  const diffMin = Math.max(0, Math.round((new Date(endIso).getTime() - new Date(startIso).getTime()) / 60000));
+  if (!diffMin) return "";
+  const h = Math.floor(diffMin / 60);
+  const m = diffMin % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function getWowItemColorHex(argb) {
+  const raw = String(argb || "").trim().toLowerCase();
+  const hex = raw.length === 8 ? raw.slice(2) : raw.length === 6 ? raw : "";
+  if (!hex || hex === "a335ee") return "#c084fc";
+  if (hex === "0070dd") return "#38bdf8";
+  if (hex === "ff8000") return "#fb923c";
+  if (hex === "1eff00") return "#4ade80";
+  if (hex === "e6cc80") return "#fde68a";
+  return `#${hex}`;
+}
+
+function renderRaidMrtBanner(raid) {
+  const log = (store.raidLogs || []).find((l) => l.raid_id === raid.id);
+  if (!log) return "";
+
+  const bosses = log.boss_kills || [];
+  const attendees = log.attendees || [];
+  const wanosCount = attendees.filter((a) => resolveCensusCharacterByName(a.char_name)).length;
+  const lootCount = (log.loot_items || []).length;
+  const diffMeta = getMrtDifficultyMeta(log.difficulty);
+
+  return `
+    <div class="mrt-imported-banner">
+      <div>
+        <div style="font-weight:700; color:#6ee7b7; font-size:13.5px;">
+          📊 Log real importado (MRT · ${escapeHtml(log.zone_name)} ${escapeHtml(diffMeta.label)})
+        </div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">
+          <strong>${bosses.length}</strong> bosses derrotados ·
+          <strong>${attendees.length}</strong> asistentes (${wanosCount} World of Wanos · ${attendees.length - wanosCount} púgs) ·
+          <strong>${lootCount}</strong> objetos registrados
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-ice" id="btn-view-mrt-attendance">📊 Ver Asistencia & Loot</button>
+      </div>
+    </div>
+  `;
+}
+
+function openMrtImportModal(targetRaid = null) {
+  if (!store.isStaff()) {
+    return showToast("Solo Oficiales, Coroneles y Admin pueden importar logs de MRT.", true);
+  }
+
+  const sortedRaids = [...store.raids].sort(
+    (a, b) => new Date(b.raid_date).getTime() - new Date(a.raid_date).getTime()
+  );
+  const raidOptionsHtml = [
+    `<option value="">— Raid libre / improvisada (sin vincular a evento del calendario) —</option>`,
+    ...sortedRaids.map(
+      (r) =>
+        `<option value="${escapeHtml(r.id)}" ${targetRaid?.id === r.id ? "selected" : ""}>${escapeHtml(
+          r.title
+        )} (${escapeHtml(formatRaidServerDate(r.raid_date))})</option>`
+    )
+  ].join("");
+
+  let parsedPreview = null;
+
+  openModal({
+    title: "📥 Importar Log de Mizus RaidTracker (XML)",
+    wide: true,
+    bodyHtml: `
+      <p style="font-size:12.5px; color:var(--text-muted);">
+        En el juego escribe <code>/mrt</code> → selecciona la raid → <strong>Exportar</strong> (formato <em>Compatible con CT RaidTracker</em>) → <code>Ctrl+C</code> y pega aquí el bloque completo <code>&lt;RaidInfo&gt;...&lt;/RaidInfo&gt;</code>.
+      </p>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="m-mrt-raid-id">Vincular a raid del calendario</label>
+          <select class="select" id="m-mrt-raid-id">${raidOptionsHtml}</select>
+        </div>
+        <div class="form-group">
+          <label for="m-mrt-title">Nombre visible en el historial</label>
+          <input class="input" type="text" id="m-mrt-title" value="${escapeHtml(
+            targetRaid?.title || ""
+          )}" placeholder="Se rellena solo si dejas vacío (ej. Prueba del Cruzado 25N)" />
+        </div>
+      </div>
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label for="m-mrt-xml">XML exportado por Mizus RaidTracker</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="file" id="m-mrt-file" accept=".txt,.xml" class="hidden" />
+            <button type="button" class="btn btn-sm" id="m-mrt-load-file">📂 Cargar archivo .txt/.xml</button>
+          </div>
+        </div>
+        <textarea class="textarea" rows="6" id="m-mrt-xml" placeholder="<RaidInfo><key>...</key>...</RaidInfo>"></textarea>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; cursor:pointer;">
+        <input type="checkbox" id="m-mrt-mark-completed" ${targetRaid ? "checked" : ""} />
+        Marcar la raid vinculada del calendario como <strong>🏁 Completada</strong> al guardar
+      </label>
+      <div id="m-mrt-preview" class="mrt-preview-box hidden"></div>
+    `,
+    footerHtml: `
+      <button class="btn" id="m-mrt-cancel">Cancelar</button>
+      <button class="btn btn-ice" id="m-mrt-analyze">🔍 Analizar XML</button>
+      <button class="btn btn-gold" id="m-mrt-save" disabled>💾 Guardar Asistencia & Loot</button>
+    `,
+    onMount: () => {
+      const raidSel = document.getElementById("m-mrt-raid-id");
+      const titleInput = document.getElementById("m-mrt-title");
+      const xmlEl = document.getElementById("m-mrt-xml");
+      const markChk = document.getElementById("m-mrt-mark-completed");
+      const previewEl = document.getElementById("m-mrt-preview");
+      const saveBtn = document.getElementById("m-mrt-save");
+      const fileEl = document.getElementById("m-mrt-file");
+
+      raidSel.addEventListener("change", () => {
+        const chosen = store.raids.find((r) => r.id === raidSel.value);
+        if (chosen) {
+          titleInput.value = chosen.title;
+          markChk.checked = true;
+        } else {
+          markChk.checked = false;
+        }
+      });
+
+      const runPreview = () => {
+        try {
+          const parsed = parseMrtXml(xmlEl.value);
+          parsedPreview = parsed;
+          const matched = [];
+          const pugs = [];
+          for (const a of parsed.attendees) {
+            const ch = resolveCensusCharacterByName(a.char_name);
+            if (ch) matched.push({ ...a, owner: ch.player_name, censusClass: ch.class_key });
+            else pugs.push(a);
+          }
+
+          if (!titleInput.value.trim()) {
+            titleInput.value = `${parsed.zone_name} ${parsed.difficulty_label}`;
+          }
+
+          const bossesHtml = parsed.boss_kills.length
+            ? parsed.boss_kills
+                .map(
+                  (b) =>
+                    `<span class="boss-pill">💀 ${escapeHtml(b.name)} <small>(${(b.attendees || []).length}J)</small></span>`
+                )
+                .join("")
+            : `<span style="font-size:12px; color:var(--text-dim);">Sin jefes derrotados (solo registro de asistentes).</span>`;
+
+          previewEl.classList.remove("hidden");
+          previewEl.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong style="color:var(--gold);">✅ XML válido: ${escapeHtml(parsed.zone_name)} (${escapeHtml(
+                parsed.difficulty_label
+              )})${parsed.realm ? ` · ${escapeHtml(parsed.realm)}` : ""}</strong>
+              <span class="time-tag server">${escapeHtml(formatRaidServerDate(parsed.started_at))} UTC${
+                formatMrtDuration(parsed.started_at, parsed.ended_at)
+                  ? ` · ${escapeHtml(formatMrtDuration(parsed.started_at, parsed.ended_at))}`
+                  : ""
+              }</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--text-muted);">
+              <strong>${parsed.boss_kills.length}</strong> bosses ·
+              <strong>${parsed.attendees.length}</strong> asistentes (
+              <span style="color:#6ee7b7;">${matched.length} de World of Wanos</span> ·
+              <span style="color:#cbd5e1;">${pugs.length} externos</span>) ·
+              <strong>${parsed.loot_items.length}</strong> objetos épicos/raros
+            </div>
+            <div class="boss-pills-row">${bossesHtml}</div>
+            <div style="font-size:12px; color:var(--text-muted);">
+              <strong>Hermandad detectados:</strong>
+              ${
+                matched.length
+                  ? matched
+                      .map(
+                        (m) =>
+                          `<span style="color:${getClassColor(m.censusClass || m.class_key)}">${escapeHtml(
+                            m.char_name
+                          )}</span>${
+                            m.owner && m.owner.toLowerCase() !== m.char_name.toLowerCase()
+                              ? ` <small style="color:var(--text-dim);">(${escapeHtml(m.owner)})</small>`
+                              : ""
+                          }`
+                      )
+                      .join(", ")
+                  : "Ninguno coincide todavía con el censo."
+              }
+            </div>
+          `;
+          saveBtn.disabled = false;
+        } catch (err) {
+          parsedPreview = null;
+          saveBtn.disabled = true;
+          previewEl.classList.remove("hidden");
+          previewEl.innerHTML = `<span style="color:#fda4af; font-size:12.5px;">⚠️ ${escapeHtml(err.message)}</span>`;
+        }
+      };
+
+      document.getElementById("m-mrt-load-file").addEventListener("click", () => fileEl.click());
+      fileEl.addEventListener("change", async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        xmlEl.value = await f.text();
+        runPreview();
+      });
+
+      xmlEl.addEventListener("paste", () => setTimeout(runPreview, 30));
+      document.getElementById("m-mrt-analyze").addEventListener("click", runPreview);
+      document.getElementById("m-mrt-cancel").addEventListener("click", closeModal);
+
+      saveBtn.addEventListener("click", async () => {
+        if (!parsedPreview) return;
+        try {
+          await store.importRaidLog(
+            {
+              ...parsedPreview,
+              raid_id: raidSel.value || null,
+              raid_title: titleInput.value.trim() || `${parsedPreview.zone_name} ${parsedPreview.difficulty_label}`
+            },
+            Boolean(raidSel.value && markChk.checked)
+          );
+          closeModal();
+          showToast("✅ Registro MRT importado correctamente.");
+          switchTab("attendance");
+        } catch (err) {
+          showToast(`No se pudo guardar el registro: ${err.message}`, true);
+        }
+      });
+    }
+  });
+}
+
+function openLootReassignModal(logId, lootIndex) {
+  if (!store.isStaff()) return;
+  const log = (store.raidLogs || []).find((l) => l.id === logId);
+  const item = log?.loot_items?.[lootIndex];
+  if (!log || !item) return;
+
+  const rosterNames = Array.from(
+    new Set([
+      ...(log.attendees || []).map((a) => a.char_name),
+      ...store.characters.map((c) => c.char_name)
+    ])
+  ).sort((a, b) => a.localeCompare(b, "es"));
+
+  const datalistHtml = rosterNames.map((n) => `<option value="${escapeHtml(n)}"></option>`).join("");
+
+  openModal({
+    title: "✏️ Reasignar Receptor de Botín",
+    bodyHtml: `
+      <p style="font-size:13px; color:var(--text-muted);">
+        Útil cuando el <em>Master Looter</em> guardó el objeto para rollearlo al final y luego se lo entregó al ganador real.
+      </p>
+      <div class="mrt-preview-box" style="padding:10px 12px;">
+        <strong style="color:${getWowItemColorHex(item.color)};">${escapeHtml(item.item_name)}</strong>
+        <span style="font-size:12px; color:var(--text-muted);">Boss: ${escapeHtml(item.boss || "—")} · Receptor actual: <strong>${escapeHtml(item.player || "—")}</strong></span>
+      </div>
+      <div class="form-group">
+        <label for="m-loot-new-player">Nuevo receptor (PJ ganador o "disenchanted")</label>
+        <input class="input" type="text" id="m-loot-new-player" list="m-loot-players-list" value="${escapeHtml(
+          item.player || ""
+        )}" />
+        <datalist id="m-loot-players-list">${datalistHtml}</datalist>
+      </div>
+    `,
+    footerHtml: `
+      <button class="btn" id="m-loot-cancel">Cancelar</button>
+      <button class="btn btn-gold" id="m-loot-save">Guardar Cambio</button>
+    `,
+    onMount: () => {
+      document.getElementById("m-loot-cancel").addEventListener("click", closeModal);
+      document.getElementById("m-loot-save").addEventListener("click", async () => {
+        const nextPlayer = document.getElementById("m-loot-new-player").value.trim() || item.player;
+        const nextLoot = (log.loot_items || []).map((li, idx) =>
+          idx === lootIndex
+            ? { ...li, player: nextPlayer, is_disenchanted: nextPlayer.toLowerCase() === "disenchanted" }
+            : li
+        );
+        try {
+          await store.updateRaidLogLoot(log.id, nextLoot);
+          closeModal();
+          showToast(`Botín reasignado a ${nextPlayer}.`);
+        } catch (err) {
+          showToast(`Error al actualizar botín: ${err.message}`, true);
+        }
+      });
+    }
+  });
+}
+
+function renderAttendanceView() {
+  const container = document.getElementById("attendance-container");
+  const allLogs = [...(store.raidLogs || [])].sort(
+    (a, b) => new Date(b.started_at).getTime() - new Date(a.started_at).getTime()
+  );
+
+  const nowMs = Date.now();
+  const periodDays = state.attPeriod === "30" ? 30 : state.attPeriod === "90" ? 90 : 0;
+  const filteredLogs = allLogs.filter((log) => {
+    if (periodDays) {
+      const ageDays = (nowMs - new Date(log.started_at).getTime()) / 86400000;
+      if (ageDays > periodDays) return false;
+    }
+    if (state.attInstance !== "all" && classifyLogZoneCategory(log.zone_name) !== state.attInstance) {
+      return false;
+    }
+    return true;
+  });
+
+  // Agrupar censo por jugador real (sumando todos sus alters)
+  const rosterClusters = new Map();
+  for (const ch of store.characters) {
+    const key = getCharacterOwnerClusterKey(ch);
+    if (!rosterClusters.has(key)) {
+      rosterClusters.set(key, {
+        key,
+        player_name: ch.player_name,
+        main_char: ch.is_main ? ch : null,
+        chars: [],
+        raidsAttended: 0,
+        bossesKilled: 0,
+        lastRaidIso: null,
+        usedChars: {}
+      });
+    }
+    const cluster = rosterClusters.get(key);
+    cluster.chars.push(ch);
+    if (ch.is_main && !cluster.main_char) cluster.main_char = ch;
+    if (ch.is_guild !== false && (!cluster.player_name || cluster.player_name === "Aventurero")) {
+      cluster.player_name = ch.player_name;
+    }
+  }
+
+  for (const log of filteredLogs) {
+    const seenClustersInLog = new Set();
+    const seenBossClusters = new Map(); // clusterKey -> Set(bossIdx)
+    const attendees = log.attendees || [];
+    const bossKills = log.boss_kills || [];
+
+    for (const att of attendees) {
+      const ch = resolveCensusCharacterByName(att.char_name);
+      if (!ch) continue;
+      const key = getCharacterOwnerClusterKey(ch);
+      const cluster = rosterClusters.get(key);
+      if (!cluster) continue;
+      seenClustersInLog.add(key);
+      cluster.usedChars[ch.char_name] = (cluster.usedChars[ch.char_name] || 0) + 1;
+      if (!cluster.lastRaidIso || log.started_at > cluster.lastRaidIso) {
+        cluster.lastRaidIso = log.started_at;
+      }
+    }
+
+    bossKills.forEach((bk, bIdx) => {
+      for (const bAttName of bk.attendees || []) {
+        const ch = resolveCensusCharacterByName(bAttName);
+        if (!ch) continue;
+        const key = getCharacterOwnerClusterKey(ch);
+        if (!seenBossClusters.has(key)) seenBossClusters.set(key, new Set());
+        seenBossClusters.get(key).add(bIdx);
+      }
+    });
+
+    for (const key of seenClustersInLog) {
+      const cluster = rosterClusters.get(key);
+      cluster.raidsAttended += 1;
+      cluster.bossesKilled += seenBossClusters.get(key)?.size || 0;
+    }
+  }
+
+  const q = state.attSearch.trim().toLowerCase();
+  const totalFilteredRaids = filteredLogs.length;
+
+  let rankingRows = Array.from(rosterClusters.values())
+    .filter((cl) => state.attShowZero || cl.raidsAttended > 0)
+    .filter((cl) => {
+      if (!q) return true;
+      return (
+        cl.player_name.toLowerCase().includes(q) ||
+        cl.chars.some((c) => c.char_name.toLowerCase().includes(q))
+      );
+    })
+    .sort((a, b) => {
+      if (b.raidsAttended !== a.raidsAttended) return b.raidsAttended - a.raidsAttended;
+      if (b.bossesKilled !== a.bossesKilled) return b.bossesKilled - a.bossesKilled;
+      return a.player_name.localeCompare(b.player_name, "es");
+    });
+
+  const totalBossesCount = filteredLogs.reduce((acc, l) => acc + (l.boss_kills?.length || 0), 0);
+  const totalLootCount = filteredLogs.reduce((acc, l) => acc + (l.loot_items?.length || 0), 0);
+  const activePlayersCount = Array.from(rosterClusters.values()).filter((cl) => cl.raidsAttended > 0).length;
+
+  const rankingHtml = totalFilteredRaids
+    ? rankingRows.length
+      ? rankingRows
+          .map((cl) => {
+            const pct = Math.round((cl.raidsAttended / totalFilteredRaids) * 100);
+            const barClass = pct >= 70 ? "high" : pct >= 40 ? "mid" : "low";
+            const leadChar = cl.main_char || cl.chars[0];
+            const usedHtml = Object.entries(cl.usedChars)
+              .sort((a, b) => b[1] - a[1])
+              .map(([name, cnt]) => {
+                const cObj = cl.chars.find((c) => c.char_name === name);
+                return `<span style="color:${getClassColor(cObj?.class_key)}; font-weight:600;">${escapeHtml(
+                  name
+                )}</span>${cnt > 1 ? ` <small style="color:var(--text-dim);">×${cnt}</small>` : ""}`;
+              })
+              .join(", ");
+
+            return `
+              <tr>
+                <td>
+                  <strong style="color:${getClassColor(leadChar?.class_key)};">${escapeHtml(cl.player_name)}</strong>
+                  <span class="player-sub">${usedHtml || "Sin participación en el periodo"}</span>
+                </td>
+                <td>
+                  <strong>${cl.raidsAttended}</strong> / ${totalFilteredRaids} <span style="color:var(--text-muted);">(${pct}%)</span>
+                  <div class="att-progress-wrap"><div class="att-progress-fill ${barClass}" style="width:${pct}%"></div></div>
+                </td>
+                <td><strong>${cl.bossesKilled}</strong></td>
+                <td style="font-size:12px; color:var(--text-muted);">${
+                  cl.lastRaidIso ? escapeHtml(formatRaidServerDate(cl.lastRaidIso)) : "—"
+                }</td>
+              </tr>
+            `;
+          })
+          .join("")
+      : `<tr><td colspan="4" style="text-align:center; color:var(--text-dim); padding:18px;">Ningún jugador coincide con el filtro actual.</td></tr>`
+    : `<tr><td colspan="4" style="text-align:center; color:var(--text-dim); padding:18px;">Todavía no hay logs importados de Mizus RaidTracker.</td></tr>`;
+
+  const logsForDisplay = filteredLogs.filter((log) => {
+    if (!q) return true;
+    const inTitle =
+      (log.raid_title || "").toLowerCase().includes(q) || (log.zone_name || "").toLowerCase().includes(q);
+    const inAtt = (log.attendees || []).some((a) => a.char_name.toLowerCase().includes(q));
+    const inLoot = (log.loot_items || []).some(
+      (i) => (i.item_name || "").toLowerCase().includes(q) || (i.player || "").toLowerCase().includes(q)
+    );
+    return inTitle || inAtt || inLoot;
+  });
+
+  const logsHtml = logsForDisplay.length
+    ? logsForDisplay
+        .map((log, logIdx) => {
+          const diffMeta = getMrtDifficultyMeta(log.difficulty);
+          const bosses = log.boss_kills || [];
+          const attendees = log.attendees || [];
+          const loot = log.loot_items || [];
+          const wanosAtt = attendees.filter((a) => resolveCensusCharacterByName(a.char_name));
+          const dur = formatMrtDuration(log.started_at, log.ended_at);
+
+          const bossesHtml = bosses.length
+            ? bosses
+                .map(
+                  (b) =>
+                    `<span class="boss-pill">💀 ${escapeHtml(b.name)} <small>(${(b.attendees || []).length}J)</small></span>`
+                )
+                .join("")
+            : `<span style="font-size:12px; color:var(--text-dim);">Sin bosses registrados</span>`;
+
+          const attendeesHtml = attendees
+            .map((a) => {
+              const ch = resolveCensusCharacterByName(a.char_name);
+              const cls = ch?.class_key || a.class_key || "none";
+              const isAlt = ch && ch.player_name.toLowerCase() !== ch.char_name.toLowerCase();
+              return `
+                <span class="att-chip ${ch ? "" : "pug"}">
+                  <span style="color:${getClassColor(cls)}; font-weight:600;">${escapeHtml(a.char_name)}</span>
+                  ${isAlt ? `<small style="color:var(--text-dim);">(${escapeHtml(ch.player_name)})</small>` : ""}
+                  ${!ch ? `<span class="pug-badge">Púg</span>` : ""}
+                  ${bosses.length ? `<small style="color:var(--text-muted);">${a.boss_count}/${bosses.length}</small>` : ""}
+                </span>
+              `;
+            })
+            .join("");
+
+          const lootRowsHtml = loot.length
+            ? loot
+                .map((item, idx) => {
+                  const recChar = resolveCensusCharacterByName(item.player);
+                  const whUrl = getWowheadWotlkItemUrl(item.item_id);
+                  const itemColor = getWowItemColorHex(item.color);
+                  const itemHtml = whUrl
+                    ? `<a class="loot-item-link" href="${whUrl}" target="_blank" rel="noopener" style="color:${itemColor};">${escapeHtml(
+                        item.item_name
+                      )}</a>`
+                    : `<span style="color:${itemColor}; font-weight:600;">${escapeHtml(item.item_name)}</span>`;
+
+                  const playerHtml = item.is_disenchanted
+                    ? `<span style="color:var(--text-dim); font-style:italic;">Desencantado</span>`
+                    : `<span style="color:${getClassColor(recChar?.class_key)}; font-weight:600;">${escapeHtml(
+                        item.player || "—"
+                      )}</span>`;
+
+                  return `
+                    <tr>
+                      <td style="font-size:12px; color:var(--text-muted);">${escapeHtml(item.boss || "—")}</td>
+                      <td>${itemHtml}${item.count > 1 ? ` <small>×${item.count}</small>` : ""}</td>
+                      <td>
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                          ${playerHtml}
+                          ${
+                            store.isStaff()
+                              ? `<button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" data-reassign-loot="${escapeHtml(
+                                  log.id
+                                )}" data-loot-idx="${idx}" title="Reasignar ganador real del botín">✏️</button>`
+                              : ""
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                })
+                .join("")
+            : `<tr><td colspan="3" style="text-align:center; color:var(--text-dim);">Sin botín épico registrado en este log.</td></tr>`;
+
+          return `
+            <details class="log-card" ${logIdx === 0 ? "open" : ""}>
+              <summary>
+                <div>
+                  <span class="raid-instance-badge ${diffMeta.isHeroic ? "heroic" : ""}" style="margin-right:6px;">${escapeHtml(
+                    diffMeta.label
+                  )}</span>
+                  <strong>${escapeHtml(log.raid_title || log.zone_name)}</strong>
+                  <span style="display:block; font-size:12px; color:var(--text-muted); margin-top:3px;">
+                    ${escapeHtml(formatRaidServerDate(log.started_at))} UTC${dur ? ` · ${escapeHtml(dur)}` : ""} ·
+                    <strong>${bosses.length}</strong> bosses ·
+                    <strong>${wanosAtt.length}</strong> Wanos / ${attendees.length - wanosAtt.length} púgs ·
+                    <strong>${loot.length}</strong> ítems
+                  </span>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  ${
+                    store.isStaff()
+                      ? `<button type="button" class="btn btn-danger btn-sm" data-delete-log="${escapeHtml(
+                          log.id
+                        )}" title="Eliminar registro">🗑️</button>`
+                      : ""
+                  }
+                </div>
+              </summary>
+              <div class="log-card-body">
+                <div>
+                  <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">💀 Bosses Derrotados (${bosses.length})</div>
+                  <div class="boss-pills-row">${bossesHtml}</div>
+                </div>
+                <div>
+                  <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">👥 Asistentes Reales (${attendees.length})</div>
+                  <div class="attendee-chips-row">${attendeesHtml}</div>
+                </div>
+                <div>
+                  <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">🎁 Botín Registrado (${loot.length})</div>
+                  <div class="role-panel">
+                    <table class="roster-table">
+                      <thead><tr><th>Boss</th><th>Objeto</th><th>Receptor</th></tr></thead>
+                      <tbody>${lootRowsHtml}</tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </details>
+          `;
+        })
+        .join("")
+    : `<div class="empty-state">
+         <h3>📊 Sin registros todavía</h3>
+         <p>${
+           store.isStaff()
+             ? "Pulsa <strong>«📥 Importar Log MRT»</strong> después de cada raid para guardar la asistencia real y el botín."
+             : "Cuando un Oficial importe el registro de Mizus RaidTracker tras una banda, aparecerá aquí tu historial de asistencia y loot."
+         }</p>
+       </div>`;
+
+  container.innerHTML = `
+    <div class="section-toolbar">
+      <div class="toolbar-left">
+        <h2 class="section-title">📊 Asistencia Real & Botín (MRT)</h2>
+      </div>
+      <div class="toolbar-right">
+        <input class="input" type="text" id="att-search-input" placeholder="Buscar jugador, PJ u objeto..." value="${escapeHtml(
+          state.attSearch
+        )}" style="width:220px;" />
+        <select class="select" id="att-period-select" style="width:155px;">
+          <option value="all" ${state.attPeriod === "all" ? "selected" : ""}>Todo el histórico</option>
+          <option value="30" ${state.attPeriod === "30" ? "selected" : ""}>Últimos 30 días</option>
+          <option value="90" ${state.attPeriod === "90" ? "selected" : ""}>Últimos 90 días</option>
+        </select>
+        <select class="select" id="att-instance-select" style="width:155px;">
+          <option value="all" ${state.attInstance === "all" ? "selected" : ""}>Todas las bandas</option>
+          <option value="icc" ${state.attInstance === "icc" ? "selected" : ""}>ICC</option>
+          <option value="rs" ${state.attInstance === "rs" ? "selected" : ""}>Sagrario Rubí</option>
+          <option value="toc" ${state.attInstance === "toc" ? "selected" : ""}>Prueba del Cruzado</option>
+          <option value="other" ${state.attInstance === "other" ? "selected" : ""}>Otras</option>
+        </select>
+        ${
+          store.isStaff()
+            ? `<button class="btn btn-gold btn-sm" id="btn-att-import-mrt">📥 Importar Log MRT</button>`
+            : ""
+        }
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <span class="kpi-label">Raids Registradas</span>
+        <span class="kpi-value">${totalFilteredRaids}</span>
+        <span class="kpi-sub">Logs reales de MRT</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Bosses Tirados</span>
+        <span class="kpi-value">${totalBossesCount}</span>
+        <span class="kpi-sub">Encuentros completados</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Miembros Activos</span>
+        <span class="kpi-value">${activePlayersCount}</span>
+        <span class="kpi-sub">Del censo (agrupando alters)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Botín Registrado</span>
+        <span class="kpi-value">${totalLootCount}</span>
+        <span class="kpi-sub">Objetos con enlace Wowhead</span>
+      </div>
+    </div>
+
+    <div class="att-layout-grid">
+      <div class="role-panel">
+        <div class="role-panel-header" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3>🏆 Participación por Jugador (Main + Alters)</h3>
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="att-show-zero" ${state.attShowZero ? "checked" : ""} />
+            Mostrar 0%
+          </label>
+        </div>
+        <table class="roster-table">
+          <thead>
+            <tr>
+              <th>Jugador / PJs usados</th>
+              <th>Asistencia</th>
+              <th>Bosses</th>
+              <th>Última</th>
+            </tr>
+          </thead>
+          <tbody>${rankingHtml}</tbody>
+        </table>
+      </div>
+
+      <div>
+        ${logsHtml}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-att-import-mrt")?.addEventListener("click", () => openMrtImportModal(null));
+
+  const attSearchEl = document.getElementById("att-search-input");
+  attSearchEl?.addEventListener("input", (e) => {
+    const pos = e.target.selectionStart;
+    state.attSearch = e.target.value;
+    renderAttendanceView();
+    const nextEl = document.getElementById("att-search-input");
+    if (nextEl) {
+      nextEl.focus();
+      if (typeof pos === "number") nextEl.setSelectionRange(pos, pos);
+    }
+  });
+
+  document.getElementById("att-period-select")?.addEventListener("change", (e) => {
+    state.attPeriod = e.target.value;
+    renderAttendanceView();
+  });
+  document.getElementById("att-instance-select")?.addEventListener("change", (e) => {
+    state.attInstance = e.target.value;
+    renderAttendanceView();
+  });
+  document.getElementById("att-show-zero")?.addEventListener("change", (e) => {
+    state.attShowZero = e.target.checked;
+    renderAttendanceView();
+  });
+
+  container.querySelectorAll("[data-reassign-loot]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openLootReassignModal(btn.dataset.reassignLoot, Number(btn.dataset.lootIdx));
+    });
+  });
+
+  container.querySelectorAll("[data-delete-log]").forEach((btn) => {
+    btn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!window.confirm("¿Eliminar este registro de raid importado?")) return;
+      try {
+        await store.deleteRaidLog(btn.dataset.deleteLog);
+        showToast("Registro eliminado.");
+      } catch (err) {
+        showToast(`Error al eliminar: ${err.message}`, true);
+      }
+    });
+  });
 }

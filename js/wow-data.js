@@ -1803,3 +1803,220 @@ function buildInitialSignups() {
     }
   ];
 }
+
+// ============================================================================
+// PARSER XML DE MIZUS RAIDTRACKER (CTRT <RaidInfo>) Y UTILIDADES DE LOOT
+// ============================================================================
+
+function parseMrtDateTime(raw) {
+  const txt = String(raw || "").trim();
+  if (!txt) return null;
+  // Formato por defecto MRT: MM/DD/YY HH:MM:SS (o MM/DD/YYYY HH:MM:SS)
+  const m = txt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (m) {
+    const mm = Number(m[1]);
+    const dd = Number(m[2]);
+    let yyyy = Number(m[3]);
+    if (yyyy < 100) yyyy += 2000;
+    const hh = Number(m[4] || 0);
+    const mi = Number(m[5] || 0);
+    const ss = Number(m[6] || 0);
+    return new Date(Date.UTC(yyyy, mm - 1, dd, hh, mi, ss)).toISOString();
+  }
+  const d = new Date(txt);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+function mrtDirectText(parent, tagName) {
+  if (!parent) return "";
+  for (const ch of parent.children) {
+    if (ch.tagName === tagName) return (ch.textContent || "").trim();
+  }
+  return "";
+}
+
+function mrtDirectChild(parent, tagName) {
+  if (!parent) return null;
+  for (const ch of parent.children) {
+    if (ch.tagName === tagName) return ch;
+  }
+  return null;
+}
+
+function getMrtDifficultyMeta(diffCode) {
+  const code = Number(diffCode) || 2;
+  const map = {
+    1: { code: 1, size: 10, label: "10N", isHeroic: false },
+    2: { code: 2, size: 25, label: "25N", isHeroic: false },
+    3: { code: 3, size: 10, label: "10H", isHeroic: true },
+    4: { code: 4, size: 25, label: "25H", isHeroic: true }
+  };
+  return map[code] || map[2];
+}
+
+function getWowheadWotlkItemUrl(itemId) {
+  const id = Number(itemId);
+  if (!id) return "";
+  return `https://www.wowhead.com/wotlk/es/item=${id}`;
+}
+
+function parseMrtXml(xmlText) {
+  const raw = String(xmlText || "").trim();
+  if (!raw) throw new Error("Pega primero el texto XML exportado por Mizus RaidTracker.");
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(raw, "text/xml");
+  if (doc.querySelector("parsererror")) {
+    throw new Error("El texto no es un XML válido. Asegúrate de copiarlo entero desde <RaidInfo> hasta </RaidInfo>.");
+  }
+  const root = doc.documentElement;
+  if (!root || root.tagName !== "RaidInfo") {
+    throw new Error("No se encontró la etiqueta raíz <RaidInfo>. Usa el formato CTRT/XML de Mizus RaidTracker.");
+  }
+
+  const zoneName = mrtDirectText(root, "zone") || "Banda";
+  const realm = mrtDirectText(root, "realm") || "";
+  const startIso = parseMrtDateTime(mrtDirectText(root, "start") || mrtDirectText(root, "key")) || new Date().toISOString();
+  const endIso = parseMrtDateTime(mrtDirectText(root, "end"));
+
+  // Mapa inicial de jugadores desde <PlayerInfos> y <Join>/<Leave>
+  const attendeesMap = new Map();
+  const ensureAttendee = (charName, classKeyRaw = "") => {
+    const clean = String(charName || "").trim();
+    if (!clean) return null;
+    const key = clean.toLowerCase();
+    const cls = String(classKeyRaw || "").trim().toLowerCase();
+    const validClass = WOW_CLASSES[cls] ? cls : "none";
+    if (!attendeesMap.has(key)) {
+      attendeesMap.set(key, {
+        char_name: clean,
+        class_key: validClass,
+        boss_count: 0,
+        first_seen: null,
+        last_seen: null
+      });
+    } else if (validClass !== "none" && attendeesMap.get(key).class_key === "none") {
+      attendeesMap.get(key).class_key = validClass;
+    }
+    return attendeesMap.get(key);
+  };
+
+  const playerInfosEl = mrtDirectChild(root, "PlayerInfos");
+  if (playerInfosEl) {
+    for (const kEl of playerInfosEl.children) {
+      ensureAttendee(mrtDirectText(kEl, "name"), mrtDirectText(kEl, "class"));
+    }
+  }
+
+  const joinEl = mrtDirectChild(root, "Join");
+  if (joinEl) {
+    for (const kEl of joinEl.children) {
+      const entry = ensureAttendee(mrtDirectText(kEl, "player"), mrtDirectText(kEl, "class"));
+      const t = parseMrtDateTime(mrtDirectText(kEl, "time"));
+      if (entry && t && (!entry.first_seen || t < entry.first_seen)) entry.first_seen = t;
+    }
+  }
+
+  const leaveEl = mrtDirectChild(root, "Leave");
+  if (leaveEl) {
+    for (const kEl of leaveEl.children) {
+      const entry = ensureAttendee(mrtDirectText(kEl, "player"));
+      const t = parseMrtDateTime(mrtDirectText(kEl, "time"));
+      if (entry && t && (!entry.last_seen || t > entry.last_seen)) entry.last_seen = t;
+    }
+  }
+
+  // BossKills
+  const bossKills = [];
+  const bossKillsEl = mrtDirectChild(root, "BossKills");
+  let detectedDiff = null;
+  if (bossKillsEl) {
+    for (const bEl of bossKillsEl.children) {
+      const bossName = mrtDirectText(bEl, "name") || "Boss";
+      const diff = Number(mrtDirectText(bEl, "difficulty")) || 2;
+      if (!detectedDiff) detectedDiff = diff;
+      const bossTime = parseMrtDateTime(mrtDirectText(bEl, "time"));
+      const attEl = mrtDirectChild(bEl, "attendees");
+      const bossAttendees = [];
+      const seenBoss = new Set();
+      if (attEl) {
+        for (const aEl of attEl.children) {
+          const aName = mrtDirectText(aEl, "name");
+          if (!aName) continue;
+          const lower = aName.toLowerCase();
+          if (seenBoss.has(lower)) continue;
+          seenBoss.add(lower);
+          const entry = ensureAttendee(aName);
+          if (entry) entry.boss_count += 1;
+          bossAttendees.push(entry ? entry.char_name : aName);
+        }
+      }
+      bossKills.push({
+        name: bossName,
+        difficulty: diff,
+        time_iso: bossTime,
+        attendees: bossAttendees
+      });
+    }
+  }
+
+  // Loot (filtrando Destroyed Magic Item ID 35788 de compatibilidad CTRT)
+  const lootItems = [];
+  const lootEl = mrtDirectChild(root, "Loot");
+  if (lootEl) {
+    for (const lEl of lootEl.children) {
+      const itemName = mrtDirectText(lEl, "ItemName");
+      const itemIdRaw = mrtDirectText(lEl, "ItemID");
+      const itemId = Number((itemIdRaw.split(":")[0] || "").trim()) || 0;
+      if (itemId === 35788 || itemName === "Destroyed Magic Item") continue;
+      if (!itemName && !itemId) continue;
+
+      const diff = Number(mrtDirectText(lEl, "Difficulty")) || detectedDiff || 2;
+      if (!detectedDiff) detectedDiff = diff;
+      const player = mrtDirectText(lEl, "Player") || "";
+      const boss = mrtDirectText(lEl, "Boss") || "";
+      const color = mrtDirectText(lEl, "Color") || "ffa335ee";
+      const count = Number(mrtDirectText(lEl, "Count")) || 1;
+      const timeIso = parseMrtDateTime(mrtDirectText(lEl, "Time"));
+
+      lootItems.push({
+        item_id: itemId,
+        item_name: itemName || `Objeto #${itemId}`,
+        color,
+        count,
+        player,
+        boss,
+        time_iso: timeIso,
+        difficulty: diff,
+        is_disenchanted: player.toLowerCase() === "disenchanted"
+      });
+    }
+  }
+
+  // Dificultad/tamaño fallback si no hubo BossKills ni Loot (ej. solo snapshot/asistentes)
+  if (!detectedDiff) {
+    const instEl = mrtDirectChild(root, "instance");
+    const instDiff = Number(mrtDirectText(instEl, "difficulty"));
+    if (instDiff >= 1 && instDiff <= 4) detectedDiff = instDiff;
+    else detectedDiff = attendeesMap.size > 12 ? 2 : 1;
+  }
+  const diffMeta = getMrtDifficultyMeta(detectedDiff);
+
+  const attendees = Array.from(attendeesMap.values()).sort((a, b) => {
+    if (b.boss_count !== a.boss_count) return b.boss_count - a.boss_count;
+    return a.char_name.localeCompare(b.char_name, "es");
+  });
+
+  return {
+    zone_name: zoneName,
+    realm,
+    size: diffMeta.size,
+    difficulty: diffMeta.code,
+    difficulty_label: diffMeta.label,
+    started_at: startIso,
+    ended_at: endIso,
+    boss_kills: bossKills,
+    attendees,
+    loot_items: lootItems
+  };
+}

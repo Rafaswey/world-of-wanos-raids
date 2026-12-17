@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261216c" />
+  <link rel="stylesheet" href="styles.css?v=20261217a" />
 </head>
 <body>
   <div class="frost-ambient" aria-hidden="true"></div>
@@ -59,6 +59,11 @@
           <span class="nav-icon">🧙</span>
           <span>Mis PJs y Censo</span>
           <span class="nav-pill" id="nav-count-chars">0</span>
+        </button>
+        <button class="nav-tab" data-tab="attendance" id="tab-btn-attendance">
+          <span class="nav-icon">📊</span>
+          <span>Asistencia & Loot</span>
+          <span class="nav-pill" id="nav-count-logs">0</span>
         </button>
         <button class="nav-tab" data-tab="permissions" id="tab-btn-permissions">
           <span class="nav-icon">🛡️</span>
@@ -113,7 +118,12 @@
         <div id="roster-container"></div>
       </section>
 
-      <!-- VISTA 4: PERMISOS DISCORD Y DATOS -->
+      <!-- VISTA 4: ASISTENCIA REAL Y BOTÍN (MIZUS RAIDTRACKER) -->
+      <section id="view-attendance" class="view-section">
+        <div id="attendance-container"></div>
+      </section>
+
+      <!-- VISTA 5: PERMISOS DISCORD Y DATOS -->
       <section id="view-permissions" class="view-section">
         <div id="permissions-container"></div>
       </section>
@@ -159,9 +169,9 @@
 
   <!-- Supabase JS v2 (CDN ligero para GitHub Pages; si no hay red o claves, el modo local sigue funcionando) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=20261216c"></script>
-  <script src="js/wow-data.js?v=20261216c"></script>
-  <script src="js/auth-store.js?v=20261216c"></script>
-  <script src="js/app.js?v=20261216c"></script>
+  <script src="config.js?v=20261217a"></script>
+  <script src="js/wow-data.js?v=20261217a"></script>
+  <script src="js/auth-store.js?v=20261217a"></script>
+  <script src="js/app.js?v=20261217a"></script>
 </body>
 </html>

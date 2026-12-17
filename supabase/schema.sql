@@ -441,6 +441,52 @@ begin
 exception when duplicate_object then null;
 end $$;
 
+-- 7. REGISTROS IMPORTADOS DE MIZUS RAIDTRACKER (Asistencia real + Botín)
+create table if not exists public.raid_logs (
+  id text primary key,
+  raid_id text references public.raids(id) on delete set null,
+  raid_title text not null default '',
+  zone_name text not null default '',
+  realm text not null default '',
+  size integer not null default 25 check (size in (10, 25, 40)),
+  difficulty integer not null default 2,
+  started_at timestamptz not null,
+  ended_at timestamptz,
+  boss_kills jsonb not null default '[]'::jsonb,
+  attendees jsonb not null default '[]'::jsonb,
+  loot_items jsonb not null default '[]'::jsonb,
+  imported_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create unique index if not exists idx_raid_logs_unique_raid
+on public.raid_logs(raid_id)
+where raid_id is not null;
+
+create index if not exists idx_raid_logs_started on public.raid_logs(started_at desc);
+
+drop trigger if exists trg_raid_logs_updated on public.raid_logs;
+create trigger trg_raid_logs_updated before update on public.raid_logs
+for each row execute function public.touch_updated_at();
+
+alter table public.raid_logs enable row level security;
+
+drop policy if exists "raid_logs_select_all" on public.raid_logs;
+create policy "raid_logs_select_all" on public.raid_logs
+for select using (true);
+
+drop policy if exists "raid_logs_staff_write" on public.raid_logs;
+create policy "raid_logs_staff_write" on public.raid_logs
+for all using (public.is_raid_staff())
+with check (public.is_raid_staff());
+
+do $$
+begin
+  alter publication supabase_realtime add table public.raid_logs;
+exception when duplicate_object then null;
+end $$;
+
 -- Mapeo inicial de los 5 roles reales del servidor Discord de World of Wanos
 insert into public.discord_role_mappings (discord_role_id, discord_role_name, app_role, guild_rank_label, priority)
 values

@@ -22,6 +22,7 @@ class WanosStore {
     this.characters = [];
     this.officerNotes = {}; // { [characterId]: string } - solo staff
     this.claimRequests = []; // solicitudes de vinculación de fichas
+    this.raidLogs = []; // logs importados de Mizus RaidTracker
     this.roleMappings = [];
     this.listeners = [];
     this.realtimeChannel = null;
@@ -67,6 +68,7 @@ class WanosStore {
         this.characters = parsed.characters || buildInitialCharacters();
         this.officerNotes = parsed.officerNotes || { ...SEED_OFFICER_NOTES };
         this.claimRequests = parsed.claimRequests || [];
+        this.raidLogs = parsed.raidLogs || [];
         const loadedMappings = parsed.roleMappings || [];
         const hasOnlyDemoPlaceholders =
           loadedMappings.length === 0 ||
@@ -123,6 +125,7 @@ class WanosStore {
         characters: this.characters,
         officerNotes: this.officerNotes,
         claimRequests: this.claimRequests,
+        raidLogs: this.raidLogs,
         roleMappings: this.roleMappings,
         profile: this.profile
       })
@@ -135,6 +138,7 @@ class WanosStore {
     this.characters = buildInitialCharacters();
     this.officerNotes = { ...SEED_OFFICER_NOTES };
     this.claimRequests = [];
+    this.raidLogs = [];
     this.roleMappings = [...(this.cfg.DEFAULT_ROLE_MAPPINGS || [])];
     this.profile = this.createDemoProfile("officer_admin");
     this.user = { id: this.profile.id };
@@ -252,7 +256,8 @@ class WanosStore {
       this.sb.from("raids").select("*").order("raid_date", { ascending: true }),
       this.sb.from("raid_signups").select("*").order("created_at", { ascending: true }),
       this.sb.from("characters").select("*").order("sort_order", { ascending: true }),
-      this.sb.from("discord_role_mappings").select("*").order("priority", { ascending: false })
+      this.sb.from("discord_role_mappings").select("*").order("priority", { ascending: false }),
+      this.sb.from("raid_logs").select("*").order("started_at", { ascending: false })
     ];
 
     const staffIdx = this.isStaff() ? queries.length : -1;
@@ -272,6 +277,7 @@ class WanosStore {
     if (results[1].data) this.signups = results[1].data;
     if (results[2].data) this.characters = results[2].data;
     if (results[3].data) this.roleMappings = results[3].data;
+    this.raidLogs = results[4]?.error ? [] : results[4]?.data || [];
 
     if (staffIdx >= 0) {
       const notesMap = {};
@@ -303,6 +309,9 @@ class WanosStore {
         this.refreshAllOnline()
       )
       .on("postgres_changes", { event: "*", schema: "public", table: "claim_requests" }, () =>
+        this.refreshAllOnline()
+      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "raid_logs" }, () =>
         this.refreshAllOnline()
       )
       .subscribe();
@@ -830,6 +839,94 @@ class WanosStore {
       await this.refreshAllOnline();
     } else {
       this.claimRequests = this.claimRequests.filter((r) => r.id !== requestId);
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // LOGS DE RAID IMPORTADOS DE MIZUS RAIDTRACKER (Asistencia real + Botín)
+  // --------------------------------------------------------------------------
+  async importRaidLog(logData, markRaidCompleted = true) {
+    if (!this.isStaff()) {
+      throw new Error("Solo Oficiales, Coroneles y Admin pueden importar logs de raid.");
+    }
+    const existingForRaid = logData.raid_id
+      ? this.raidLogs.find((l) => l.raid_id === logData.raid_id)
+      : null;
+
+    const payload = {
+      id: logData.id || existingForRaid?.id || `rlog_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      raid_id: logData.raid_id || null,
+      raid_title: logData.raid_title || logData.zone_name || "Banda",
+      zone_name: logData.zone_name || "",
+      realm: logData.realm || "",
+      size: Number(logData.size) || 25,
+      difficulty: Number(logData.difficulty) || 2,
+      started_at: logData.started_at || new Date().toISOString(),
+      ended_at: logData.ended_at || null,
+      boss_kills: Array.isArray(logData.boss_kills) ? logData.boss_kills : [],
+      attendees: Array.isArray(logData.attendees) ? logData.attendees : [],
+      loot_items: Array.isArray(logData.loot_items) ? logData.loot_items : [],
+      imported_by: this.profile?.id || null
+    };
+
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("raid_logs").upsert(payload, { onConflict: "id" });
+      if (error) {
+        if (error.message?.includes("raid_logs") || error.code === "42P01") {
+          throw new Error("Falta crear la tabla raid_logs en Supabase (ejecuta el SQL actualizado de schema.sql).");
+        }
+        throw error;
+      }
+      if (markRaidCompleted && payload.raid_id) {
+        await this.sb.from("raids").update({ status: "completed" }).eq("id", payload.raid_id);
+      }
+      await this.refreshAllOnline();
+    } else {
+      const idx = this.raidLogs.findIndex((l) => l.id === payload.id);
+      const record = { ...payload, updated_at: new Date().toISOString() };
+      if (idx >= 0) this.raidLogs[idx] = record;
+      else this.raidLogs.unshift(record);
+      if (markRaidCompleted && payload.raid_id) {
+        this.raids = this.raids.map((r) => (r.id === payload.raid_id ? { ...r, status: "completed" } : r));
+      }
+      this.saveLocal();
+      this.notify();
+    }
+    return payload;
+  }
+
+  async updateRaidLogLoot(logId, lootItems) {
+    if (!this.isStaff()) {
+      throw new Error("Solo Oficiales, Coroneles y Admin pueden editar receptores de botín.");
+    }
+    if (this.isOnlineMode) {
+      const { error } = await this.sb
+        .from("raid_logs")
+        .update({ loot_items: lootItems })
+        .eq("id", logId);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.raidLogs = this.raidLogs.map((l) =>
+        l.id === logId ? { ...l, loot_items: lootItems, updated_at: new Date().toISOString() } : l
+      );
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  async deleteRaidLog(logId) {
+    if (!this.isStaff()) {
+      throw new Error("Solo Oficiales, Coroneles y Admin pueden eliminar logs importados.");
+    }
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("raid_logs").delete().eq("id", logId);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.raidLogs = this.raidLogs.filter((l) => l.id !== logId);
       this.saveLocal();
       this.notify();
     }
