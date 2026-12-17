@@ -2798,11 +2798,27 @@ async function handleImportJson(e) {
     const parsed = JSON.parse(await file.text());
     let importedCount = 0;
 
+    const upsertFromImport = async (rawChar) => {
+      const cleanName = String(rawChar.char_name || "").trim();
+      if (!cleanName) return;
+      const existing = store.characters.find((c) => c.char_name.toLowerCase() === cleanName.toLowerCase());
+      await store.saveCharacter({
+        ...rawChar,
+        id: existing?.id || rawChar.id,
+        owner_profile_id:
+          rawChar.owner_profile_id !== undefined
+            ? rawChar.owner_profile_id
+            : existing?.owner_profile_id ?? null,
+        sort_order: existing?.sort_order ?? rawChar.sort_order
+      });
+      importedCount++;
+    };
+
     if (Array.isArray(parsed)) {
       // Formato clásico de censo_world_of_wanos_*.json
       for (const player of parsed) {
         if (player.main) {
-          await store.saveCharacter({
+          await upsertFromImport({
             id: player.main.id || `char_${player.playerName}_${player.main.name}`.toLowerCase(),
             player_name: player.playerName,
             char_name: player.main.name,
@@ -2815,10 +2831,9 @@ async function handleImportJson(e) {
             gs: player.main.gs || null,
             notes: player.main.notes || ""
           });
-          importedCount++;
         }
         for (const alt of player.alters || []) {
-          await store.saveCharacter({
+          await upsertFromImport({
             id: alt.id || `alt_${player.playerName}_${alt.name}`.toLowerCase(),
             player_name: player.playerName,
             char_name: alt.name,
@@ -2831,18 +2846,18 @@ async function handleImportJson(e) {
             gs: alt.gs || null,
             notes: alt.notes || ""
           });
-          importedCount++;
         }
       }
     } else if (Array.isArray(parsed.characters)) {
       for (const ch of parsed.characters) {
-        await store.saveCharacter(ch);
-        importedCount++;
+        await upsertFromImport(ch);
       }
     }
-    showToast(`Importados ${importedCount} personajes correctamente.`);
+    showToast(`Importados ${importedCount} personajes correctamente (listos para reclamar en el censo).`);
   } catch (err) {
     showToast(`Error leyendo JSON: ${err.message}`, true);
+  } finally {
+    e.target.value = "";
   }
 }
 
