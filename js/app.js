@@ -2149,7 +2149,7 @@ function getFilteredCensusCardsHtml() {
     if (state.censusGuildOnly && !ch.is_guild) continue;
     if (state.censusRoleFilter !== "all" && ch.role !== state.censusRoleFilter) continue;
 
-    const key = ch.player_name || "Sin jugador";
+    const key = getCharacterOwnerClusterKey(ch) || (ch.player_name || "Sin jugador").toLowerCase();
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key).push(ch);
   }
@@ -2157,8 +2157,11 @@ function getFilteredCensusCardsHtml() {
   // Si hay búsqueda de texto, mostramos la ficha completa del jugador siempre que
   // coincida el jugador o cualquiera de sus PJs (sin ocultar sus otros alters).
   if (query) {
-    for (const [playerName, chars] of Array.from(grouped.entries())) {
-      const playerMatches = playerName.toLowerCase().includes(query);
+    for (const [clusterKey, chars] of Array.from(grouped.entries())) {
+      const displayPlayer = getClusterDisplayName(chars);
+      const playerMatches =
+        displayPlayer.toLowerCase().includes(query) ||
+        chars.some((ch) => (ch.player_name || "").toLowerCase().includes(query));
       const anyCharMatches = chars.some((ch) => {
         const officerNote = store.getOfficerNote(ch.id);
         return (
@@ -2169,7 +2172,7 @@ function getFilteredCensusCardsHtml() {
         );
       });
       if (!playerMatches && !anyCharMatches) {
-        grouped.delete(playerName);
+        grouped.delete(clusterKey);
       }
     }
   }
@@ -2177,7 +2180,7 @@ function getFilteredCensusCardsHtml() {
   const canReorder = store.canReorderCensus();
   const canOfficerNotes = store.canReadWriteOfficerNotes();
   const isAdmin = store.isAdmin();
-  const entries = Array.from(grouped.entries());
+  const entries = Array.from(grouped.values()).map((chars) => [getClusterDisplayName(chars), chars]);
 
   return (
     entries
@@ -3143,8 +3146,15 @@ function openRaidModal(existingRaid, presetDateIso = null) {
 }
 
 function openCharModal(existingChar) {
+  const myOwnedChars = store.profile
+    ? store.characters.filter((c) => c.owner_profile_id === store.profile.id)
+    : [];
+  const defaultOwnerName = myOwnedChars.length
+    ? getClusterDisplayName(myOwnedChars)
+    : store.profile?.discord_global_name || "Aventurero";
+
   const ch = existingChar || {
-    player_name: store.profile?.discord_global_name || "Aventurero",
+    player_name: defaultOwnerName,
     char_name: "",
     is_main: false,
     is_guild: true,
@@ -4227,6 +4237,15 @@ function getCharacterOwnerClusterKey(ch) {
   return ch.owner_profile_id ? `profile:${ch.owner_profile_id}` : `player:${(ch.player_name || ch.char_name).toLowerCase()}`;
 }
 
+function getClusterDisplayName(chars) {
+  if (!chars || !chars.length) return "Sin jugador";
+  const mainNamed = chars.find((c) => c.is_main && c.player_name && c.player_name !== "Aventurero");
+  if (mainNamed) return mainNamed.player_name;
+  const anyNamed = chars.find((c) => c.player_name && c.player_name !== "Aventurero");
+  if (anyNamed) return anyNamed.player_name;
+  return chars[0].player_name || "Sin jugador";
+}
+
 function classifyLogZoneCategory(zoneName) {
   const z = String(zoneName || "").toLowerCase();
   if (z.includes("corona de hielo") || z.includes("icecrown")) return "icc";
@@ -4567,9 +4586,7 @@ function renderAttendanceView() {
     const cluster = rosterClusters.get(key);
     cluster.chars.push(ch);
     if (ch.is_main && !cluster.main_char) cluster.main_char = ch;
-    if (ch.is_guild !== false && (!cluster.player_name || cluster.player_name === "Aventurero")) {
-      cluster.player_name = ch.player_name;
-    }
+    cluster.player_name = getClusterDisplayName(cluster.chars);
   }
 
   for (const log of filteredLogs) {
