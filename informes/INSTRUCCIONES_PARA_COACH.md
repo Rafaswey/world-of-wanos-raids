@@ -35,7 +35,7 @@ Web Raideos sanitiza e inyecta el HTML **directamente dentro del DOM** (en `.coa
 - **SÍ permitido y recomendado:**
   - Etiquetas estructurales: `<div>`, `<section>`, `<article>`, `<h2>`, `<h3>`, `<h4>`, `<p>`, `<ul>`, `<ol>`, `<li>`, `<table>`/`<thead>`/`<tbody>`/`<tr>`/`<th>`/`<td>`, `<details>`/`<summary>`, `<figure>`/`<img>`/`<figcaption>`, `<strong>`, `<em>`, `<code>`, `<hr>`, `<svg>`.
   - **`<style>` encapsulado:** usa siempre clases prefijadas con **`.wr-`** (como en `PLANTILLA_INFORME_COACH.html`), nunca resets agresivos globales si no hace falta (Web Raideos encapsula automáticamente el `<style>` bajo `.coach-report-body`).
-  - **Responsive:** usa CSS Grid con `repeat(auto-fit, minmax(..., 1fr))` y envuelve las tablas anchas en `.wr-table-wrap { overflow-x: auto; }` para que se vea bien en móvil y en PC.
+  - **Ancho completo y responsive:** usa `width: 100%; max-width: 100%;` en `.wr-report` (no limites a `1000px` porque el contenedor de Web Raideos mide hasta `~1540px` en monitores grandes), usa CSS Grid con `repeat(auto-fit, minmax(..., 1fr))` y envuelve las tablas anchas en `.wr-table-wrap { overflow-x: auto; }` para que se vea bien en móvil y en PC.
 
 ---
 

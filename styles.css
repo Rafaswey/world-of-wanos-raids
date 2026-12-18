@@ -2559,12 +2559,23 @@ select.select,
   gap: 8px;
 }
 
-.coach-report-body {
+.coach-report-body,
+.coach-report-box > .coach-report-body {
   padding: 18px 20px;
   border-top: 1px solid rgba(56, 189, 248, 0.18);
+  background: transparent;
   color: var(--text-main);
   font-size: 14px;
   line-height: 1.62;
+}
+
+.coach-report-box .wr-report {
+  width: 100%;
+  max-width: 100%;
+}
+
+.coach-report-body .wr-figure img {
+  margin: 0 auto;
 }
 
 .coach-report-body h1,
