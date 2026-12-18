@@ -2192,14 +2192,20 @@ function bindRaidRoomEvents(raid, core) {
 
   Object.entries(RAID_REPORT_SLOTS).forEach(([slotKey, slot]) => {
     const detailsEl = document.getElementById(slot.detailsId);
+    const bodyEl = detailsEl?.querySelector(".coach-report-body");
     const fileRef = detailsEl?.dataset?.reportFile || "";
+    if (bodyEl) {
+      hydrateCoachReportTimes(bodyEl);
+    }
     if (detailsEl?.open && fileRef) {
-      loadCoachReportFileInto(fileRef, detailsEl.querySelector(".coach-report-body"));
+      loadCoachReportFileInto(fileRef, bodyEl);
     }
     detailsEl?.addEventListener("toggle", () => {
       state[slot.stateExpandedKey] = detailsEl.open;
       if (detailsEl.open && fileRef) {
-        loadCoachReportFileInto(fileRef, detailsEl.querySelector(".coach-report-body"));
+        loadCoachReportFileInto(fileRef, bodyEl);
+      } else if (detailsEl.open && bodyEl) {
+        hydrateCoachReportTimes(bodyEl);
       }
     });
 
@@ -5397,6 +5403,83 @@ function sanitizeCoachHtml(rawHtml, baseHref = null) {
   return `${allStyles ? `<style>${allStyles}</style>` : ""}${cleaned.bodyHtml}`;
 }
 
+function formatCoachTimeValue(iso, timeZone) {
+  const parts = getZoneParts(iso, timeZone);
+  return parts ? `${parts.hour}:${parts.minute}` : "";
+}
+
+function hydrateCoachReportTimes(rootEl) {
+  if (!rootEl) return;
+  const localTz = getActiveLocalTimeZone();
+
+  rootEl.querySelectorAll("time[datetime]").forEach((el) => {
+    const startIso = el.getAttribute("datetime");
+    if (!startIso || Number.isNaN(new Date(startIso).getTime())) return;
+    const endIso = el.getAttribute("data-end") || "";
+    const hasEnd = Boolean(endIso && !Number.isNaN(new Date(endIso).getTime()));
+    const showMode = el.getAttribute("data-tz-show") || "local";
+
+    const locStart = formatCoachTimeValue(startIso, localTz);
+    const svStart = formatCoachTimeValue(startIso, "UTC");
+    const locEnd = hasEnd ? formatCoachTimeValue(endIso, localTz) : "";
+    const svEnd = hasEnd ? formatCoachTimeValue(endIso, "UTC") : "";
+    if (!locStart || !svStart) return;
+
+    const abbr = getShortTzAbbr(startIso, localTz);
+    const locText = hasEnd && locEnd ? `${locStart} – ${locEnd}` : locStart;
+    const svText = hasEnd && svEnd ? `${svStart} – ${svEnd}` : svStart;
+    const sameClock = locText === svText;
+
+    el.setAttribute("title", `Hora Local (${abbr}): ${locText} · Hora Server (UTC): ${svText}`);
+    el.setAttribute("data-tz-ready", "1");
+
+    if (showMode === "both") {
+      if (localTz === "UTC" || sameClock) {
+        el.innerHTML = `${escapeHtml(svText)} <span class="wr-tz-sv">SV (UTC)</span>`;
+      } else {
+        el.innerHTML = `${escapeHtml(locText)} ${escapeHtml(abbr)} <span class="wr-tz-sv">(${escapeHtml(svText)} SV)</span>`;
+      }
+      return;
+    }
+
+    el.textContent = locText;
+  });
+
+  rootEl.querySelectorAll("[data-utc]").forEach((el) => {
+    const startIso = el.getAttribute("data-utc");
+    if (!startIso || Number.isNaN(new Date(startIso).getTime())) return;
+    const endIso = el.getAttribute("data-utc-end") || "";
+    const hasEnd = Boolean(endIso && !Number.isNaN(new Date(endIso).getTime()));
+    const tpl = el.getAttribute("data-tpl") || el.textContent || "{TIME}";
+
+    const locStart = formatCoachTimeValue(startIso, localTz);
+    const svStart = formatCoachTimeValue(startIso, "UTC");
+    const locEnd = hasEnd ? formatCoachTimeValue(endIso, localTz) : "";
+    const svEnd = hasEnd ? formatCoachTimeValue(endIso, "UTC") : "";
+    if (!locStart) return;
+
+    const abbr = getShortTzAbbr(startIso, localTz);
+    const locText = hasEnd && locEnd ? `${locStart} – ${locEnd}` : locStart;
+    const svText = hasEnd && svEnd ? `${svStart} – ${svEnd}` : svStart;
+    const displayRange =
+      localTz === "UTC" || locText === svText
+        ? `${svText} SV`
+        : `${locText} ${abbr} / ${svText} SV`;
+
+    el.textContent = tpl.replace(/\{RANGE\}|\{TIME\}/g, displayRange);
+  });
+
+  rootEl.querySelectorAll("[data-tz-badge]").forEach((el) => {
+    const nowIso = new Date().toISOString();
+    const abbr = getShortTzAbbr(nowIso, localTz);
+    if (localTz === "UTC") {
+      el.textContent = "🕒 Horario en Hora Server (UTC)";
+    } else {
+      el.textContent = `🕒 Tu hora local (${localTz} · ${abbr}) · Base: Hora Server (UTC)`;
+    }
+  });
+}
+
 function renderInlineMarkdown(text) {
   let out = escapeHtml(text);
   out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -5577,6 +5660,7 @@ async function loadCoachReportFileInto(filePath, targetEl) {
   if (!filePath || !targetEl) return;
   if (state.coachReportCache[filePath]) {
     targetEl.innerHTML = state.coachReportCache[filePath];
+    hydrateCoachReportTimes(targetEl);
     return;
   }
   try {
@@ -5585,6 +5669,7 @@ async function loadCoachReportFileInto(filePath, targetEl) {
     const ownerBox = targetEl.closest("[data-report-file]");
     if (ownerBox && ownerBox.dataset.reportFile !== filePath) return;
     targetEl.innerHTML = html || "<em style='color:var(--text-dim);'>Informe vacío.</em>";
+    hydrateCoachReportTimes(targetEl);
   } catch (err) {
     if (!targetEl.isConnected) return;
     targetEl.innerHTML = `<div class="coach-report-empty">
@@ -5638,7 +5723,7 @@ const RAID_REPORT_SLOTS = {
     editLabel: "✏️ Editar Crónica",
     emptyHint:
       "Todavía no has subido el relato novelesco de esta raid. Pulsa <strong>➕ Añadir Crónica</strong> para enlazar un archivo estático (<code>@file:informes/...</code>) o pegar Markdown/HTML.",
-    placeholder: "@file:informes/2026-12-18_icc25n_novela/informe.html\n\nO pega aquí la crónica novelesca...",
+    placeholder: "@file:informes/2026-12-18_icc25n_relato/relato.html\n\nO pega aquí la crónica novelesca...",
     saveToast: "📖 Crónica novelesca guardada.",
     clearToast: "Crónica novelesca eliminada.",
     cardBtnLabel: "📖 Crónica",
@@ -5773,6 +5858,7 @@ function openRaidReportModal(raid, slotKey = "coach") {
     delete previewWrap.dataset.reportFile;
     previewWrap.innerHTML =
       renderCoachReportHtml(val) || "<em style='color:var(--text-dim);'>Nada que previsualizar todavía.</em>";
+    hydrateCoachReportTimes(previewWrap);
   };
 
   document.getElementById("m-coach-cancel")?.addEventListener("click", closeModal);

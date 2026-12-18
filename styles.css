@@ -2739,3 +2739,29 @@ select.select,
   border: 1px solid var(--border-ice);
   border-radius: var(--radius-md);
 }
+
+.coach-report-body time[data-tz-ready] {
+  border-bottom: 1px dotted rgba(148, 163, 184, 0.35);
+  cursor: help;
+  font-variant-numeric: tabular-nums;
+}
+
+.coach-report-body .wr-tz-sv {
+  color: var(--text-muted);
+  font-size: 0.88em;
+  font-weight: 500;
+}
+
+.coach-report-body .wr-tz-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+  font-size: 12px;
+  font-weight: 600;
+}
