@@ -690,6 +690,15 @@ body {
   border-top-color: #f59e0b;
 }
 
+.raid-card.finished {
+  border-top-color: #64748b;
+  opacity: 0.9;
+}
+
+.raid-card.finished:hover {
+  opacity: 1;
+}
+
 .raid-card-top {
   display: flex;
   justify-content: space-between;
@@ -820,6 +829,79 @@ body {
   margin-top: auto;
   padding-top: 6px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Sección desplegable de Raids Finalizadas */
+.completed-raids-section {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.25);
+}
+
+.completed-raids-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.completed-raids-toggle:hover {
+  background: rgba(30, 41, 59, 0.78);
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+.completed-raids-toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.completed-raids-arrow {
+  font-size: 14px;
+  color: #94a3b8;
+  width: 14px;
+  text-align: center;
+}
+
+.completed-raids-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  letter-spacing: 0.02em;
+}
+
+.completed-raids-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  color: #e2e8f0;
+}
+
+.completed-raids-hint {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.completed-raids-grid {
+  margin-top: 14px;
 }
 
 /* ==========================================================================

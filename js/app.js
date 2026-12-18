@@ -15,6 +15,7 @@ const state = {
   calendarWeekOffset: 0,
   selectedDayKey: null,
   selectedRaidId: null,
+  showCompletedRaids: false,
   raidViewMode: "roles", // 'roles' | 'groups'
   censusSearch: "",
   censusRoleFilter: "all",
@@ -1206,6 +1207,9 @@ function renderTwoWeekCalendar() {
       } else if (dayRaids.length > 1) {
         playClickSound();
         state.selectedDayKey = state.selectedDayKey === dayKey ? null : dayKey;
+        if (state.selectedDayKey && dayRaids.every((r) => r.status === "completed" || r.status === "cancelled")) {
+          state.showCompletedRaids = true;
+        }
         renderCalendarView();
       } else if (store.isStaff()) {
         playClickSound();
@@ -1285,8 +1289,20 @@ function renderCalendarView() {
     </div>
   `;
 
+  const isFinishedRaid = (r) => r.status === "completed" || r.status === "cancelled";
+  const activeRaids = raids.filter((r) => !isFinishedRaid(r));
+  const finishedRaids = raids
+    .filter((r) => isFinishedRaid(r))
+    .sort((a, b) => new Date(b.raid_date) - new Date(a.raid_date));
+
   const grid = document.getElementById("raids-grid");
-  if (raids.length === 0) {
+  const completedHost = document.getElementById("completed-raids-section");
+
+  if (activeRaids.length === 0 && finishedRaids.length === 0) {
+    if (completedHost) {
+      completedHost.className = "completed-raids-section hidden";
+      completedHost.innerHTML = "";
+    }
     const isFreshEmptyDb =
       store.isOnlineMode &&
       store.isAdmin() &&
@@ -1327,10 +1343,79 @@ function renderCalendarView() {
     return;
   }
 
-  grid.innerHTML = raids.map((raid) => renderRaidCard(raid)).join("");
-  bindRaidCardsTilt3D(grid);
+  if (activeRaids.length === 0) {
+    if (state.selectedDayKey) {
+      grid.innerHTML = "";
+    } else {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <h3>No hay raids activas o próximas para este filtro</h3>
+          <p style="margin-top:6px;">
+            Tienes <strong>${finishedRaids.length}</strong> raid${finishedRaids.length === 1 ? "" : "s"} finalizada${finishedRaids.length === 1 ? "" : "s"} en el historial desplegable de abajo.
+          </p>
+          ${
+            store.isStaff()
+              ? `<button class="btn btn-gold" id="btn-empty-create-raid" style="margin-top:12px;">+ Programar Raid</button>`
+              : ""
+          }
+        </div>
+      `;
+      document.getElementById("btn-empty-create-raid")?.addEventListener("click", () => openRaidModal(null));
+    }
+  } else {
+    grid.innerHTML = activeRaids.map((raid) => renderRaidCard(raid)).join("");
+    bindRaidGridEvents(grid);
+  }
 
-  grid.querySelectorAll("[data-open-raid]").forEach((btn) => {
+  if (completedHost) {
+    if (finishedRaids.length === 0) {
+      completedHost.className = "completed-raids-section hidden";
+      completedHost.innerHTML = "";
+    } else {
+      const isExpanded = Boolean(state.showCompletedRaids);
+
+      completedHost.className = `completed-raids-section ${isExpanded ? "is-open" : ""}`;
+      completedHost.innerHTML = `
+        <button
+          type="button"
+          class="completed-raids-toggle"
+          id="btn-toggle-completed-raids"
+          aria-expanded="${isExpanded ? "true" : "false"}"
+        >
+          <div class="completed-raids-toggle-left">
+            <span class="completed-raids-arrow">${isExpanded ? "▾" : "▸"}</span>
+            <span class="completed-raids-title">🏁 Raids Finalizadas</span>
+            <span class="completed-raids-count">${finishedRaids.length}</span>
+          </div>
+          <span class="completed-raids-hint">${isExpanded ? "Ocultar historial" : "Mostrar historial"}</span>
+        </button>
+        ${
+          isExpanded
+            ? `<div class="raids-grid completed-raids-grid" id="completed-raids-grid">
+                 ${finishedRaids.map((raid) => renderRaidCard(raid)).join("")}
+               </div>`
+            : ""
+        }
+      `;
+
+      document.getElementById("btn-toggle-completed-raids")?.addEventListener("click", () => {
+        playClickSound();
+        state.showCompletedRaids = !isExpanded;
+        renderCalendarView();
+      });
+
+      const completedGrid = document.getElementById("completed-raids-grid");
+      if (completedGrid) {
+        bindRaidGridEvents(completedGrid);
+      }
+    }
+  }
+}
+
+function bindRaidGridEvents(containerEl) {
+  bindRaidCardsTilt3D(containerEl);
+
+  containerEl.querySelectorAll("[data-open-raid]").forEach((btn) => {
     btn.addEventListener("click", () => {
       playClickSound();
       state.selectedRaidId = btn.dataset.openRaid;
@@ -1338,14 +1423,14 @@ function renderCalendarView() {
     });
   });
 
-  grid.querySelectorAll("[data-edit-raid]").forEach((btn) => {
+  containerEl.querySelectorAll("[data-edit-raid]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const raid = store.raids.find((r) => r.id === btn.dataset.editRaid);
       if (raid) openRaidModal(raid);
     });
   });
 
-  grid.querySelectorAll("[data-quick-signup]").forEach((btn) => {
+  containerEl.querySelectorAll("[data-quick-signup]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.selectedRaidId = btn.dataset.quickSignup;
       switchTab("raid-room");
@@ -1402,8 +1487,10 @@ function renderRaidCard(raid) {
         )}</strong> (madrugada siguiente)</div>`
       : "";
 
+  const isFinished = raid.status === "completed" || raid.status === "cancelled";
+
   return `
-    <article class="raid-card ${tpl.heroic ? "heroic" : ""} ${raid.status === "locked" ? "locked" : ""}">
+    <article class="raid-card ${tpl.heroic ? "heroic" : ""} ${raid.status === "locked" ? "locked" : ""} ${isFinished ? "finished" : ""}">
       <div>
         <div class="raid-card-top">
           <span class="raid-instance-badge ${tpl.heroic ? "heroic" : ""}">${escapeHtml(tpl.short)} · ${raid.size}J</span>
@@ -1452,8 +1539,8 @@ function renderRaidCard(raid) {
       ${myBanner}
 
       <div class="raid-card-actions">
-        <button class="btn btn-gold btn-sm" data-open-raid="${escapeHtml(raid.id)}" style="flex:1;">
-          ⚔️ Abrir Sala & Apuntarme
+        <button class="btn ${isFinished ? "" : "btn-gold"} btn-sm" data-open-raid="${escapeHtml(raid.id)}" style="flex:1;">
+          ${isFinished ? "👁️ Ver Sala" : "⚔️ Abrir Sala & Apuntarme"}
         </button>
         ${
           store.isStaff()
@@ -1470,7 +1557,10 @@ function renderRaidCard(raid) {
 // ----------------------------------------------------------------------------
 function renderRaidRoomView() {
   const container = document.getElementById("raid-room-container");
-  const raid = store.raids.find((r) => r.id === state.selectedRaidId) || store.raids[0];
+  const raid =
+    store.raids.find((r) => r.id === state.selectedRaidId) ||
+    store.raids.find((r) => r.status !== "completed" && r.status !== "cancelled") ||
+    store.raids[0];
 
   if (!raid) {
     container.innerHTML = `
@@ -1632,12 +1722,22 @@ function renderPlayerSignupBox(raid, signups) {
 
   if (!store.canSignupRaid(raid)) {
     const reason =
-      raid.status !== "open"
+      raid.status === "completed"
+        ? "Esta raid ya ha finalizado. Puedes consultar la composición de banda, sinergias y registros."
+        : raid.status === "cancelled"
+        ? "Esta raid fue cancelada."
+        : raid.status !== "open"
         ? "Las inscripciones están cerradas por un Oficial / Raid Leader."
         : "Necesitas rango de Miembro en el Discord de World of Wanos para apuntarte a esta raid (no admite externos).";
+    const lockTitle =
+      raid.status === "completed"
+        ? "🏁 Raid finalizada"
+        : raid.status === "cancelled"
+        ? "❌ Raid cancelada"
+        : "🔒 Inscripción bloqueada";
     return `
       <div class="signup-box">
-        <div class="signup-box-title"><span>🔒 Inscripción bloqueada</span></div>
+        <div class="signup-box-title"><span>${lockTitle}</span></div>
         <p style="font-size:13px; color:var(--text-muted);">${escapeHtml(reason)}</p>
       </div>
     `;
