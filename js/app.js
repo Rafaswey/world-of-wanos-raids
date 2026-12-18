@@ -316,10 +316,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   await store.init();
   startCountdownLoop();
 
+  const urlParams = new URLSearchParams(window.location.search);
+  const deepRaidId = urlParams.get("raid");
+  const deepReportKey = urlParams.get("report");
+  const hasDeepRaid = Boolean(deepRaidId && store.raids.some((r) => r.id === deepRaidId));
+  if (hasDeepRaid) {
+    state.selectedRaidId = deepRaidId;
+    if (deepReportKey && RAID_REPORT_SLOTS[deepReportKey]) {
+      const slot = RAID_REPORT_SLOTS[deepReportKey];
+      state[slot.stateExpandedKey] = true;
+      state.scrollToReportKey = deepReportKey;
+    }
+    switchTab("raid-room");
+  }
+
   const isOAuthCallback =
     window.location.hash.includes("access_token=") ||
     window.location.search.includes("code=");
-  if (!isOAuthCallback && !localStorage.getItem(TUTORIAL_SEEN_KEY)) {
+  if (!isOAuthCallback && !hasDeepRaid && !localStorage.getItem(TUTORIAL_SEEN_KEY)) {
     setTimeout(() => {
       startTutorial();
     }, 650);
@@ -2206,6 +2220,22 @@ function bindRaidRoomEvents(raid, core) {
         loadCoachReportFileInto(fileRef, bodyEl);
       } else if (detailsEl.open && bodyEl) {
         hydrateCoachReportTimes(bodyEl);
+      }
+    });
+
+    document.getElementById(slot.shareBtnId)?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const shareUrl = buildRaidReportShareUrl(raid.id, slotKey);
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("🔗 Enlace directo copiado para compartir en Discord.");
+      } catch {
+        openModal({
+          title: `🔗 Enlace directo — ${slot.title}`,
+          bodyHtml: `<input class="input" value="${escapeHtml(shareUrl)}" readonly onclick="this.select()" />`,
+          footerHtml: `<button type="button" class="btn btn-gold btn-sm" onclick="document.getElementById('modal-close-btn').click()">Cerrar</button>`
+        });
       }
     });
 
@@ -5716,6 +5746,7 @@ const RAID_REPORT_SLOTS = {
     field: "coach_report",
     detailsId: "raid-coach-report-details",
     editBtnId: "btn-edit-coach-report",
+    shareBtnId: "btn-share-coach-report",
     stateExpandedKey: "coachReportExpanded",
     title: "📋 Informe y Crónica de la Raid",
     modalTitlePrefix: "📋 Informe de Hermandad",
@@ -5734,6 +5765,7 @@ const RAID_REPORT_SLOTS = {
     field: "lore_report",
     detailsId: "raid-lore-report-details",
     editBtnId: "btn-edit-lore-report",
+    shareBtnId: "btn-share-lore-report",
     stateExpandedKey: "loreReportExpanded",
     title: "📖 Crónica Novelesca de la Raid",
     modalTitlePrefix: "📖 Crónica Novelesca",
@@ -5749,6 +5781,15 @@ const RAID_REPORT_SLOTS = {
     variantClass: "lore-variant"
   }
 };
+
+function buildRaidReportShareUrl(raidId, reportKey = "coach") {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("raid", raidId);
+  if (reportKey) url.searchParams.set("report", reportKey);
+  return url.toString();
+}
 
 function renderRaidReportSection(raid, slotKey = "coach") {
   const slot = RAID_REPORT_SLOTS[slotKey];
@@ -5768,6 +5809,12 @@ function renderRaidReportSection(raid, slotKey = "coach") {
   const badgeHtml = rawReport
     ? `<span class="coach-report-badge ready">Disponible</span>`
     : `<span class="coach-report-badge empty">Sin redactar</span>`;
+
+  const shareBtnHtml = rawReport
+    ? `<button type="button" class="btn btn-sm" id="${escapeHtml(
+        slot.shareBtnId
+      )}" title="Copiar enlace directo para Discord">🔗 Enlace</button>`
+    : "";
 
   const editBtnHtml = canManage
     ? `<button type="button" class="btn btn-sm ${rawReport ? "" : "btn-gold"}" id="${escapeHtml(
@@ -5798,6 +5845,7 @@ function renderRaidReportSection(raid, slotKey = "coach") {
           ${badgeHtml}
         </div>
         <div class="coach-report-summary-right">
+          ${shareBtnHtml}
           ${editBtnHtml}
         </div>
       </summary>
