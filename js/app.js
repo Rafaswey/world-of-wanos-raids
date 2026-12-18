@@ -727,6 +727,37 @@ function renderHeaderAuth() {
 
   document.getElementById("btn-sync-discord")?.addEventListener("click", handleManualRoleSync);
   document.getElementById("btn-discord-logout")?.addEventListener("click", () => store.signOut());
+
+  // Saltos de capítulo para reproductores de audiorelato dentro de informes
+  document.addEventListener("click", (e) => {
+    const seekBtn = e.target.closest(".coach-report-body [data-audio-seek]");
+    if (!seekBtn) return;
+    const body = seekBtn.closest(".coach-report-body");
+    const audioEl = body?.querySelector("audio");
+    if (!audioEl) return;
+    e.preventDefault();
+    const targetSec = Number(seekBtn.dataset.audioSeek);
+    if (!Number.isFinite(targetSec) || targetSec < 0) return;
+
+    body.querySelectorAll("[data-audio-seek].is-active").forEach((el) => el.classList.remove("is-active"));
+    seekBtn.classList.add("is-active");
+
+    const startAtTarget = () => {
+      try {
+        audioEl.currentTime = targetSec;
+      } catch {
+        // ignorar si el navegador aún bloquea seek
+      }
+      audioEl.play().catch(() => {});
+    };
+
+    if (audioEl.readyState >= 1) {
+      startAtTarget();
+    } else {
+      audioEl.addEventListener("loadedmetadata", startAtTarget, { once: true });
+      audioEl.load();
+    }
+  });
 }
 
 function bindHeaderUtilityEvents() {
