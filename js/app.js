@@ -16,6 +16,7 @@ const state = {
   selectedDayKey: null,
   selectedRaidId: null,
   showCompletedRaids: false,
+  unlockedFinishedRaids: {},
   raidViewMode: "roles", // 'roles' | 'groups'
   censusSearch: "",
   censusRoleFilter: "all",
@@ -1543,7 +1544,7 @@ function renderRaidCard(raid) {
           ${isFinished ? "👁️ Ver Sala" : "⚔️ Abrir Sala & Apuntarme"}
         </button>
         ${
-          store.isStaff()
+          store.isStaff() && (!isFinished || isRaidAdminUnlocked(raid))
             ? `<button class="btn btn-sm" data-edit-raid="${escapeHtml(raid.id)}" title="Editar raid">✏️</button>`
             : ""
         }
@@ -1555,6 +1556,20 @@ function renderRaidCard(raid) {
 // ----------------------------------------------------------------------------
 // VISTA 2: SALA DE RAID (INSCRIPCIÓN + ROLES + GRUPOS 5x5 + SINERGIAS)
 // ----------------------------------------------------------------------------
+function isRaidArchived(raid) {
+  return Boolean(raid && (raid.status === "completed" || raid.status === "cancelled"));
+}
+
+function isRaidAdminUnlocked(raid) {
+  return Boolean(raid && store.isAdmin() && state.unlockedFinishedRaids[raid.id]);
+}
+
+function canEditRaidNow(raid) {
+  if (!raid) return false;
+  if (isRaidArchived(raid)) return isRaidAdminUnlocked(raid);
+  return store.isStaff();
+}
+
 function renderRaidRoomView() {
   const container = document.getElementById("raid-room-container");
   const raid =
@@ -1602,7 +1617,11 @@ function renderRaidRoomView() {
     )
     .join("");
 
-  const staffControls = store.isStaff()
+  const isArchived = isRaidArchived(raid);
+  const adminUnlocked = isRaidAdminUnlocked(raid);
+  const canEdit = canEditRaidNow(raid);
+
+  const staffControls = canEdit
     ? `
       <select class="select" id="raid-status-select" style="width:auto;">
         <option value="open" ${raid.status === "open" ? "selected" : ""}>🟢 Abierta</option>
@@ -1615,6 +1634,13 @@ function renderRaidRoomView() {
       <button class="btn btn-gold btn-sm" id="btn-recruit-from-census">+ Reclutar del Censo</button>
     `
     : "";
+
+  const adminUnlockBtn =
+    isArchived && store.isAdmin()
+      ? adminUnlocked
+        ? `<button class="btn btn-sm btn-danger" id="btn-toggle-admin-raid-unlock" title="Volver a bloquear edición de esta raid finalizada">🔒 Bloquear edición</button>`
+        : `<button class="btn btn-sm btn-gold" id="btn-toggle-admin-raid-unlock" title="Solo Admin: activar temporalmente los controles de reclutamiento y edición de esta raid finalizada">🔓 Activar edición</button>`
+      : "";
 
   const effectiveLoot = (raid.loot_rules && raid.loot_rules.trim()) || tpl.defaultLoot || "MS > OS";
   const fullRules = typeof getFullLootRulesForRaid === "function" ? getFullLootRulesForRaid(raid) : [];
@@ -1664,14 +1690,23 @@ function renderRaidRoomView() {
         <button class="btn btn-ice btn-sm" id="btn-open-synergies">✨ Sinergias (${syn.requiredCovered}/${syn.requiredCount} esenciales)</button>
         <button class="btn btn-sm" id="btn-copy-discord">📋 Copiar Discord</button>
         ${
-          store.isStaff()
+          canEdit
             ? `<button class="btn btn-discord btn-sm" id="btn-webhook-discord">📣 Anunciar Discord</button>`
             : ""
         }
+        ${adminUnlockBtn}
       </div>
     </div>
 
-    ${renderPlayerSignupBox(raid, signups)}
+    ${
+      isArchived && adminUnlocked
+        ? `<div class="admin-unlock-banner">
+             🔓 <strong>Modo edición Admin activo:</strong> puedes reclutar, mover grupos o ajustar jugadores en esta raid finalizada. Pulsa <strong>🔒 Bloquear edición</strong> cuando termines.
+           </div>`
+        : ""
+    }
+
+    ${renderPlayerSignupBox(raid, signups, adminUnlocked)}
 
     ${renderRaidMrtBanner(raid)}
 
@@ -1710,7 +1745,7 @@ function renderRaidRoomView() {
   bindRaidRoomEvents(raid, core, bench);
 }
 
-function renderPlayerSignupBox(raid, signups) {
+function renderPlayerSignupBox(raid, signups, adminUnlock = false) {
   if (!store.profile) {
     return `
       <div class="signup-box">
@@ -1720,10 +1755,10 @@ function renderPlayerSignupBox(raid, signups) {
     `;
   }
 
-  if (!store.canSignupRaid(raid)) {
+  if (!store.canSignupRaid(raid, adminUnlock)) {
     const reason =
       raid.status === "completed"
-        ? "Esta raid ya ha finalizado. Puedes consultar la composición de banda, sinergias y registros."
+        ? "Esta raid ya ha finalizado y su composición quedó bloqueada tal como se configuró."
         : raid.status === "cancelled"
         ? "Esta raid fue cancelada."
         : raid.status !== "open"
@@ -1891,6 +1926,9 @@ function renderRosterTable(list, raid, roleKey = null, targetCap = 0) {
     return `<div style="padding:18px; text-align:center; color:var(--text-dim); font-size:13px;">Sin jugadores asignados en este bloque.</div>`;
   }
 
+  const archived = isRaidArchived(raid);
+  const canEdit = canEditRaidNow(raid);
+
   const rows = list
     .map((s, idx) => {
       const color = getClassColor(s.class_key);
@@ -1902,8 +1940,8 @@ function renderRosterTable(list, raid, roleKey = null, targetCap = 0) {
         absent: "❌ Ausente"
       }[s.status] || s.status;
 
-      const canModify = store.canModifySignup(s, raid);
-      const staffBtns = store.isStaff()
+      const canModify = archived ? canEdit : store.canModifySignup(s, raid);
+      const staffBtns = canEdit
         ? `
           <select class="select" data-move-group="${escapeHtml(s.id)}" style="width:62px; padding:3px 5px; font-size:11.5px;">
             ${[1, 2, 3, 4, 5].map((g) => `<option value="${g}" ${s.group_number === g ? "selected" : ""}>G${g}</option>`).join("")}
@@ -1951,7 +1989,7 @@ function renderRosterTable(list, raid, roleKey = null, targetCap = 0) {
     .map((slot, idx) => {
       const slotNum = list.length + idx + 1;
       const recColor = getClassColor(slot.classKey);
-      const actionCell = store.isStaff()
+      const actionCell = canEdit
         ? `<button class="btn btn-sm btn-ice"
               data-recruit-hint="${escapeHtml(slot.spec)}"
               data-recruit-role="${escapeHtml(roleKey || "")}"
@@ -1959,7 +1997,7 @@ function renderRosterTable(list, raid, roleKey = null, targetCap = 0) {
               data-recruit-alts="${escapeHtml((slot.altClassKeys || []).join(","))}"
               data-recruit-reason="${escapeHtml(slot.reason || "")}"
               title="Reclutar del censo para este hueco">+ Reclutar</button>`
-        : `<span style="font-size:11.5px; color:var(--text-dim);">Abierto</span>`;
+        : `<span style="font-size:11.5px; color:var(--text-dim);">${archived ? "Sin cubrir" : "Abierto"}</span>`;
 
       return `
         <tr class="roster-empty-slot-row">
@@ -2004,6 +2042,8 @@ function renderRosterTable(list, raid, roleKey = null, targetCap = 0) {
 
 function renderGroups5x5View(raid, core, bench) {
   const numGroups = raid.size === 10 ? 2 : 5;
+  const archived = isRaidArchived(raid);
+  const canEdit = canEditRaidNow(raid);
   const groupsHtml = [];
 
   for (let g = 1; g <= numGroups; g++) {
@@ -2015,8 +2055,8 @@ function renderGroups5x5View(raid, core, bench) {
       const m = members[i];
       if (m) {
         slotsHtml.push(`
-          <div class="group-slot-card ${store.isStaff() ? "draggable" : ""}"
-               ${store.isStaff() ? `draggable="true" data-drag-signup="${escapeHtml(m.id)}"` : ""}>
+          <div class="group-slot-card ${canEdit ? "draggable" : ""}"
+               ${canEdit ? `draggable="true" data-drag-signup="${escapeHtml(m.id)}"` : ""}>
             <div>
               <strong style="color:${getClassColor(m.class_key)}">${escapeHtml(m.char_name)}</strong>
               <span style="display:block; font-size:11px; color:var(--text-muted);">${escapeHtml(m.spec)}</span>
@@ -2024,7 +2064,7 @@ function renderGroups5x5View(raid, core, bench) {
             <div style="display:flex; align-items:center; gap:5px;">
               <span class="gs-badge ${getGsBadgeClass(m.gs, raid.min_gs)}">${formatGsShort(m.gs)}</span>
               ${
-                store.isStaff()
+                canEdit
                   ? `<button class="btn btn-sm" data-toggle-bucket="${escapeHtml(m.id)}" title="Mover a banquillo">⬇️</button>`
                   : ""
               }
@@ -2032,7 +2072,7 @@ function renderGroups5x5View(raid, core, bench) {
           </div>
         `);
       } else {
-        slotsHtml.push(`<div class="group-slot-empty">Hueco libre</div>`);
+        slotsHtml.push(`<div class="group-slot-empty">${archived && !canEdit ? "Sin cubrir" : "Hueco libre"}</div>`);
       }
     }
 
@@ -2051,8 +2091,10 @@ function renderGroups5x5View(raid, core, bench) {
     <div>
       <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
         ${
-          store.isStaff()
+          canEdit
             ? "💡 Como Oficial / Raid Leader, arrastra cualquier jugador entre grupos (G1–G5) para optimizar tótems y auras."
+            : archived
+            ? "🔒 Distribución final de grupos de banda (raid finalizada en modo solo lectura)."
             : "Distribución oficial de grupos de banda (⚡ indica presencia de Chamán en el grupo)."
         }
       </p>
@@ -2090,6 +2132,19 @@ function bindRaidRoomEvents(raid, core) {
   document.getElementById("raid-status-select")?.addEventListener("change", async (e) => {
     await store.saveRaid({ ...raid, status: e.target.value });
     showToast(`Estado de la raid cambiado a ${e.target.value}`);
+  });
+
+  document.getElementById("btn-toggle-admin-raid-unlock")?.addEventListener("click", () => {
+    if (!store.isAdmin()) return;
+    playClickSound();
+    const next = !state.unlockedFinishedRaids[raid.id];
+    state.unlockedFinishedRaids[raid.id] = next;
+    showToast(
+      next
+        ? "🔓 Modo edición Admin activado para esta raid finalizada."
+        : "🔒 Controles de esta raid finalizada bloqueados de nuevo."
+    );
+    renderRaidRoomView();
   });
 
   document.getElementById("btn-open-synergies")?.addEventListener("click", () => openSynergiesModal(raid, core));
@@ -2208,7 +2263,7 @@ function bindRaidRoomEvents(raid, core) {
   });
 
   // Drag & Drop en Grupos 5x5
-  if (store.isStaff()) {
+  if (canEditRaidNow(raid)) {
     let draggedSignupId = null;
     document.querySelectorAll("[data-drag-signup]").forEach((card) => {
       card.addEventListener("dragstart", () => {

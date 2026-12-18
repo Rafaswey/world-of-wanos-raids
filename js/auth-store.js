@@ -344,8 +344,11 @@ class WanosStore {
     return ["admin", "coronel", "officer", "raider", "member"].includes(r);
   }
 
-  canSignupRaid(raid) {
+  canSignupRaid(raid, adminUnlock = false) {
     if (!this.profile) return false;
+    if (raid && (raid.status === "completed" || raid.status === "cancelled")) {
+      return this.isAdmin() && Boolean(adminUnlock);
+    }
     if (this.isStaff()) return true;
     if (!raid || raid.status !== "open") return false;
     return this.isGuildMember() || Boolean(raid.allow_guests);
@@ -371,8 +374,11 @@ class WanosStore {
     return this.isCensusEditor();
   }
 
-  canModifySignup(signup, raid) {
+  canModifySignup(signup, raid, adminUnlock = false) {
     if (!this.profile) return false;
+    if (raid && (raid.status === "completed" || raid.status === "cancelled")) {
+      return this.isAdmin() && Boolean(adminUnlock);
+    }
     if (this.isStaff()) return true;
     return Boolean(raid && raid.status === "open" && signup.profile_id === this.profile.id);
   }
