@@ -2597,17 +2597,20 @@ select.select,
   line-height: 1.62;
 }
 
-.coach-report-box .wr-report {
+.coach-report-box .wr-report,
+.coach-report-box .wr-novel-book {
   width: 100%;
   max-width: 100%;
 }
 
-.coach-report-body .wr-figure img {
+.coach-report-body .wr-figure img,
+.coach-report-body .wr-novel-fig img {
   margin: 0 auto;
   border: 0;
 }
 
-.coach-report-body .wr-hero-media img {
+.coach-report-body .wr-hero-media img,
+.coach-report-body .wr-novel-cover img {
   margin: 0;
   border: 0;
   border-radius: 0;

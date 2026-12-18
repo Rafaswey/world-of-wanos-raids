@@ -48,6 +48,7 @@ Este documento recoge las directivas vivas para redactar el **"Relato novelado"*
 ## 4. Maquetación y Compatibilidad Técnica
 
 * Usar prefijo CSS `.wr-novel-` (sin `@media` anidados, sin `@import`, sin `<script>`, `<iframe>`, `<form>`, `<button>` ni `on*`, y sin `base64`).
-* Tipografía cómoda de lectura (`'Cinzel'` en títulos y capitulares, `'Crimson Pro'` / `'Georgia'` en prosa a `~74ch`, con índice navegable `#cap-*` y espacio generoso para que respire).
+* El contenedor principal (`.wr-novel-book`) debe usar `width: 100%; max-width: 100%;` (sin limitar el ancho exterior a `1000px`, igual que `.wr-report` en `informe.html`), para llenar de lado a lado el desplegable de **Web Raideos**, y **no** incluir botones ni enlaces tipo `← Ir al Informe Técnico`.
+* Tipografía cómoda de lectura (`'Cinzel'` en títulos y capitulares, `'Crimson Pro'` / `'Georgia'` en prosa hasta `~96ch`, con índice navegable `#cap-*` y espacio generoso para que respire).
 * Ilustraciones temáticas en `.webp` (`1200px` máx.) guardadas en `./img/` sin texto ni marcas de agua.
 * **Integración en ficha de raid (`lore_report`):** `@file:informes/<fecha>_<raid>_relato/relato.html`.
