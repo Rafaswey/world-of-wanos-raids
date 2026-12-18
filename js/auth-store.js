@@ -110,6 +110,7 @@ class WanosStore {
       discord_role_ids: [],
       app_role: p.app_role,
       guild_rank_label: p.label,
+      is_maintainer: p.mode === "officer_admin",
       demo_preset: p.mode,
       synced_at: new Date().toISOString()
     };
@@ -329,6 +330,14 @@ class WanosStore {
     return this.getAppRole() === "admin";
   }
 
+  isMaintainer() {
+    if (!this.profile) return false;
+    if (!this.isOnlineMode) {
+      return Boolean(this.profile.is_maintainer || this.profile.demo_preset === "officer_admin");
+    }
+    return Boolean(this.profile.is_maintainer);
+  }
+
   isCensusEditor() {
     const r = this.getAppRole();
     return r === "admin" || r === "coronel";
@@ -347,7 +356,7 @@ class WanosStore {
   canSignupRaid(raid, adminUnlock = false) {
     if (!this.profile) return false;
     if (raid && (raid.status === "completed" || raid.status === "cancelled")) {
-      return this.isAdmin() && Boolean(adminUnlock);
+      return this.isMaintainer() && Boolean(adminUnlock);
     }
     if (this.isStaff()) return true;
     if (!raid || raid.status !== "open") return false;
@@ -377,7 +386,7 @@ class WanosStore {
   canModifySignup(signup, raid, adminUnlock = false) {
     if (!this.profile) return false;
     if (raid && (raid.status === "completed" || raid.status === "cancelled")) {
-      return this.isAdmin() && Boolean(adminUnlock);
+      return this.isMaintainer() && Boolean(adminUnlock);
     }
     if (this.isStaff()) return true;
     return Boolean(raid && raid.status === "open" && signup.profile_id === this.profile.id);
@@ -535,7 +544,7 @@ class WanosStore {
     if (affectedChars.length === 0) return;
 
     const authorized =
-      this.isAdmin() ||
+      this.isMaintainer() ||
       (this.isGuildMember() &&
         this.profile &&
         affectedChars.every((c) => c.owner_profile_id === this.profile.id));

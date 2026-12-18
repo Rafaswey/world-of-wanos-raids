@@ -159,6 +159,7 @@ Deno.serve(async (req: Request) => {
           discord_role_ids: roleIds,
           app_role: appRole,
           guild_rank_label: rankLabel,
+          is_maintainer: isMaintainer,
           synced_at: new Date().toISOString(),
         },
         { onConflict: "id" }

@@ -16,6 +16,7 @@ create table if not exists public.profiles (
   discord_role_ids jsonb not null default '[]'::jsonb,
   app_role text not null default 'guest' check (app_role in ('admin', 'coronel', 'officer', 'raider', 'member', 'guest')),
   guild_rank_label text not null default 'Externo',
+  is_maintainer boolean not null default false,
   synced_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -222,7 +223,8 @@ as $$
   select public.current_app_role() in ('admin', 'coronel', 'officer', 'raider', 'member');
 $$;
 
--- Actualizar constraints si las tablas ya existían previamente
+-- Actualizar constraints y columnas si las tablas ya existían previamente
+alter table public.profiles add column if not exists is_maintainer boolean not null default false;
 alter table public.profiles drop constraint if exists profiles_app_role_check;
 alter table public.profiles add constraint profiles_app_role_check
   check (app_role in ('admin', 'coronel', 'officer', 'raider', 'member', 'guest'));

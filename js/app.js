@@ -1561,7 +1561,7 @@ function isRaidArchived(raid) {
 }
 
 function isRaidAdminUnlocked(raid) {
-  return Boolean(raid && store.isAdmin() && state.unlockedFinishedRaids[raid.id]);
+  return Boolean(raid && store.isMaintainer() && state.unlockedFinishedRaids[raid.id]);
 }
 
 function canEditRaidNow(raid) {
@@ -1636,10 +1636,10 @@ function renderRaidRoomView() {
     : "";
 
   const adminUnlockBtn =
-    isArchived && store.isAdmin()
+    isArchived && store.isMaintainer()
       ? adminUnlocked
         ? `<button class="btn btn-sm btn-danger" id="btn-toggle-admin-raid-unlock" title="Volver a bloquear edición de esta raid finalizada">🔒 Bloquear edición</button>`
-        : `<button class="btn btn-sm btn-gold" id="btn-toggle-admin-raid-unlock" title="Solo Admin: activar temporalmente los controles de reclutamiento y edición de esta raid finalizada">🔓 Activar edición</button>`
+        : `<button class="btn btn-sm btn-gold" id="btn-toggle-admin-raid-unlock" title="Exclusivo del creador/mantenedor: activar temporalmente los controles de reclutamiento y edición de esta raid finalizada">🔓 Activar edición</button>`
       : "";
 
   const effectiveLoot = (raid.loot_rules && raid.loot_rules.trim()) || tpl.defaultLoot || "MS > OS";
@@ -2135,13 +2135,13 @@ function bindRaidRoomEvents(raid, core) {
   });
 
   document.getElementById("btn-toggle-admin-raid-unlock")?.addEventListener("click", () => {
-    if (!store.isAdmin()) return;
+    if (!store.isMaintainer()) return;
     playClickSound();
     const next = !state.unlockedFinishedRaids[raid.id];
     state.unlockedFinishedRaids[raid.id] = next;
     showToast(
       next
-        ? "🔓 Modo edición Admin activado para esta raid finalizada."
+        ? "🔓 Modo edición activado para esta raid finalizada."
         : "🔒 Controles de esta raid finalizada bloqueados de nuevo."
     );
     renderRaidRoomView();
@@ -2429,7 +2429,7 @@ function getFilteredCensusCardsHtml() {
           : "";
 
         const canRenamePlayer =
-          store.isAdmin() || (isMine && store.isGuildMember());
+          store.isMaintainer() || (isMine && store.isGuildMember());
         const renamePlayerBtn = canRenamePlayer
           ? `<button class="btn btn-sm" data-rename-player-key="${escapeHtml(
               orderedChars.map((c) => c.id).join(",")
