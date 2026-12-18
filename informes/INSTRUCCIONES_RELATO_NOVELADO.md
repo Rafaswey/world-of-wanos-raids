@@ -22,7 +22,7 @@ Este documento recoge las directivas vivas para redactar el **"Relato novelado"*
 
 1. **Estilo Tolkien + Humor de Taberna (Cero Cuarta Pared):**
    - Narración épica, solemne y aventurera cuando toca el drama, alternando con humor vivo y camaradería cuando surgen bromas reales entre los jugadores.
-   - **Prohibido usar términos del mundo real o de interfaz:** nada de `PC`, `cable`, `ratón`, `lag`, `Discord`, `GS`, `DPS`, `HPS`, `ilvl`, `wipe`, `pull`, `buff`, `macro` ni `master loot`.
+   - **Prohibido usar términos del mundo real o de interfaz:** nada de `PC`, `cable`, `ratón`, `lag`, `Discord`, `GS`, `DPS`, `HPS`, `ilvl`, `wipe`, `pull`, `buff`, `macro`, `master loot` ni `dados` / `/dados` (para el reparto aleatorio usar expresiones como **«el juego del azar»** o *«aspirantes»*, que mantienen la ambientación y siguen siendo compatibles si se menciona la cifra obtenida).
    - Todo incidente real (caídas de conexión, errores de clic, piezas de equipo viejas, discusiones o chistes) se **traduce e integra dentro de Azeroth**: vértigos helados, brumas etéreas, un lince travieso oculto entre túnicas, viejos guanteletes gastados o pullas de taberna medievalizadas conservando la gracia y la anécdota.
 2. **Transmisión Orgánica de los Datos Reales:**
    - No incrustar tablas ni cifras frías de DPS/HPS; narrar las proezas dentro de la acción (quién abrió paso, qué hechizo o flecha dio el golpe de gracia, quién salvó a un compañero al borde del abismo, quién acumuló cada trofeo en el epílogo).
