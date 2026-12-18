@@ -652,7 +652,7 @@ function renderHeaderAuth() {
   }
 
   const displayName = escapeHtml(
-    profile?.discord_global_name || profile?.discord_username || "Aventurero"
+    profile?.discord_username || profile?.discord_global_name || "Aventurero"
   );
   const avatarHtml = profile?.avatar_url
     ? `<img class="user-avatar" src="${escapeHtml(profile.avatar_url)}" alt="${displayName}" />`
@@ -2428,6 +2428,16 @@ function getFilteredCensusCardsHtml() {
           `
           : "";
 
+        const canRenamePlayer =
+          store.isCensusEditor() || (isMine && store.isGuildMember());
+        const renamePlayerBtn = canRenamePlayer
+          ? `<button class="btn btn-sm" data-rename-player-key="${escapeHtml(
+              orderedChars.map((c) => c.id).join(",")
+            )}" data-rename-current="${escapeHtml(
+              playerName
+            )}" title="Cambiar nombre visible de la ficha">✏️</button>`
+          : "";
+
         const deletePlayerBtn = isAdmin
           ? `<button class="btn btn-sm btn-danger" data-delete-player="${escapeHtml(playerName)}" title="Eliminar ficha completa del censo">🗑️</button>`
           : "";
@@ -2446,6 +2456,7 @@ function getFilteredCensusCardsHtml() {
               </div>
               <div style="display:flex; align-items:center; gap:4px;">
                 ${cardMoveControls}
+                ${renamePlayerBtn}
                 ${deletePlayerBtn}
               </div>
             </div>
@@ -2472,6 +2483,14 @@ function bindCensusCardActions(root) {
       if (!window.confirm(`¿Eliminar al personaje "${ch.char_name}" (${ch.player_name}) del censo?`)) return;
       await store.deleteCharacter(ch.id);
       showToast(`PJ ${ch.char_name} eliminado del censo.`);
+    });
+  });
+
+  root.querySelectorAll("[data-rename-player-key]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const charIds = (btn.dataset.renamePlayerKey || "").split(",").filter(Boolean);
+      const currentName = btn.dataset.renameCurrent || "";
+      if (charIds.length) openRenamePlayerModal(charIds, currentName);
     });
   });
 
@@ -3315,13 +3334,49 @@ function openRaidModal(existingRaid, presetDateIso = null) {
   });
 }
 
+function openRenamePlayerModal(charIds, currentName) {
+  openModal({
+    title: "✏️ Renombrar Ficha de Jugador",
+    bodyHtml: `
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+        Actualiza el nombre visible de esta ficha en <strong>${charIds.length}</strong> personaje${charIds.length === 1 ? "" : "s"} del censo y sus inscripciones activas (ideal si cambió su nick en Discord).
+      </p>
+      <div class="form-group">
+        <label>Nuevo nombre de jugador</label>
+        <input class="input" type="text" id="m-rename-player-input" value="${escapeHtml(currentName)}" maxlength="40" placeholder="Ej. PAOLON" />
+      </div>
+    `,
+    footerHtml: `
+      <button class="btn btn-sm" id="m-rename-cancel">Cancelar</button>
+      <button class="btn btn-gold btn-sm" id="m-rename-save">💾 Guardar Nombre</button>
+    `
+  });
+
+  document.getElementById("m-rename-cancel")?.addEventListener("click", closeModal);
+  const inputEl = document.getElementById("m-rename-player-input");
+  inputEl?.focus();
+  inputEl?.select();
+
+  document.getElementById("m-rename-save")?.addEventListener("click", async () => {
+    const newName = (inputEl?.value || "").trim();
+    if (!newName) return showToast("Escribe un nombre válido.", true);
+    try {
+      await store.renamePlayerCluster(charIds, newName);
+      closeModal();
+      showToast(`Ficha renombrada a "${newName}".`);
+    } catch (err) {
+      showToast(`Error renombrando ficha: ${err.message}`, true);
+    }
+  });
+}
+
 function openCharModal(existingChar) {
   const myOwnedChars = store.profile
     ? store.characters.filter((c) => c.owner_profile_id === store.profile.id)
     : [];
   const defaultOwnerName = myOwnedChars.length
     ? getClusterDisplayName(myOwnedChars)
-    : store.profile?.discord_global_name || "Aventurero";
+    : store.profile?.discord_username || store.profile?.discord_global_name || "Aventurero";
 
   const ch = existingChar || {
     player_name: defaultOwnerName,
@@ -4148,7 +4203,7 @@ const TUTORIAL_STEPS = [
     title: "💬 Entra con tu cuenta de Discord",
     desc: () => {
       const loggedIn = store.isOnlineMode ? Boolean(store.user) : Boolean(store.profile);
-      const name = store.profile?.discord_global_name || store.profile?.discord_username || "tu cuenta";
+      const name = store.profile?.discord_username || store.profile?.discord_global_name || "tu cuenta";
       const rank = store.profile?.guild_rank_label || "";
       const statusChip = loggedIn && store.user
         ? `<div class="tutorial-status-chip">✅ Sesión iniciada como ${escapeHtml(name)}${rank ? ` (${escapeHtml(rank)})` : ""}</div>`

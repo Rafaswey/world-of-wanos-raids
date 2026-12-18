@@ -78,6 +78,14 @@ Deno.serve(async (req: Request) => {
     let guildMember = false;
     let roleIds: string[] = [];
     let memberNick: string | null = null;
+    let memberUserGlobalName: string | null = null;
+    let memberUserUsername: string | null = null;
+
+    const { data: existingProfile } = await adminClient
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
 
     let discordRes: Response | null = null;
     if (providerToken) {
@@ -97,18 +105,13 @@ Deno.serve(async (req: Request) => {
       guildMember = true;
       roleIds = Array.isArray(memberData.roles) ? memberData.roles : [];
       memberNick = memberData.nick ?? null;
+      memberUserGlobalName = memberData.user?.global_name ?? null;
+      memberUserUsername = memberData.user?.username ?? null;
     } else if (discordRes && discordRes.status === 404) {
       guildMember = false;
       roleIds = [];
-    } else if (!discordRes) {
-      const { data: existingProfile } = await adminClient
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
-      if (existingProfile) {
-        return jsonResponse({ profile: existingProfile, skipped: true });
-      }
+    } else if (!discordRes && existingProfile) {
+      return jsonResponse({ profile: existingProfile, skipped: true });
     }
 
     const { data: mappings } = await adminClient
@@ -140,14 +143,17 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    const latestGlobalName = memberUserGlobalName || discordGlobalName || discordUsername;
+    const latestServerName = memberNick || memberUserGlobalName || discordGlobalName || memberUserUsername || discordUsername;
+
     const { data: updatedProfile, error: upsertError } = await adminClient
       .from("profiles")
       .upsert(
         {
           id: user.id,
           discord_id: discordId ?? null,
-          discord_username: memberNick || discordUsername,
-          discord_global_name: discordGlobalName,
+          discord_username: latestServerName,
+          discord_global_name: latestGlobalName,
           avatar_url: avatarUrl,
           guild_member: guildMember || isMaintainer,
           discord_role_ids: roleIds,
@@ -164,7 +170,48 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: upsertError.message }, 500);
     }
 
-    return jsonResponse({ profile: updatedProfile, synced: true });
+    // Si cambió su nick/nombre en Discord respecto al perfil anterior, sincronizar fichas vinculadas
+    let renamedChars = 0;
+    const candidateOldNames = new Set(
+      [
+        existingProfile?.discord_username,
+        existingProfile?.discord_global_name,
+        discordUsername,
+        discordGlobalName,
+        "Aventurero",
+        "",
+      ]
+        .filter((s): s is string => typeof s === "string")
+        .map((s) => s.trim().toLowerCase())
+    );
+    candidateOldNames.delete(latestServerName.trim().toLowerCase());
+
+    if (latestServerName && candidateOldNames.size > 0) {
+      const { data: ownedChars } = await adminClient
+        .from("characters")
+        .select("id, player_name")
+        .eq("owner_profile_id", user.id);
+
+      const idsToRename = (ownedChars ?? [])
+        .filter((c) => candidateOldNames.has((c.player_name ?? "").trim().toLowerCase()))
+        .map((c) => c.id);
+
+      if (idsToRename.length > 0) {
+        await adminClient
+          .from("characters")
+          .update({ player_name: latestServerName })
+          .in("id", idsToRename);
+
+        await adminClient
+          .from("raid_signups")
+          .update({ player_name: latestServerName })
+          .in("character_id", idsToRename);
+
+        renamedChars = idsToRename.length;
+      }
+    }
+
+    return jsonResponse({ profile: updatedProfile, synced: true, renamedChars });
   } catch (err) {
     return jsonResponse({ error: String(err) }, 500);
   }

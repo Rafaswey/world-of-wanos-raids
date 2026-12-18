@@ -526,6 +526,61 @@ class WanosStore {
     }
   }
 
+  async renamePlayerCluster(charIds, newPlayerName) {
+    const cleanName = String(newPlayerName || "").trim();
+    if (!cleanName || !Array.isArray(charIds) || charIds.length === 0) return;
+
+    const idSet = new Set(charIds);
+    const affectedChars = this.characters.filter((c) => idSet.has(c.id));
+    if (affectedChars.length === 0) return;
+
+    const authorized =
+      this.isCensusEditor() ||
+      (this.isGuildMember() &&
+        this.profile &&
+        affectedChars.every((c) => c.owner_profile_id === this.profile.id));
+    if (!authorized) {
+      throw new Error("No tienes permiso para renombrar esta ficha.");
+    }
+
+    if (this.isOnlineMode) {
+      const { error: charErr } = await this.sb
+        .from("characters")
+        .update({ player_name: cleanName })
+        .in("id", charIds);
+      if (charErr) throw charErr;
+
+      // Sincronizar también el nombre de jugador en inscripciones activas si procede
+      const activeRaidIds = new Set(
+        this.raids
+          .filter((r) => r.status !== "completed" && r.status !== "cancelled")
+          .map((r) => r.id)
+      );
+      const signupIdsToUpdate = this.signups
+        .filter((s) => idSet.has(s.character_id) && activeRaidIds.has(s.raid_id))
+        .map((s) => s.id);
+      if (
+        signupIdsToUpdate.length > 0 &&
+        (this.isStaff() || affectedChars.every((c) => c.owner_profile_id === this.profile?.id))
+      ) {
+        await this.sb
+          .from("raid_signups")
+          .update({ player_name: cleanName })
+          .in("id", signupIdsToUpdate);
+      }
+      await this.refreshAllOnline();
+    } else {
+      this.characters = this.characters.map((c) =>
+        idSet.has(c.id) ? { ...c, player_name: cleanName } : c
+      );
+      this.signups = this.signups.map((s) =>
+        idSet.has(s.character_id) ? { ...s, player_name: cleanName } : s
+      );
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
   async deletePlayerGroup(playerName) {
     const targets = this.characters.filter((c) => c.player_name === playerName);
     if (targets.length === 0) return;
@@ -741,7 +796,7 @@ class WanosStore {
       id: `claim_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       requester_profile_id: this.profile.id,
       requester_discord_name:
-        this.profile.discord_global_name || this.profile.discord_username || "Miembro",
+        this.profile.discord_username || this.profile.discord_global_name || "Miembro",
       requester_avatar_url: this.profile.avatar_url || null,
       player_name: playerName,
       status: "pending"
