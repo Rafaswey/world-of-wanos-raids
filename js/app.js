@@ -5316,11 +5316,18 @@ function sanitizeCoachHtml(rawHtml) {
             continue;
           }
           if (name === "href" || name === "src") {
-            if (/^(javascript|vbscript|data:\s*text\/html)/i.test(val)) {
+            const unsafeScheme = /^(javascript|vbscript|file):/i.test(val);
+            const unsafeData =
+              /^data:/i.test(val) &&
+              !(name === "src" && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(val));
+            if (unsafeScheme || unsafeData) {
               el.removeAttribute(attr.name);
               continue;
             }
           }
+        }
+        if (tag === "IMG" && el.getAttribute("src")) {
+          el.setAttribute("loading", "lazy");
         }
         if (tag === "A" && el.getAttribute("href")) {
           el.setAttribute("target", "_blank");
@@ -5357,6 +5364,10 @@ function sanitizeCoachHtml(rawHtml) {
 function renderInlineMarkdown(text) {
   let out = escapeHtml(text);
   out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+  out = out.replace(
+    /!\[([^\]]*)\]\(((?:https?:\/\/|data:image\/(?:png|jpe?g|gif|webp);base64,)[^\s)]+)\)/g,
+    `<img src="$2" alt="$1" loading="lazy" />`
+  );
   out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, `<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>`);
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/__([^_]+)__/g, "<strong>$1</strong>");

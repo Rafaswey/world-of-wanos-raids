@@ -2639,6 +2639,19 @@ select.select,
   text-decoration: underline;
 }
 
+.coach-report-body img,
+.coach-report-body svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.coach-report-body img {
+  display: block;
+  margin: 10px 0;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
 .coach-table-scroll {
   overflow-x: auto;
   margin: 10px 0 14px;
