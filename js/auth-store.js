@@ -417,6 +417,28 @@ class WanosStore {
     return payload;
   }
 
+  async saveRaidCoachReport(raidId, reportContent) {
+    if (!this.isMaintainer()) {
+      throw new Error("Solo el mantenedor puede guardar o editar el informe post-raid.");
+    }
+    const clean = String(reportContent || "").trim();
+    if (this.isOnlineMode) {
+      const { error } = await this.sb
+        .from("raids")
+        .update({ coach_report: clean })
+        .eq("id", raidId);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      const idx = this.raids.findIndex((r) => r.id === raidId);
+      if (idx >= 0) {
+        this.raids[idx] = { ...this.raids[idx], coach_report: clean };
+      }
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
   async deleteRaid(raidId) {
     if (this.isOnlineMode) {
       const { error } = await this.sb.from("raids").delete().eq("id", raidId);

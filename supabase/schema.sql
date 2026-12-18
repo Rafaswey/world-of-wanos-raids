@@ -72,6 +72,7 @@ create table if not exists public.raids (
   min_gs integer not null default 5400,
   loot_rules text not null default 'SR > MS > OS · Prioridad Core',
   description text not null default '',
+  coach_report text not null default '',
   status text not null default 'open' check (status in ('open', 'locked', 'completed', 'cancelled')),
   allow_guests boolean not null default false,
   slots_config jsonb not null default '{"tank": 2, "healer": 5, "ranged": 9, "melee": 9}'::jsonb,
@@ -225,6 +226,7 @@ $$;
 
 -- Actualizar constraints y columnas si las tablas ya existían previamente
 alter table public.profiles add column if not exists is_maintainer boolean not null default false;
+alter table public.raids add column if not exists coach_report text not null default '';
 alter table public.profiles drop constraint if exists profiles_app_role_check;
 alter table public.profiles add constraint profiles_app_role_check
   check (app_role in ('admin', 'coronel', 'officer', 'raider', 'member', 'guest'));

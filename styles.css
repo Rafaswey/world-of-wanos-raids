@@ -2471,3 +2471,212 @@ select.select,
   flex-direction: column;
   gap: 10px;
 }
+
+/* ==========================================================================
+   INFORME POST-RAID (DESPLEGABLE AL FINAL DE LA SALA)
+   ========================================================================== */
+
+.coach-report-box {
+  margin-top: 22px;
+  background: linear-gradient(165deg, var(--bg-card) 0%, #090e19 100%);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-top: 3px solid var(--ice);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.coach-report-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(15, 23, 42, 0.65);
+  transition: background 0.18s ease;
+}
+
+.coach-report-summary::-webkit-details-marker {
+  display: none;
+}
+
+.coach-report-summary:hover {
+  background: rgba(30, 41, 59, 0.78);
+}
+
+.coach-report-summary-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.coach-report-summary-left::before {
+  content: "▸";
+  color: var(--ice);
+  font-size: 14px;
+  transition: transform 0.18s ease;
+}
+
+.coach-report-box[open] .coach-report-summary-left::before {
+  transform: rotate(90deg);
+}
+
+.coach-report-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+
+.coach-report-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.coach-report-badge.ready {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.coach-report-badge.empty {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.coach-report-summary-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.coach-report-body {
+  padding: 18px 20px;
+  border-top: 1px solid rgba(56, 189, 248, 0.18);
+  color: var(--text-main);
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+.coach-report-body h1,
+.coach-report-body h2,
+.coach-report-body h3,
+.coach-report-body h4 {
+  font-family: 'Cinzel', Georgia, serif;
+  color: var(--gold);
+  margin: 16px 0 8px;
+  line-height: 1.3;
+}
+
+.coach-report-body h1:first-child,
+.coach-report-body h2:first-child,
+.coach-report-body h3:first-child {
+  margin-top: 0;
+}
+
+.coach-report-body h1 { font-size: 1.3rem; }
+.coach-report-body h2 { font-size: 1.12rem; color: #7dd3fc; }
+.coach-report-body h3 { font-size: 1rem; color: #fde68a; }
+.coach-report-body h4 { font-size: 0.94rem; color: #cbd5e1; }
+
+.coach-report-body p {
+  margin: 0 0 10px;
+}
+
+.coach-report-body ul,
+.coach-report-body ol {
+  margin: 6px 0 12px 20px;
+}
+
+.coach-report-body li {
+  margin-bottom: 4px;
+}
+
+.coach-report-body blockquote {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--gold);
+  background: rgba(255, 209, 0, 0.06);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: #e2e8f0;
+}
+
+.coach-report-body hr {
+  border: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  margin: 14px 0;
+}
+
+.coach-report-body code {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  color: #bae6fd;
+}
+
+.coach-report-body pre {
+  background: #070b14;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  overflow-x: auto;
+  margin: 10px 0;
+}
+
+.coach-report-body a {
+  color: #38bdf8;
+  text-decoration: underline;
+}
+
+.coach-table-scroll {
+  overflow-x: auto;
+  margin: 10px 0 14px;
+}
+
+.coach-report-body table,
+.coach-md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: rgba(10, 15, 26, 0.72);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.coach-report-body th,
+.coach-report-body td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: left;
+}
+
+.coach-report-body th {
+  background: rgba(56, 189, 248, 0.1);
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.coach-report-empty {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  padding: 6px 0;
+}
+
+.coach-modal-preview {
+  max-height: 420px;
+  overflow-y: auto;
+  background: #090e18;
+  border: 1px solid var(--border-ice);
+  border-radius: var(--radius-md);
+}

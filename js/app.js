@@ -16,6 +16,8 @@ const state = {
   selectedDayKey: null,
   selectedRaidId: null,
   showCompletedRaids: false,
+  coachReportExpanded: false,
+  scrollToCoachReport: false,
   unlockedFinishedRaids: {},
   raidViewMode: "roles", // 'roles' | 'groups'
   censusSearch: "",
@@ -1424,6 +1426,16 @@ function bindRaidGridEvents(containerEl) {
     });
   });
 
+  containerEl.querySelectorAll("[data-open-raid-report]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playClickSound();
+      state.selectedRaidId = btn.dataset.openRaidReport;
+      state.coachReportExpanded = true;
+      state.scrollToCoachReport = true;
+      switchTab("raid-room");
+    });
+  });
+
   containerEl.querySelectorAll("[data-edit-raid]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const raid = store.raids.find((r) => r.id === btn.dataset.editRaid);
@@ -1543,6 +1555,11 @@ function renderRaidCard(raid) {
         <button class="btn ${isFinished ? "" : "btn-gold"} btn-sm" data-open-raid="${escapeHtml(raid.id)}" style="flex:1;">
           ${isFinished ? "👁️ Ver Sala" : "⚔️ Abrir Sala & Apuntarme"}
         </button>
+        ${
+          isFinished && (raid.coach_report || "").trim()
+            ? `<button class="btn btn-ice btn-sm" data-open-raid-report="${escapeHtml(raid.id)}" title="Leer informe post-raid">📋 Informe</button>`
+            : ""
+        }
         ${
           store.isStaff() && (!isFinished || isRaidAdminUnlocked(raid))
             ? `<button class="btn btn-sm" data-edit-raid="${escapeHtml(raid.id)}" title="Editar raid">✏️</button>`
@@ -1740,9 +1757,19 @@ function renderRaidRoomView() {
         ? renderGroups5x5View(raid, core, bench)
         : renderRolesTablesView(raid, core, bench, absent)
     }
+
+    ${renderRaidCoachReportSection(raid)}
   `;
 
   bindRaidRoomEvents(raid, core, bench);
+  if (state.scrollToCoachReport) {
+    state.scrollToCoachReport = false;
+    const reportEl = document.getElementById("raid-coach-report-details");
+    if (reportEl) {
+      reportEl.open = true;
+      setTimeout(() => reportEl.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    }
+  }
 }
 
 function renderPlayerSignupBox(raid, signups, adminUnlock = false) {
@@ -2145,6 +2172,21 @@ function bindRaidRoomEvents(raid, core) {
         : "🔒 Controles de esta raid finalizada bloqueados de nuevo."
     );
     renderRaidRoomView();
+  });
+
+  const coachDetailsEl = document.getElementById("raid-coach-report-details");
+  coachDetailsEl?.addEventListener("toggle", () => {
+    state.coachReportExpanded = coachDetailsEl.open;
+  });
+
+  document.getElementById("btn-edit-coach-report")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openCoachReportModal(raid);
+  });
+
+  document.getElementById("btn-empty-coach-add")?.addEventListener("click", () => {
+    openCoachReportModal(raid);
   });
 
   document.getElementById("btn-open-synergies")?.addEventListener("click", () => openSynergiesModal(raid, core));
@@ -4996,6 +5038,9 @@ function renderAttendanceView() {
                 .join("")
             : `<tr><td colspan="3" style="text-align:center; color:var(--text-dim);">Sin botín épico registrado en este log.</td></tr>`;
 
+          const linkedRaid = log.raid_id ? store.raids.find((r) => r.id === log.raid_id) : null;
+          const hasCoachReport = Boolean(linkedRaid && (linkedRaid.coach_report || "").trim());
+
           return `
             <details class="log-card" ${logIdx === 0 ? "open" : ""}>
               <summary>
@@ -5012,6 +5057,13 @@ function renderAttendanceView() {
                   </span>
                 </div>
                 <div style="display:flex; gap:6px; align-items:center;">
+                  ${
+                    hasCoachReport
+                      ? `<button type="button" class="btn btn-ice btn-sm" data-att-open-report="${escapeHtml(
+                          linkedRaid.id
+                        )}" title="Leer informe post-raid en la Sala">📋 Informe</button>`
+                      : ""
+                  }
                   ${
                     store.isStaff()
                       ? `<button type="button" class="btn btn-danger btn-sm" data-delete-log="${escapeHtml(
@@ -5166,6 +5218,18 @@ function renderAttendanceView() {
     });
   });
 
+  container.querySelectorAll("[data-att-open-report]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      playClickSound();
+      state.selectedRaidId = btn.dataset.attOpenReport;
+      state.coachReportExpanded = true;
+      state.scrollToCoachReport = true;
+      switchTab("raid-room");
+    });
+  });
+
   container.querySelectorAll("[data-delete-log]").forEach((btn) => {
     btn.addEventListener("click", async (e) => {
       e.preventDefault();
@@ -5178,5 +5242,409 @@ function renderAttendanceView() {
         showToast(`Error al eliminar: ${err.message}`, true);
       }
     });
+  });
+}
+
+// ----------------------------------------------------------------------------
+// INFORME POST-RAID (MARKDOWN + HTML SANITIZADO INTEGRADO EN LA WEB)
+// ----------------------------------------------------------------------------
+function scopeCoachCss(cssText) {
+  const safeCss = String(cssText || "")
+    .replace(/@import[^;]*;?/gi, "")
+    .replace(/expression\s*\(/gi, "invalid(");
+
+  // Encapsular selectores normales dentro de .coach-report-body sin romper @media/@keyframes
+  return safeCss.replace(/(^|[}{\n])\s*([^{}@]+)\s*\{/g, (match, prefix, selectorList) => {
+    const trimmed = selectorList.trim();
+    if (!trimmed || /^(from|to|\d+%)$/i.test(trimmed)) return match;
+    const scoped = trimmed
+      .split(",")
+      .map((s) => {
+        const part = s.trim();
+        if (!part) return "";
+        if (/^(\.coach-report-body\b|html\b|body\b|:root\b)/i.test(part)) {
+          return part.replace(/^(html|body|:root)\b/i, ".coach-report-body");
+        }
+        return `.coach-report-body ${part}`;
+      })
+      .filter(Boolean)
+      .join(", ");
+    return `${prefix} ${scoped} {`;
+  });
+}
+
+function sanitizeCoachHtml(rawHtml) {
+  const str = String(rawHtml || "").trim();
+  if (!str) return "";
+
+  const doc = new DOMParser().parseFromString(str, "text/html");
+  const blockedTags = new Set([
+    "SCRIPT",
+    "IFRAME",
+    "OBJECT",
+    "EMBED",
+    "LINK",
+    "META",
+    "BASE",
+    "FORM",
+    "INPUT",
+    "TEXTAREA",
+    "BUTTON",
+    "SELECT"
+  ]);
+
+  const cleanNodeTree = (rootEl) => {
+    const stylesCollected = [];
+    const walk = (node) => {
+      const children = Array.from(node.children || []);
+      for (const el of children) {
+        const tag = el.tagName.toUpperCase();
+        if (tag === "STYLE") {
+          stylesCollected.push(scopeCoachCss(el.textContent || ""));
+          el.remove();
+          continue;
+        }
+        if (blockedTags.has(tag)) {
+          el.remove();
+          continue;
+        }
+        for (const attr of Array.from(el.attributes)) {
+          const name = attr.name.toLowerCase();
+          const val = (attr.value || "").trim();
+          if (name.startsWith("on") || name === "srcdoc") {
+            el.removeAttribute(attr.name);
+            continue;
+          }
+          if (name === "href" || name === "src") {
+            if (/^(javascript|vbscript|data:\s*text\/html)/i.test(val)) {
+              el.removeAttribute(attr.name);
+              continue;
+            }
+          }
+        }
+        if (tag === "A" && el.getAttribute("href")) {
+          el.setAttribute("target", "_blank");
+          el.setAttribute("rel", "noopener noreferrer");
+        }
+        if (tag === "TABLE" && !el.closest(".coach-table-scroll")) {
+          const wrap = doc.createElement("div");
+          wrap.className = "coach-table-scroll";
+          el.parentNode.insertBefore(wrap, el);
+          wrap.appendChild(el);
+        }
+        walk(el);
+      }
+    };
+    walk(rootEl);
+    return {
+      stylesHtml: stylesCollected.length ? `<style>${stylesCollected.join("\n")}</style>` : "",
+      bodyHtml: rootEl.innerHTML
+    };
+  };
+
+  // Si es documento completo, recoger estilos del <head> y contenido de <body>
+  const headStyles = Array.from(doc.head?.querySelectorAll("style") || [])
+    .map((st) => scopeCoachCss(st.textContent || ""))
+    .filter(Boolean);
+  const cleaned = cleanNodeTree(doc.body);
+  const allStyles = [...headStyles, ...(cleaned.stylesHtml ? [cleaned.stylesHtml.replace(/^<style>|<\/style>$/g, "")] : [])]
+    .filter(Boolean)
+    .join("\n");
+
+  return `${allStyles ? `<style>${allStyles}</style>` : ""}${cleaned.bodyHtml}`;
+}
+
+function renderInlineMarkdown(text) {
+  let out = escapeHtml(text);
+  out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, `<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>`);
+  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+  out = out.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>");
+  return out;
+}
+
+function renderMarkdownBasic(mdText) {
+  const lines = String(mdText || "").replace(/\r\n/g, "\n").split("\n");
+  const html = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i += 1;
+      continue;
+    }
+
+    // Bloque de código ```
+    if (trimmed.startsWith("```")) {
+      const codeLines = [];
+      i += 1;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        codeLines.push(escapeHtml(lines[i]));
+        i += 1;
+      }
+      if (i < lines.length) i += 1;
+      html.push(`<pre><code>${codeLines.join("\n")}</code></pre>`);
+      continue;
+    }
+
+    // Línea horizontal
+    if (/^(\-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+      html.push(`<hr />`);
+      i += 1;
+      continue;
+    }
+
+    // Encabezados #..####
+    const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (hMatch) {
+      const level = hMatch[1].length;
+      html.push(`<h${level}>${renderInlineMarkdown(hMatch[2])}</h${level}>`);
+      i += 1;
+      continue;
+    }
+
+    // Citas >
+    if (trimmed.startsWith(">")) {
+      const quoteLines = [];
+      while (i < lines.length && lines[i].trim().startsWith(">")) {
+        quoteLines.push(renderInlineMarkdown(lines[i].trim().replace(/^>\s?/, "")));
+        i += 1;
+      }
+      html.push(`<blockquote>${quoteLines.join("<br />")}</blockquote>`);
+      continue;
+    }
+
+    // Tablas Markdown | col | col |
+    if (
+      trimmed.includes("|") &&
+      i + 1 < lines.length &&
+      /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1].trim())
+    ) {
+      const parseCells = (rowStr) =>
+        rowStr
+          .trim()
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split("|")
+          .map((c) => renderInlineMarkdown(c.trim()));
+
+      const headers = parseCells(lines[i]);
+      i += 2; // saltar header y separador ---
+      const bodyRows = [];
+      while (i < lines.length && lines[i].trim().includes("|")) {
+        bodyRows.push(parseCells(lines[i]));
+        i += 1;
+      }
+      html.push(
+        `<div class="coach-table-scroll"><table class="coach-md-table"><thead><tr>${headers
+          .map((h) => `<th>${h}</th>`)
+          .join("")}</tr></thead><tbody>${bodyRows
+          .map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`)
+          .join("")}</tbody></table></div>`
+      );
+      continue;
+    }
+
+    // Listas no ordenadas (- / * / •)
+    if (/^[-*•]\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+        items.push(`<li>${renderInlineMarkdown(lines[i].trim().replace(/^[-*•]\s+/, ""))}</li>`);
+        i += 1;
+      }
+      html.push(`<ul>${items.join("")}</ul>`);
+      continue;
+    }
+
+    // Listas ordenadas (1. / 2.)
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(`<li>${renderInlineMarkdown(lines[i].trim().replace(/^\d+\.\s+/, ""))}</li>`);
+        i += 1;
+      }
+      html.push(`<ol>${items.join("")}</ol>`);
+      continue;
+    }
+
+    // Párrafo normal
+    const paraLines = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^(#{1,4}\s+|[-*•]\s+|\d+\.\s+|>|```|(\-{3,}|\*{3,})$)/.test(lines[i].trim())
+    ) {
+      paraLines.push(renderInlineMarkdown(lines[i].trim()));
+      i += 1;
+    }
+    html.push(`<p>${paraLines.join("<br />")}</p>`);
+  }
+
+  return html.join("\n");
+}
+
+function renderCoachReportHtml(rawText) {
+  const src = String(rawText || "").trim();
+  if (!src) return "";
+
+  const looksLikeHtml =
+    /<!doctype\s+html/i.test(src) ||
+    /<(html|body|style|div|section|article|table|details|h[1-6]|ul|ol|p|blockquote)\b[^>]*>/i.test(src);
+
+  if (looksLikeHtml) {
+    return sanitizeCoachHtml(src);
+  }
+  return renderMarkdownBasic(src);
+}
+
+function renderRaidCoachReportSection(raid) {
+  const rawReport = (raid?.coach_report || "").trim();
+  const isArchived = isRaidArchived(raid);
+  const canManage = store.isMaintainer();
+
+  if (!rawReport && (!isArchived || !canManage)) {
+    return "";
+  }
+
+  const badgeHtml = rawReport
+    ? `<span class="coach-report-badge ready">Disponible</span>`
+    : `<span class="coach-report-badge empty">Sin redactar</span>`;
+
+  const editBtnHtml = canManage
+    ? `<button type="button" class="btn btn-sm ${rawReport ? "" : "btn-gold"}" id="btn-edit-coach-report" title="Pegar o subir informe Markdown/HTML">${
+        rawReport ? "✏️ Editar Informe" : "➕ Añadir Informe"
+      }</button>`
+    : "";
+
+  const bodyHtml = rawReport
+    ? renderCoachReportHtml(rawReport)
+    : `<div class="coach-report-empty">
+         Todavía no has subido el informe post-raid. Pulsa <strong>➕ Añadir Informe</strong> para pegar el análisis del coach (Markdown o HTML) o cargar un archivo <code>.md</code> / <code>.html</code>.
+       </div>`;
+
+  return `
+    <details class="coach-report-box" id="raid-coach-report-details" ${state.coachReportExpanded ? "open" : ""}>
+      <summary class="coach-report-summary">
+        <div class="coach-report-summary-left">
+          <span class="coach-report-title">📋 Informe y Crónica de la Raid</span>
+          ${badgeHtml}
+        </div>
+        <div class="coach-report-summary-right">
+          ${editBtnHtml}
+        </div>
+      </summary>
+      <div class="coach-report-body">
+        ${bodyHtml}
+      </div>
+    </details>
+  `;
+}
+
+function openCoachReportModal(raid) {
+  if (!store.isMaintainer()) {
+    return showToast("Solo el mantenedor puede editar el informe post-raid.", true);
+  }
+
+  let previewMode = false;
+  const currentVal = raid.coach_report || "";
+
+  openModal({
+    title: `📋 Informe Post-Raid — ${raid.title}`,
+    bodyHtml: `
+      <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
+        Pega el informe generado por tu coach en <strong>Markdown</strong> o en <strong>HTML</strong> (o carga un archivo <code>.md</code>, <code>.html</code>, <code>.txt</code>). Se integrará directamente con el estilo de la web, sin <em>iframes</em>.
+      </p>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <label class="btn btn-sm btn-ice" style="cursor:pointer;">
+            📁 Cargar archivo (.md / .html)
+            <input type="file" id="m-coach-file" accept=".md,.markdown,.html,.htm,.txt" style="display:none;" />
+          </label>
+          <button type="button" class="btn btn-sm" id="m-coach-toggle-preview">👁️ Vista previa</button>
+        </div>
+        ${
+          currentVal.trim()
+            ? `<button type="button" class="btn btn-sm btn-danger" id="m-coach-clear">🗑️ Vaciar informe</button>`
+            : ""
+        }
+      </div>
+      <div id="m-coach-edit-wrap">
+        <textarea class="textarea" id="m-coach-textarea" rows="15" placeholder="# Resumen de la Raid&#10;**Topeos, fallos clave, aciertos...**">${escapeHtml(
+          currentVal
+        )}</textarea>
+      </div>
+      <div id="m-coach-preview-wrap" class="coach-report-body coach-modal-preview hidden"></div>
+    `,
+    footerHtml: `
+      <button type="button" class="btn btn-sm" id="m-coach-cancel">Cancelar</button>
+      <button type="button" class="btn btn-gold btn-sm" id="m-coach-save">💾 Guardar Informe</button>
+    `
+  });
+
+  const textareaEl = document.getElementById("m-coach-textarea");
+  const editWrap = document.getElementById("m-coach-edit-wrap");
+  const previewWrap = document.getElementById("m-coach-preview-wrap");
+  const previewBtn = document.getElementById("m-coach-toggle-preview");
+  const fileInput = document.getElementById("m-coach-file");
+
+  document.getElementById("m-coach-cancel")?.addEventListener("click", closeModal);
+
+  fileInput?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (textareaEl) {
+        textareaEl.value = String(reader.result || "");
+        if (previewMode && previewWrap) {
+          previewWrap.innerHTML = renderCoachReportHtml(textareaEl.value) || "<em>Sin contenido</em>";
+        }
+      }
+      showToast(`Archivo "${file.name}" cargado en el editor.`);
+    };
+    reader.readAsText(file, "UTF-8");
+  });
+
+  previewBtn?.addEventListener("click", () => {
+    previewMode = !previewMode;
+    if (previewMode) {
+      previewWrap.innerHTML =
+        renderCoachReportHtml(textareaEl?.value || "") || "<em style='color:var(--text-dim);'>Nada que previsualizar todavía.</em>";
+      editWrap.classList.add("hidden");
+      previewWrap.classList.remove("hidden");
+      previewBtn.textContent = "✏️ Seguir editando";
+    } else {
+      previewWrap.classList.add("hidden");
+      editWrap.classList.remove("hidden");
+      previewBtn.textContent = "👁️ Vista previa";
+    }
+  });
+
+  document.getElementById("m-coach-clear")?.addEventListener("click", async () => {
+    if (!window.confirm("¿Eliminar el informe de esta raid?")) return;
+    try {
+      await store.saveRaidCoachReport(raid.id, "");
+      state.coachReportExpanded = false;
+      closeModal();
+      showToast("Informe eliminado.");
+    } catch (err) {
+      showToast(`Error: ${err.message}`, true);
+    }
+  });
+
+  document.getElementById("m-coach-save")?.addEventListener("click", async () => {
+    const text = (textareaEl?.value || "").trim();
+    try {
+      await store.saveRaidCoachReport(raid.id, text);
+      state.coachReportExpanded = Boolean(text);
+      closeModal();
+      showToast(text ? "📋 Informe post-raid guardado." : "Informe vaciado.");
+    } catch (err) {
+      showToast(`Error guardando informe: ${err.message}`, true);
+    }
   });
 }
