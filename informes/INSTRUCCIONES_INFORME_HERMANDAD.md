@@ -38,6 +38,7 @@ Este documento define el formato vivo **"informe para hermandad"**, pensado para
 1. **Ilustraciones temáticas (`img/*.webp`):**
    - Generar imágenes estilo fantasía Warcraft WotLK semi-realista coherente con `world_of_wanos_escudo.png` / `assets/banner_hermandad.jpg` (acero oscuro de Corona de Hielo, magia azul hielo `#38bdf8`, oro bruñido `#ffd100`, **cero texto ni marcas de agua dentro de la imagen**).
    - Guardar optimizadas en `.webp` (`ancho máx. 1200px`, `<200 KB` idealmente) dentro de `informes/<fecha>_<raid>/img/` y enlazar con ruta relativa `img/...` (nunca `base64`).
+   - Las **ilustraciones interiores** (`.wr-figure img`) se muestran **enteras (`height: auto`, sin `max-height` ni `object-fit: cover`)** y alineadas al bloque de contenido para no recortar detalles; solo la portada (`.wr-hero-media img`) usa recorte panorámico.
 2. **Gráficas de datos comprensibles:**
    - Priorizar gráficas visuales claras que expliquen la historia de la raid (ej.: evolución de asistencia Wanos vs refuerzos + wipes por jefe, barras Top DPS por clase, comparativa GS vs DPS real en focos de clase).
    - Usar `<svg>` vectorial inline limpio (o `.webp`/`.png` ligeros en `img/`) **sin** `<script>` ni eventos `on*`.
