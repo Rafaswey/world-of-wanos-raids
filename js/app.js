@@ -5418,6 +5418,7 @@ function hydrateCoachReportTimes(rootEl) {
     const endIso = el.getAttribute("data-end") || "";
     const hasEnd = Boolean(endIso && !Number.isNaN(new Date(endIso).getTime()));
     const showMode = el.getAttribute("data-tz-show") || "local";
+    const isLore = el.getAttribute("data-tz-lore") === "1";
 
     const locStart = formatCoachTimeValue(startIso, localTz);
     const svStart = formatCoachTimeValue(startIso, "UTC");
@@ -5430,11 +5431,21 @@ function hydrateCoachReportTimes(rootEl) {
     const svText = hasEnd && svEnd ? `${svStart} – ${svEnd}` : svStart;
     const sameClock = locText === svText;
 
-    el.setAttribute("title", `Hora Local (${abbr}): ${locText} · Hora Server (UTC): ${svText}`);
+    if (isLore) {
+      el.setAttribute("title", `Tu hora (${abbr}): ${locText} · Hora de Azeroth: ${svText}`);
+    } else {
+      el.setAttribute("title", `Hora Local (${abbr}): ${locText} · Hora Server (UTC): ${svText}`);
+    }
     el.setAttribute("data-tz-ready", "1");
 
     if (showMode === "both") {
-      if (localTz === "UTC" || sameClock) {
+      if (isLore) {
+        if (localTz === "UTC" || sameClock) {
+          el.innerHTML = `${escapeHtml(svText)} <span class="wr-tz-sv">(hora de Azeroth)</span>`;
+        } else {
+          el.innerHTML = `${escapeHtml(locText)} ${escapeHtml(abbr)} <span class="wr-tz-sv">(${escapeHtml(svText)} hora de Azeroth)</span>`;
+        }
+      } else if (localTz === "UTC" || sameClock) {
         el.innerHTML = `${escapeHtml(svText)} <span class="wr-tz-sv">SV (UTC)</span>`;
       } else {
         el.innerHTML = `${escapeHtml(locText)} ${escapeHtml(abbr)} <span class="wr-tz-sv">(${escapeHtml(svText)} SV)</span>`;
@@ -5472,7 +5483,14 @@ function hydrateCoachReportTimes(rootEl) {
   rootEl.querySelectorAll("[data-tz-badge]").forEach((el) => {
     const nowIso = new Date().toISOString();
     const abbr = getShortTzAbbr(nowIso, localTz);
-    if (localTz === "UTC") {
+    const isLoreBadge = el.getAttribute("data-tz-badge") === "lore";
+    if (isLoreBadge) {
+      if (localTz === "UTC") {
+        el.textContent = "🕰️ Relato según los relojes de Azeroth";
+      } else {
+        el.textContent = `🕰️ Relato adaptado a tu reloj (${abbr}) · Base: hora de Azeroth`;
+      }
+    } else if (localTz === "UTC") {
       el.textContent = "🕒 Horario en Hora Server (UTC)";
     } else {
       el.textContent = `🕒 Tu hora local (${localTz} · ${abbr}) · Base: Hora Server (UTC)`;

@@ -39,9 +39,9 @@ Este documento recoge las directivas vivas para redactar el **"Relato novelado"*
    - `WaniCoach/data/fleet_snapshot.json` y `MizusRaidTracker.lua`: razas, armas, abalorios, hermandades y raids previas para *flashbacks* reales.
 2. **Fidelidad estricta a las mecánicas del juego (texto e imágenes):**
    - Cuidar que ningún detalle contradiga cómo funciona el encuentro en WotLK 3.3.5a (ej.: en *El Rompecielos* se cruza volando con **mochilas propulsoras**, jamás por puentes de madera; respetar la geometría real de salas como la terraza circular de *Sindragosa*, los portales del *Sueño Esmeralda* en *Valithria* sin cadenas de hierro, los mocos gelatinosos verde/rojo pegados al suelo de *Putricidio*, la anatomía real flotante de *Lord Tuétano* y la plataforma del *Trono Helado*). Siempre que sea posible, pasar capturas reales del juego como referencia visual al generador.
-3. **Horarios neutros en Hora Server (`UTC`) + adaptación local automática:**
-   - Evitar referencias ligadas al reloj español (*«al alba»*, *«de madrugada»*, *«las cuatro de la mañana»*) salvo la hora de convocatoria oficial (`00:00 SV`) o atmósfera de Corona de Hielo.
-   - Escribir todas las horas y rangos de capítulos en **Hora Server (`UTC`)** usando `<time datetime="YYYY-MM-DDTHH:MM:00Z">HH:MM SV</time>` (con `data-end="..."` y `data-tz-show="both"` en encabezados de capítulo, más `<span class="wr-tz-pill" data-tz-badge="1">🕒 Horario en Hora Server (UTC)</span>` en portada) para que `Web Raideos` muestre a cada lector su hora local automáticamente.
+3. **Horarios inmersivos («hora de Azeroth») + adaptación local automática:**
+   - Evitar referencias ligadas al reloj español (*«al alba»*, *«de madrugada»*, *«las cuatro de la mañana»*) y **nunca escribir siglas técnicas como `SV` o `UTC` en la prosa literaria**.
+   - Escribir todas las horas y rangos de capítulos en hora real del servidor (`datetime="YYYY-MM-DDTHH:MM:00Z"`), marcadas con `data-tz-lore="1"` y texto fallback `HH:MM (hora de Azeroth)` (con `data-end="..."` y `data-tz-show="both"` en encabezados de capítulo, más `<span class="wr-tz-pill" data-tz-badge="lore">🕰️ Crónica según la hora de Azeroth</span>` en portada). Así, leído suelto mantiene la inmersión (*hora de Azeroth*) y en `Web Raideos` se adapta automáticamente a la hora local de cada lector sin romper la atmósfera.
 
 ---
 
