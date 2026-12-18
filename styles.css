@@ -2576,6 +2576,13 @@ select.select,
 
 .coach-report-body .wr-figure img {
   margin: 0 auto;
+  border: 0;
+}
+
+.coach-report-body .wr-hero-media img {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .coach-report-body h1,

@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informe para Hermandad · ICC 25N (12/12) · World of Wanos — 2026-12-18</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       INFORME PARA HERMANDAD — WORLD OF WANOS (WotLK 3.3.5a)
+       Diseño espaciado ("que respire"), compatible con inyección nativa en Web Raideos.
+       Sin scripts, sin iframes, sin bloques CSS anidados, prefijo estricto .wr-
+       ========================================================================== */
+    body {
+      margin: 0;
+      padding: 28px 20px 56px;
+      background: #07090f;
+      color: #e6edf7;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wr-report {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+
+    /* HERO PRINCIPAL CON ILUSTRACIÓN */
+    .wr-hero-shell {
+      background: linear-gradient(160deg, #10182b 0%, #090e1a 100%);
+      border: 1px solid #263654;
+      border-top: 3px solid #ffd100;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+    }
+
+    .wr-hero-media {
+      position: relative;
+      background: #05080f;
+      border-bottom: 1px solid rgba(255, 209, 0, 0.22);
+    }
+
+    .wr-hero-media img {
+      width: 100%;
+      max-height: 440px;
+      object-fit: cover;
+      object-position: center 35%;
+      display: block;
+    }
+
+    .wr-hero-body {
+      padding: 28px 32px 30px;
+    }
+
+    .wr-kicker {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+    }
+
+    .wr-title {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffd100;
+      line-height: 1.2;
+    }
+
+    .wr-subtitle {
+      margin: 12px 0 0;
+      font-size: 15px;
+      color: #b6c5d9;
+      max-width: 78ch;
+    }
+
+    /* TARJETAS KPI AIREADAS */
+    .wr-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+    }
+
+    .wr-kpi {
+      background: linear-gradient(160deg, #101829 0%, #0b111e 100%);
+      border: 1px solid #24334f;
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+
+    .wr-kpi-label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8ea3be;
+      font-weight: 700;
+    }
+
+    .wr-kpi-value {
+      display: block;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #f1f5f9;
+      margin-top: 8px;
+      line-height: 1.15;
+    }
+
+    .wr-kpi-sub {
+      display: block;
+      font-size: 12.5px;
+      color: #7c92af;
+      margin-top: 6px;
+    }
+
+    /* BLOQUES DE SECCIÓN CON RESPIRACIÓN */
+    .wr-section {
+      background: linear-gradient(170deg, #0f1626 0%, #0b101c 100%);
+      border: 1px solid #23314d;
+      border-radius: 16px;
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .wr-section-head {
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+      padding-bottom: 14px;
+    }
+
+    .wr-section-tag {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffd100;
+      margin-bottom: 4px;
+    }
+
+    .wr-section-title {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #8be0ff;
+    }
+
+    .wr-lead {
+      margin: 0;
+      font-size: 14.5px;
+      color: #cbd5e1;
+      max-width: 82ch;
+    }
+
+    /* GRIDS INTERNOS */
+    .wr-two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+    }
+
+    .wr-three-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    /* CALLOUTS LIMPIOS */
+    .wr-callout {
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-size: 14px;
+      border: 1px solid #24324d;
+      background: #0a101d;
+    }
+
+    .wr-callout.good {
+      border-left: 4px solid #10b981;
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .wr-callout.warn {
+      border-left: 4px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.07);
+    }
+
+    .wr-callout.ice {
+      border-left: 4px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.07);
+    }
+
+    .wr-callout.bad {
+      border-left: 4px solid #f43f5e;
+      background: rgba(244, 63, 94, 0.07);
+    }
+
+    .wr-callout h4 {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .wr-callout p {
+      margin: 0 0 8px;
+    }
+
+    .wr-callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    .wr-callout ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .wr-callout li {
+      margin-bottom: 7px;
+    }
+
+    .wr-callout li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* FIGURAS E ILUSTRACIONES */
+    .wr-figure {
+      margin: 0;
+      background: #080d17;
+      border: 1px solid #253452;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .wr-figure img {
+      width: 100%;
+      max-height: 410px;
+      object-fit: cover;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .wr-figure figcaption {
+      margin-top: 12px;
+      padding: 0 4px;
+      font-size: 13px;
+      color: #93a7c2;
+    }
+
+    /* CONTENEDOR DE GRÁFICAS SVG VECTORIALES */
+    .wr-chart-box {
+      background: #080d18;
+      border: 1px solid #253553;
+      border-radius: 14px;
+      padding: 20px 22px 16px;
+    }
+
+    .wr-chart-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .wr-chart-sub {
+      margin: 0 0 16px;
+      font-size: 12.5px;
+      color: #8ea3be;
+    }
+
+    .wr-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .wr-svg-wrap svg {
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+      display: block;
+    }
+
+    /* FICHAS INDIVIDUALES (HEALERS / WARRIORS) */
+    .wr-card {
+      background: #0a101d;
+      border: 1px solid #253451;
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wr-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding-bottom: 10px;
+    }
+
+    .wr-card-name {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .wr-card-meta {
+      font-size: 12.5px;
+      color: #8ea3be;
+      margin-top: 2px;
+    }
+
+    .wr-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      white-space: nowrap;
+    }
+
+    .wr-badge.gold {
+      background: rgba(255, 209, 0, 0.14);
+      color: #ffd100;
+      border-color: rgba(255, 209, 0, 0.36);
+    }
+
+    .wr-badge.good {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.34);
+    }
+
+    .wr-badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.34);
+    }
+
+    .wr-badge.bad {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.34);
+    }
+
+    .wr-stat-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .wr-stat-row strong {
+      color: #f8fafc;
+    }
+
+    /* TABLAS ESPACIADAS */
+    .wr-table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid #1f2d47;
+      background: #080d17;
+    }
+
+    .wr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .wr-table th,
+    .wr-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .wr-table th {
+      background: rgba(56, 189, 248, 0.09);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .wr-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .wr-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .wr-bar-bg {
+      width: 100%;
+      min-width: 90px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .wr-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #ffd100);
+    }
+
+    /* DESPLEGABLES LIMPIOS */
+    .wr-details {
+      background: #090f1b;
+      border: 1px solid #24334f;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .wr-details summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wr-details summary:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .wr-details-body {
+      padding: 16px 18px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* CHIPS DE ROSTER */
+    .wr-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .wr-chip {
+      font-size: 12.5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #0e1626;
+      border: 1px solid #293a5a;
+    }
+
+    /* COLORES OFICIALES DE CLASE WOTLK 3.3.5a */
+    .c-dk { color: #c41f3b; font-weight: 700; }
+    .c-druid { color: #ff7d0a; font-weight: 700; }
+    .c-hunter { color: #abd473; font-weight: 700; }
+    .c-mage { color: #69ccf0; font-weight: 700; }
+    .c-paladin { color: #f58cba; font-weight: 700; }
+    .c-priest { color: #ffffff; font-weight: 700; }
+    .c-rogue { color: #fff569; font-weight: 700; }
+    .c-shaman { color: #0070de; font-weight: 700; }
+    .c-warlock { color: #9482c9; font-weight: 700; }
+    .c-warrior { color: #c79c6e; font-weight: 700; }
+
+    .wr-foot {
+      text-align: center;
+      font-size: 12.5px;
+      color: #6f84a1;
+      padding-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wr-report">
+
+    <!-- 1. HERO CON ILUSTRACIÓN DE VICTORIA -->
+    <header class="wr-hero-shell">
+      <div class="wr-hero-media">
+        <img src="img/hero_icc25n.webp" alt="World of Wanos en Ciudadela de la Corona de Hielo 25N" />
+      </div>
+      <div class="wr-hero-body">
+        <span class="wr-kicker">Informe para Hermandad · World of Wanos (UltimoWoW 3.3.5a)</span>
+        <h1 class="wr-title">Ciudadela de la Corona de Hielo 25N — Crónica 12/12</h1>
+        <p class="wr-subtitle">
+          Madrugada del <strong>18 de diciembre de 2026</strong> (<code>02:08 – 05:39</code> server). Noche partida en dos actos: un arranque impecable hasta <strong>Putricidio (9/12 sin wipes)</strong> y una remontada de madrugada con refuerzos para tumbar a <strong>Sindragosa</strong> y <strong>El Rey Exánime</strong>.
+        </p>
+      </div>
+    </header>
+
+    <!-- 2. KPI PRINCIPALES -->
+    <section class="wr-kpi-grid">
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Resultado Final</span>
+        <span class="wr-kpi-value" style="color:#6ee7b7;">12 / 12</span>
+        <span class="wr-kpi-sub">El Rey Exánime derrotado a las 05:39</span>
+      </article>
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Tramo Limpio</span>
+        <span class="wr-kpi-value" style="color:#ffd100;">9 / 12</span>
+        <span class="wr-kpi-sub">De Tuétano a Putricidio con 0 wipes</span>
+      </article>
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Duración Total</span>
+        <span class="wr-kpi-value">3h 31m</span>
+        <span class="wr-kpi-sub">21 pulls de jefe · 9 wipes finales</span>
+      </article>
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Presencia Wanos</span>
+        <span class="wr-kpi-value" style="color:#7dd3fc;">18 → 10</span>
+        <span class="wr-kpi-sub">17 en Tuétano · 10 cerraron LK</span>
+      </article>
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Líderes de la Noche</span>
+        <span class="wr-kpi-value" style="font-size:1.18rem;">Padreamorth &amp; Ryuuguuin</span>
+        <span class="wr-kpi-sub">6.890 DPS · 3.271 HPS de media</span>
+      </article>
+    </section>
+
+    <!-- 3. CRÓNICA Y GRÁFICA DE PULSO -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">01 · Ritmo de la Expedición</span>
+        <h2 class="wr-section-title">De la Autopista Inicial al Muro de la Madrugada</h2>
+      </div>
+
+      <p class="wr-lead">
+        Durante la primera hora y media la banda voló: los cuatro primeros jefes, el Ala de Sangre completa y el Ala de Peste cayeron <strong>al primer intento</strong> entre las <code>02:08</code> y las <code>03:46</code>. A partir de las cuatro de la mañana llegaron las rotaciones por cansancio y la exigencia de mecánicas en <strong>Valithria</strong> y <strong>Sindragosa</strong>, pero los huecos libres se cubrieron rápido y el núcleo que aguantó cerró la estancia completa.
+      </p>
+
+      <div class="wr-chart-box">
+        <h3 class="wr-chart-title">Pulso de la Banda: Núcleo World of Wanos vs. Externos e Intentos por Jefe</h3>
+        <p class="wr-chart-sub">Cada columna muestra la composición de los 25 huecos en los 12 encuentros; los puntos rojos marcan los wipes acumulados en el tramo final.</p>
+        <div class="wr-svg-wrap">
+          <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Evolución de asistencia Wanos vs externos y wipes por jefe">
+            <rect x="0" y="0" width="880" height="300" rx="10" fill="#070c16" />
+            <!-- Líneas guía horizontales -->
+            <line x1="56" y1="40" x2="852" y2="40" stroke="#1b2942" stroke-dasharray="4 4" />
+            <line x1="56" y1="100" x2="852" y2="100" stroke="#1b2942" stroke-dasharray="4 4" />
+            <line x1="56" y1="160" x2="852" y2="160" stroke="#1b2942" stroke-dasharray="4 4" />
+            <line x1="56" y1="220" x2="852" y2="220" stroke="#293d5f" />
+
+            <!-- Eje Y -->
+            <text x="46" y="44" fill="#7f95b2" font-size="11" text-anchor="end">25 PJ</text>
+            <text x="46" y="104" fill="#7f95b2" font-size="11" text-anchor="end">17 PJ</text>
+            <text x="46" y="164" fill="#7f95b2" font-size="11" text-anchor="end">8 PJ</text>
+            <text x="46" y="224" fill="#7f95b2" font-size="11" text-anchor="end">0</text>
+
+            <!-- Leyenda -->
+            <rect x="58" y="12" width="12" height="12" rx="3" fill="#ffd100" />
+            <text x="76" y="22" fill="#e2e8f0" font-size="11.5" font-weight="600">World of Wanos</text>
+            <rect x="200" y="12" width="12" height="12" rx="3" fill="#38bdf8" />
+            <text x="218" y="22" fill="#e2e8f0" font-size="11.5" font-weight="600">Externos / Refuerzos</text>
+            <circle cx="385" cy="18" r="5" fill="#f43f5e" />
+            <text x="396" y="22" fill="#fda4af" font-size="11.5" font-weight="600">Wipes registrados en ese boss</text>
+
+            <!-- Barras por boss (escala: 25 = 180px -> 7.2px por jugador; base y=220) -->
+            <!-- 1 Tuétano: 17W + 7E = 24 -->
+            <rect x="74" y="47.2" width="38" height="50.4" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="74" y="97.6" width="38" height="122.4" rx="3" fill="#ffd100" />
+            <text x="93" y="164" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">17</text>
+            <text x="93" y="238" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Tuétano</text>
+
+            <!-- 2 Lady: 17W + 8E = 25 -->
+            <rect x="139" y="40" width="38" height="57.6" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="139" y="97.6" width="38" height="122.4" rx="3" fill="#ffd100" />
+            <text x="158" y="164" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">17</text>
+            <text x="158" y="238" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Lady</text>
+
+            <!-- 3 Barcos: 16W + 8E = 24 -->
+            <rect x="204" y="47.2" width="38" height="57.6" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="204" y="104.8" width="38" height="115.2" rx="3" fill="#ffd100" />
+            <text x="223" y="168" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">16</text>
+            <text x="223" y="238" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Barcos</text>
+
+            <!-- 4 Libramorte: 16W + 9E = 25 -->
+            <rect x="269" y="40" width="38" height="64.8" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="269" y="104.8" width="38" height="115.2" rx="3" fill="#ffd100" />
+            <text x="288" y="168" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">16</text>
+            <text x="288" y="238" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Libra</text>
+
+            <!-- 5 Valanar: 16W + 9E = 25 -->
+            <rect x="334" y="40" width="38" height="64.8" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="334" y="104.8" width="38" height="115.2" rx="3" fill="#ffd100" />
+            <text x="353" y="168" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">16</text>
+            <text x="353" y="238" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Valanar</text>
+
+            <!-- 6 Reina: 16W + 9E = 25 -->
+            <rect x="399" y="40" width="38" height="64.8" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="399" y="104.8" width="38" height="115.2" rx="3" fill="#ffd100" />
+            <text x="418" y="168" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">16</text>
+            <text x="418" y="238" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Reina</text>
+
+            <!-- 7 Panza: 16W + 9E = 25 -->
+            <rect x="464" y="40" width="38" height="64.8" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="464" y="104.8" width="38" height="115.2" rx="3" fill="#ffd100" />
+            <text x="483" y="168" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">16</text>
+            <text x="483" y="238" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Panza</text>
+
+            <!-- 8 Carapútrea: 16W + 9E = 25 -->
+            <rect x="529" y="40" width="38" height="64.8" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="529" y="104.8" width="38" height="115.2" rx="3" fill="#ffd100" />
+            <text x="548" y="168" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">16</text>
+            <text x="548" y="238" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Cara</text>
+
+            <!-- 9 Putricidio: 16W + 9E = 25 -->
+            <rect x="594" y="40" width="38" height="64.8" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="594" y="104.8" width="38" height="115.2" rx="3" fill="#ffd100" />
+            <text x="613" y="168" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">16</text>
+            <text x="613" y="238" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Putri</text>
+
+            <!-- 10 Valithria Kill: 14W + 9E = 23 (3 wipes) -->
+            <rect x="659" y="54.4" width="38" height="64.8" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="659" y="119.2" width="38" height="100.8" rx="3" fill="#ffd100" />
+            <text x="678" y="174" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">14</text>
+            <rect x="656" y="252" width="44" height="18" rx="9" fill="#4c1322" stroke="#f43f5e" />
+            <text x="678" y="264" fill="#fda4af" font-size="10" font-weight="700" text-anchor="middle">3 wipes</text>
+            <text x="678" y="238" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Valithria</text>
+
+            <!-- 11 Sindragosa Kill: 11W + 12E = 23 (5 wipes) -->
+            <rect x="724" y="54.4" width="38" height="86.4" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="724" y="140.8" width="38" height="79.2" rx="3" fill="#ffd100" />
+            <text x="743" y="185" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">11</text>
+            <rect x="721" y="252" width="44" height="18" rx="9" fill="#4c1322" stroke="#f43f5e" />
+            <text x="743" y="264" fill="#fda4af" font-size="10" font-weight="700" text-anchor="middle">5 wipes</text>
+            <text x="743" y="238" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Sindragosa</text>
+
+            <!-- 12 LK Kill: 10W + 10E = 20 (1 wipe) -->
+            <rect x="789" y="76" width="38" height="72" rx="3" fill="#38bdf8" opacity="0.88" />
+            <rect x="789" y="148" width="38" height="72" rx="3" fill="#ffd100" />
+            <text x="808" y="189" fill="#07090f" font-size="11" font-weight="800" text-anchor="middle">10</text>
+            <rect x="788" y="252" width="40" height="18" rx="9" fill="#4c1322" stroke="#f43f5e" />
+            <text x="808" y="264" fill="#fda4af" font-size="10" font-weight="700" text-anchor="middle">1 wipe</text>
+            <text x="808" y="238" fill="#ffd100" font-size="10.5" font-weight="700" text-anchor="middle">LK 12/12</text>
+
+            <!-- Badge 0 wipes tramo inicial -->
+            <rect x="260" y="252" width="200" height="18" rx="9" fill="#0f2f26" stroke="#10b981" />
+            <text x="360" y="264" fill="#6ee7b7" font-size="10" font-weight="700" text-anchor="middle">9 Jefes de carrerilla · 0 wipes (02:08 – 03:46)</text>
+          </svg>
+        </div>
+      </div>
+
+      <details class="wr-details">
+        <summary>
+          <span>📜 Ver cronología completa de los 21 pulls de jefe (02:08 – 05:39)</span>
+          <span class="wr-badge">21 encuentros</span>
+        </summary>
+        <div class="wr-details-body">
+          <div class="wr-table-wrap">
+            <table class="wr-table">
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Jefe</th>
+                  <th>Resultado</th>
+                  <th class="wr-num">Duración</th>
+                  <th>Top DPS del Pull</th>
+                  <th>Top Heal del Pull</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>02:08</td><td>Lord Tuétano</td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">1755s</td><td><span class="c-druid">Natureferal</span> (1.106)</td><td><span class="c-priest">Ryuuguuin</span> (321)</td></tr>
+                <tr><td>02:40</td><td>Lady Susurramuerte</td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">490s</td><td><span class="c-warrior">Ferxwar</span> (3.781)</td><td><span class="c-priest">Ryuuguuin</span> (873)</td></tr>
+                <tr><td>02:50</td><td>El Rompecielos</td><td><span class="wr-badge good">END</span></td><td class="wr-num">268s</td><td><span class="c-mage">Jhera</span> (6.032)</td><td><span class="c-druid">Tuturut</span> (1.031)</td></tr>
+                <tr><td>02:55</td><td>Libramorte Colmillosauro</td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">349s</td><td><span class="c-warrior">Franchewarr</span> (6.965)</td><td><span class="c-priest">Ryuuguuin</span> (2.036)</td></tr>
+                <tr><td>03:09</td><td>Príncipe Valanar</td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">263s</td><td><span class="c-dk">Nirvea</span> (8.172)</td><td><span class="c-priest">Ryuuguuin</span> (2.596)</td></tr>
+                <tr><td>03:17</td><td>Reina de Sangre Lana'thel</td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">385s</td><td><span class="c-priest">Padreamorth</span> (15.097)</td><td><span class="c-priest">Ryuuguuin</span> (7.624)</td></tr>
+                <tr><td>03:28</td><td>Panzachancro</td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">271s</td><td><span class="c-paladin">Workingman</span> (11.644)</td><td><span class="c-priest">Ryuuguuin</span> (4.045)</td></tr>
+                <tr><td>03:32</td><td>Carapútrea</td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">287s</td><td><span class="c-paladin">Workingman</span> (10.304)</td><td><span class="c-priest">Ryuuguuin</span> (4.273)</td></tr>
+                <tr><td>03:37</td><td>Profesor Putricidio</td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">527s</td><td><span class="c-warrior">Franchewarr</span> (6.852)</td><td><span class="c-priest">Ryuuguuin</span> (4.842)</td></tr>
+                <tr><td>03:53</td><td>Valithria Caminasueños</td><td><span class="wr-badge bad">WIPE</span></td><td class="wr-num">519s</td><td><span class="c-druid">Natureferal</span> (3.175)</td><td><span class="c-paladin">Fernoodle</span> (6.319)</td></tr>
+                <tr><td>04:01</td><td>Valithria Caminasueños</td><td><span class="wr-badge bad">WIPE</span></td><td class="wr-num">36s</td><td><span class="c-warrior">Evelynns</span> (6.348)</td><td><span class="c-druid">Tuturut</span> (17.420)</td></tr>
+                <tr><td>04:02</td><td>Valithria Caminasueños</td><td><span class="wr-badge bad">WIPE</span></td><td class="wr-num">567s</td><td><span class="c-druid">Natureferal</span> (3.209)</td><td><span class="c-shaman">Akemichamo</span> (4.135)</td></tr>
+                <tr><td>04:11</td><td>Valithria Caminasueños</td><td><span class="wr-badge good">END</span></td><td class="wr-num">76s</td><td><span class="c-warrior">Ferxwar</span> (8.697)</td><td><span class="c-shaman">Akemichamo</span> (37.651)</td></tr>
+                <tr><td>04:25</td><td>Sindragosa</td><td><span class="wr-badge bad">WIPE</span></td><td class="wr-num">342s</td><td><span class="c-warrior">Evelynns</span> (6.346)</td><td><span class="c-druid">Tuturut</span> (3.906)</td></tr>
+                <tr><td>04:31</td><td>Sindragosa</td><td><span class="wr-badge bad">WIPE</span></td><td class="wr-num">814s</td><td><span class="c-priest">Padreamorth</span> (5.800)</td><td><span class="c-priest">Ryuuguuin</span> (4.898)</td></tr>
+                <tr><td>04:45</td><td>Sindragosa</td><td><span class="wr-badge bad">WIPE</span></td><td class="wr-num">531s</td><td><span class="c-priest">Padreamorth</span> (409)</td><td><span class="c-druid">Tuturut</span> (451)</td></tr>
+                <tr><td>04:53</td><td>Sindragosa</td><td><span class="wr-badge bad">WIPE</span></td><td class="wr-num">500s</td><td><span class="c-mage">Skydx</span> (7.074)</td><td><span class="c-druid">Elanonimo</span> (3.658)</td></tr>
+                <tr><td>05:02</td><td>Sindragosa</td><td><span class="wr-badge bad">WIPE</span></td><td class="wr-num">445s</td><td><span class="c-mage">Skydx</span> (3.641)</td><td><span class="c-priest">Ryuuguuin</span> (2.248)</td></tr>
+                <tr><td>05:09</td><td>Sindragosa</td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">739s</td><td><span class="c-mage">Skydx</span> (6.014)</td><td><span class="c-paladin">Begginqt</span> (4.584)</td></tr>
+                <tr><td>05:21</td><td>El Rey Exánime</td><td><span class="wr-badge bad">WIPE</span></td><td class="wr-num">888s</td><td><span class="c-mage">Mayestiks</span> (7.962)</td><td><span class="c-paladin">Begginqt</span> (3.567)</td></tr>
+                <tr><td>05:36</td><td>El Rey Exánime</td><td><span class="wr-badge gold">KILL 12/12</span></td><td class="wr-num">204s</td><td><span class="c-mage">Mayestiks</span> (2.997)</td><td><span class="c-druid">Tuturut</span> (45)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 4. EL MURO NOCTURNO Y REFUERZOS -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">02 · Valithria, Sindragosa y Recambios</span>
+        <h2 class="wr-section-title">Dónde se Atascó la Raid y Quién Sostuvo el Remate</h2>
+      </div>
+
+      <figure class="wr-figure">
+        <img src="img/sindragosa_batalla.webp" alt="Combate contra Sindragosa en Corona de Hielo" />
+        <figcaption>La sala de Sindragosa concentró 5 de los 9 wipes de la noche; la entrada puntual de refuerzos permitió rearmar curas y cerrar el 12/12.</figcaption>
+      </figure>
+
+      <div class="wr-two-col">
+        <div class="wr-callout bad">
+          <h4>❄️ Causas reales de los 9 wipes</h4>
+          <ul>
+            <li><strong>Valithria (3 wipes):</strong> muertes tempranas entre <code>16s y 52s</code> por descontrol de aggro sobre <em>Abominación glotona</em> y <em>Zombi virulento</em> antes de que el heal estabilizara portales.</li>
+            <li><strong>Sindragosa (5 wipes):</strong> bajas evitables en los primeros <code>20 segundos</code> del pull por <em>Contragolpe</em>, <em>Frío virulento</em>, <em>Aliento de Escarcha</em> y acumulaciones de <em>Asfixia</em> al colocarse detrás de tumbas.</li>
+            <li><strong>El Rey Exánime (1 wipe largo de 888s):</strong> sirvió para ajustar Profanar y Val'kyr antes del kill definitivo a las <code>05:36</code>.</li>
+          </ul>
+        </div>
+
+        <div class="wr-callout ice">
+          <h4>🛡️ Cómo funcionaron los refuerzos</h4>
+          <p>
+            <strong>Ningún miembro de la hermandad fue desplazado:</strong> los invitados de madrugada entraron únicamente para cubrir los huecos vacíos tras las salidas por hora (<code>04:25 – 05:13</code>).
+          </p>
+          <p>
+            A los tres compañeros externos que aguantaron <strong>de principio a fin</strong> (<span class="c-druid">Natureferal</span>, <span class="c-priest">Ryuuguuin</span> y <span class="c-druid">Tuturut</span>) se sumaron los relevos clave (<span class="c-mage">Skydx</span>, <span class="c-mage">Mayestiks</span>, <span class="c-paladin">Begginqt</span>, <span class="c-druid">Elanonimo</span>, <span class="c-shaman">Akemichamo</span>, <span class="c-hunter">Ginter</span>, <span class="c-paladin">Modeclean</span>, <span class="c-priest">Roochita</span> y <span class="c-shaman">Yamuzza</span>).
+          </p>
+        </div>
+      </div>
+
+      <div class="wr-callout good">
+        <h4>🏅 Los 10 de World of Wanos que cerraron el 12/12 en El Rey Exánime</h4>
+        <p>De los 18 miembros de la hermandad que pasaron por la estancia, estos 10 defendieron la bandera hasta la caída de Arthas (entre paréntesis, su DPS en el pull largo de 888s de LK):</p>
+        <div class="wr-chip-list">
+          <span class="wr-chip"><span class="c-warrior">Ferxwar</span> · 7.693</span>
+          <span class="wr-chip"><span class="c-priest">Padreamorth</span> · 7.001</span>
+          <span class="wr-chip"><span class="c-paladin">Workingman</span> · 6.874</span>
+          <span class="wr-chip"><span class="c-mage">Melaxcula</span> · 6.637</span>
+          <span class="wr-chip"><span class="c-rogue">Micali</span> · 4.717</span>
+          <span class="wr-chip"><span class="c-hunter">Franfranco</span> · 4.267</span>
+          <span class="wr-chip"><span class="c-mage">Frannx</span> · 3.919</span>
+          <span class="wr-chip"><span class="c-warlock">Fuatoven</span> · 3.428</span>
+          <span class="wr-chip"><span class="c-warrior">Evelynns</span> · 2.194*</span>
+          <span class="wr-chip"><span class="c-dk">Cigarielle</span> · 1.521</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TOP DPS Y MESA DE SANACIÓN -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">03 · Rendimiento Global</span>
+        <h2 class="wr-section-title">Cuadro de Honor: Top DPS y Sanación (9 Kills Limpios)</h2>
+      </div>
+
+      <p class="wr-lead">
+        Media ponderada calculada sobre los <strong>9 kills limpios</strong> (Lady, Rompecielos, Libramorte, Valanar, Reina, Panzachancro, Carapútrea, Putricidio y Sindragosa) para reflejar el rendimiento real sin distorsiones de trash largo o fases cortadas.
+      </p>
+
+      <div class="wr-chart-box">
+        <h3 class="wr-chart-title">Top 15 DPS de la Banda — Media Ponderada en 9 Kills Limpios</h3>
+        <p class="wr-chart-sub">Colores oficiales de clase WotLK 3.3.5a. El tramo dorado derecho destaca la marca del boss donde cada jugador alcanzó su pico.</p>
+        <div class="wr-svg-wrap">
+          <svg viewBox="0 0 880 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gráfica horizontal Top 15 DPS ICC 25N">
+            <rect x="0" y="0" width="880" height="430" rx="10" fill="#070c16" />
+            <!-- Líneas de referencia vertical (escala barras x=220..660 => 440px para 7000 DPS => 0.0628px/DPS) -->
+            <line x1="220" y1="22" x2="220" y2="398" stroke="#253654" />
+            <line x1="346" y1="22" x2="346" y2="398" stroke="#18243a" stroke-dasharray="3 3" />
+            <line x1="471" y1="22" x2="471" y2="398" stroke="#18243a" stroke-dasharray="3 3" />
+            <line x1="597" y1="22" x2="597" y2="398" stroke="#18243a" stroke-dasharray="3 3" />
+            <text x="220" y="416" fill="#7f95b2" font-size="10.5" text-anchor="middle">0</text>
+            <text x="346" y="416" fill="#7f95b2" font-size="10.5" text-anchor="middle">2.000 DPS</text>
+            <text x="471" y="416" fill="#7f95b2" font-size="10.5" text-anchor="middle">4.000 DPS</text>
+            <text x="597" y="416" fill="#7f95b2" font-size="10.5" text-anchor="middle">6.000 DPS</text>
+
+            <!-- 1 Padreamorth 6890 -->
+            <text x="16" y="38" fill="#ffd100" font-size="11.5" font-weight="800">#1</text>
+            <text x="42" y="38" fill="#ffffff" font-size="12" font-weight="700">Padreamorth</text>
+            <text x="148" y="38" fill="#ffd100" font-size="10" font-weight="700">WANOS</text>
+            <rect x="220" y="25" width="433" height="16" rx="4" fill="#ffffff" opacity="0.92" />
+            <text x="665" y="37" fill="#e2e8f0" font-size="11.5" font-weight="700">6.890 DPS · Pico 15.097 (Reina)</text>
+
+            <!-- 2 Nirvea 6384 -->
+            <text x="16" y="63" fill="#94a3b8" font-size="11.5" font-weight="700">#2</text>
+            <text x="42" y="63" fill="#c41f3b" font-size="12" font-weight="700">Nirvea</text>
+            <rect x="220" y="50" width="401" height="16" rx="4" fill="#c41f3b" />
+            <text x="633" y="62" fill="#e2e8f0" font-size="11.5" font-weight="700">6.384 DPS · Pico 10.398 (Reina)</text>
+
+            <!-- 3 Evelynns 6356 -->
+            <text x="16" y="88" fill="#ffd100" font-size="11.5" font-weight="800">#3</text>
+            <text x="42" y="88" fill="#c79c6e" font-size="12" font-weight="700">Evelynns</text>
+            <text x="148" y="88" fill="#ffd100" font-size="10" font-weight="700">WANOS</text>
+            <rect x="220" y="75" width="399" height="16" rx="4" fill="#c79c6e" />
+            <text x="631" y="87" fill="#e2e8f0" font-size="11.5" font-weight="700">6.356 DPS · Pico 14.517 (Reina)</text>
+
+            <!-- 4 Workingman 6190 -->
+            <text x="16" y="113" fill="#ffd100" font-size="11.5" font-weight="800">#4</text>
+            <text x="42" y="113" fill="#f58cba" font-size="12" font-weight="700">Workingman</text>
+            <text x="148" y="113" fill="#ffd100" font-size="10" font-weight="700">WANOS</text>
+            <rect x="220" y="100" width="389" height="16" rx="4" fill="#f58cba" />
+            <text x="621" y="112" fill="#e2e8f0" font-size="11.5" font-weight="700">6.190 DPS · Pico 11.644 (Panza)</text>
+
+            <!-- 5 Skydx 6012 (1 boss) -->
+            <text x="16" y="138" fill="#94a3b8" font-size="11.5" font-weight="700">#5</text>
+            <text x="42" y="138" fill="#69ccf0" font-size="12" font-weight="700">Skydx (1k)</text>
+            <rect x="220" y="125" width="378" height="16" rx="4" fill="#69ccf0" opacity="0.82" />
+            <text x="610" y="137" fill="#cbd5e1" font-size="11.5" font-weight="700">6.012 DPS · Refuerzo Sindragosa</text>
+
+            <!-- 6 Ferxwar 5725 -->
+            <text x="16" y="163" fill="#ffd100" font-size="11.5" font-weight="800">#6</text>
+            <text x="42" y="163" fill="#c79c6e" font-size="12" font-weight="700">Ferxwar</text>
+            <text x="148" y="163" fill="#ffd100" font-size="10" font-weight="700">WANOS</text>
+            <rect x="220" y="150" width="360" height="16" rx="4" fill="#c79c6e" />
+            <text x="592" y="162" fill="#e2e8f0" font-size="11.5" font-weight="700">5.725 DPS · Pico 10.176 (Panza)</text>
+
+            <!-- 7 Jhera 5655 -->
+            <text x="16" y="188" fill="#94a3b8" font-size="11.5" font-weight="700">#7</text>
+            <text x="42" y="188" fill="#69ccf0" font-size="12" font-weight="700">Jhera</text>
+            <rect x="220" y="175" width="355" height="16" rx="4" fill="#69ccf0" />
+            <text x="587" y="187" fill="#e2e8f0" font-size="11.5" font-weight="700">5.655 DPS · Pico 8.631 (Carapútrea)</text>
+
+            <!-- 8 Melaxcula 5606 -->
+            <text x="16" y="213" fill="#ffd100" font-size="11.5" font-weight="800">#8</text>
+            <text x="42" y="213" fill="#69ccf0" font-size="12" font-weight="700">Melaxcula</text>
+            <text x="148" y="213" fill="#ffd100" font-size="10" font-weight="700">WANOS</text>
+            <rect x="220" y="200" width="352" height="16" rx="4" fill="#69ccf0" />
+            <text x="584" y="212" fill="#e2e8f0" font-size="11.5" font-weight="700">5.606 DPS · Pico 8.777 (Carapútrea)</text>
+
+            <!-- 9 Natureferal 5138 -->
+            <text x="16" y="238" fill="#94a3b8" font-size="11.5" font-weight="700">#9</text>
+            <text x="42" y="238" fill="#ff7d0a" font-size="12" font-weight="700">Natureferal</text>
+            <rect x="220" y="225" width="323" height="16" rx="4" fill="#ff7d0a" />
+            <text x="555" y="237" fill="#e2e8f0" font-size="11.5" font-weight="700">5.138 DPS · Pico 7.826 (Reina)</text>
+
+            <!-- 10 Barbamarfil 5020 -->
+            <text x="16" y="263" fill="#ffd100" font-size="11.5" font-weight="800">#10</text>
+            <text x="42" y="263" fill="#f58cba" font-size="12" font-weight="700">Barbamarfil</text>
+            <text x="148" y="263" fill="#ffd100" font-size="10" font-weight="700">WANOS</text>
+            <rect x="220" y="250" width="315" height="16" rx="4" fill="#f58cba" />
+            <text x="547" y="262" fill="#e2e8f0" font-size="11.5" font-weight="700">5.020 DPS · Pico 8.479 (Panza)</text>
+
+            <!-- 11 Mayestiks 4748 (1k) -->
+            <text x="16" y="288" fill="#94a3b8" font-size="11.5" font-weight="700">#11</text>
+            <text x="42" y="288" fill="#69ccf0" font-size="12" font-weight="700">Mayestiks (1k)</text>
+            <rect x="220" y="275" width="298" height="16" rx="4" fill="#69ccf0" opacity="0.82" />
+            <text x="530" y="287" fill="#cbd5e1" font-size="11.5" font-weight="700">4.748 DPS · Refuerzo Sindra + LK</text>
+
+            <!-- 12 Garmmoth 4709 -->
+            <text x="16" y="313" fill="#ffd100" font-size="11.5" font-weight="800">#12</text>
+            <text x="42" y="313" fill="#c79c6e" font-size="12" font-weight="700">Garmmoth</text>
+            <text x="148" y="313" fill="#ffd100" font-size="10" font-weight="700">WANOS</text>
+            <rect x="220" y="300" width="296" height="16" rx="4" fill="#c79c6e" />
+            <text x="528" y="312" fill="#e2e8f0" font-size="11.5" font-weight="700">4.709 DPS · Pico 7.839 (Panza)</text>
+
+            <!-- 13 Franfranco 4559 -->
+            <text x="16" y="338" fill="#ffd100" font-size="11.5" font-weight="800">#13</text>
+            <text x="42" y="338" fill="#abd473" font-size="12" font-weight="700">Franfranco</text>
+            <text x="148" y="338" fill="#ffd100" font-size="10" font-weight="700">WANOS</text>
+            <rect x="220" y="325" width="286" height="16" rx="4" fill="#abd473" />
+            <text x="518" y="337" fill="#e2e8f0" font-size="11.5" font-weight="700">4.559 DPS · Pico 7.763 (Reina)</text>
+
+            <!-- 14 Thekingpene 4493 -->
+            <text x="16" y="363" fill="#ffd100" font-size="11.5" font-weight="800">#14</text>
+            <text x="42" y="363" fill="#abd473" font-size="12" font-weight="700">Thekingpene</text>
+            <text x="148" y="363" fill="#ffd100" font-size="10" font-weight="700">WANOS</text>
+            <rect x="220" y="350" width="282" height="16" rx="4" fill="#abd473" />
+            <text x="514" y="362" fill="#e2e8f0" font-size="11.5" font-weight="700">4.493 DPS · Pico 7.336 (Reina)</text>
+
+            <!-- 15 Akilesbailom 4487 -->
+            <text x="16" y="388" fill="#94a3b8" font-size="11.5" font-weight="700">#15</text>
+            <text x="42" y="388" fill="#ff7d0a" font-size="12" font-weight="700">Akilesbailom</text>
+            <rect x="220" y="375" width="282" height="16" rx="4" fill="#ff7d0a" />
+            <text x="514" y="387" fill="#e2e8f0" font-size="11.5" font-weight="700">4.487 DPS · Pico 6.873 (Panza)</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- MESA DE SANACIÓN -->
+      <div class="wr-three-col">
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name c-priest">Ryuuguuin</h3>
+              <div class="wr-card-meta">Sacerdote Sagrado · 9 kills</div>
+            </div>
+            <span class="wr-badge gold">Top 1 Heal</span>
+          </div>
+          <div class="wr-stat-row">
+            <span>Media: <strong>3.271 HPS</strong></span>
+            <span>Pico: <strong>7.624</strong> (Reina)</span>
+          </div>
+          <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:100%"></div></div>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name c-druid">Tuturut</h3>
+              <div class="wr-card-meta">Druida Restauración · 9 kills</div>
+            </div>
+            <span class="wr-badge good">Top 2 Heal</span>
+          </div>
+          <div class="wr-stat-row">
+            <span>Media: <strong>2.949 HPS</strong></span>
+            <span>Pico: <strong>7.573</strong> (Reina)</span>
+          </div>
+          <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:90%"></div></div>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name c-shaman">Dealerweed</h3>
+              <div class="wr-card-meta">Chamán · 8 kills</div>
+            </div>
+            <span class="wr-badge">29.6k Valithria</span>
+          </div>
+          <div class="wr-stat-row">
+            <span>Media: <strong>2.106 HPS</strong></span>
+            <span>Valithria: <strong>29.604 HPS</strong></span>
+          </div>
+          <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:64%"></div></div>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name c-paladin">Fernoodle</h3>
+              <div class="wr-card-meta">Paladín Sagrado (Wanos) · 8 kills</div>
+            </div>
+            <span class="wr-badge">Base Wanos</span>
+          </div>
+          <div class="wr-stat-row">
+            <span>Media: <strong>2.012 HPS</strong></span>
+            <span>Wipe Valithria: <strong>6.319</strong></span>
+          </div>
+          <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:61%"></div></div>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name c-paladin">Begginqt &amp; Elanonimo</h3>
+              <div class="wr-card-meta">Refuerzos Sindragosa + LK</div>
+            </div>
+            <span class="wr-badge ice">Remate Final</span>
+          </div>
+          <div class="wr-stat-row">
+            <span>Begginqt: <strong>4.583 HPS</strong></span>
+            <span>Elanonimo: <strong>3.395 HPS</strong></span>
+          </div>
+          <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:85%"></div></div>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name c-shaman">Akemichamo</h3>
+              <div class="wr-card-meta">Chamán · Kill de Valithria</div>
+            </div>
+            <span class="wr-badge good">Decisivo</span>
+          </div>
+          <div class="wr-stat-row">
+            <span>Valithria END: <strong>37.651 HPS</strong></span>
+          </div>
+          <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:100%"></div></div>
+        </article>
+      </div>
+
+      <details class="wr-details">
+        <summary>
+          <span>📊 Tabla completa de los 21 DPS registrados en los 9 kills limpios</span>
+          <span class="wr-badge">Puestos #1 – #21</span>
+        </summary>
+        <div class="wr-details-body">
+          <div class="wr-table-wrap">
+            <table class="wr-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Jugador</th>
+                  <th>Clase</th>
+                  <th class="wr-num">Kills</th>
+                  <th class="wr-num">Media DPS</th>
+                  <th>Pico Máximo (Boss)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td><span class="c-priest">Padreamorth</span></td><td>Sacerdote</td><td class="wr-num">9</td><td class="wr-num"><strong>6.890</strong></td><td>15.097 (Reina)</td></tr>
+                <tr><td>2</td><td><span class="c-dk">Nirvea</span></td><td>Caballero de la Muerte</td><td class="wr-num">8</td><td class="wr-num"><strong>6.384</strong></td><td>10.398 (Reina)</td></tr>
+                <tr><td>3</td><td><span class="c-warrior">Evelynns</span></td><td>Guerrero</td><td class="wr-num">9</td><td class="wr-num"><strong>6.356</strong></td><td>14.517 (Reina)</td></tr>
+                <tr><td>4</td><td><span class="c-paladin">Workingman</span></td><td>Paladín</td><td class="wr-num">9</td><td class="wr-num"><strong>6.190</strong></td><td>11.644 (Panzachancro)</td></tr>
+                <tr><td>5</td><td><span class="c-mage">Skydx</span></td><td>Mago</td><td class="wr-num">1</td><td class="wr-num">6.012</td><td>6.014 (Sindragosa)</td></tr>
+                <tr><td>6</td><td><span class="c-warrior">Ferxwar</span></td><td>Guerrero</td><td class="wr-num">9</td><td class="wr-num"><strong>5.725</strong></td><td>10.176 (Panzachancro)</td></tr>
+                <tr><td>7</td><td><span class="c-mage">Jhera</span></td><td>Mago</td><td class="wr-num">8</td><td class="wr-num">5.655</td><td>8.631 (Carapútrea)</td></tr>
+                <tr><td>8</td><td><span class="c-mage">Melaxcula</span></td><td>Mago</td><td class="wr-num">9</td><td class="wr-num">5.606</td><td>8.777 (Carapútrea)</td></tr>
+                <tr><td>9</td><td><span class="c-druid">Natureferal</span></td><td>Druida</td><td class="wr-num">9</td><td class="wr-num">5.138</td><td>7.826 (Reina)</td></tr>
+                <tr><td>10</td><td><span class="c-paladin">Barbamarfil</span></td><td>Paladín</td><td class="wr-num">8</td><td class="wr-num">5.020</td><td>8.479 (Panzachancro)</td></tr>
+                <tr><td>11</td><td><span class="c-mage">Mayestiks</span></td><td>Mago</td><td class="wr-num">1</td><td class="wr-num">4.748</td><td>4.749 (Sindragosa)</td></tr>
+                <tr><td>12</td><td><span class="c-warrior">Garmmoth</span></td><td>Guerrero</td><td class="wr-num">8</td><td class="wr-num">4.709</td><td>7.839 (Panzachancro)</td></tr>
+                <tr><td>13</td><td><span class="c-hunter">Franfranco</span></td><td>Cazador</td><td class="wr-num">9</td><td class="wr-num">4.559</td><td>7.763 (Reina)</td></tr>
+                <tr><td>14</td><td><span class="c-hunter">Thekingpene</span></td><td>Cazador</td><td class="wr-num">8</td><td class="wr-num">4.493</td><td>7.336 (Reina)</td></tr>
+                <tr><td>15</td><td><span class="c-druid">Akilesbailom</span></td><td>Druida</td><td class="wr-num">8</td><td class="wr-num">4.487</td><td>6.873 (Panzachancro)</td></tr>
+                <tr><td>16</td><td><span class="c-warrior">Franchewarr</span></td><td>Guerrero</td><td class="wr-num">7</td><td class="wr-num">4.276</td><td>8.208 (Reina)</td></tr>
+                <tr><td>17</td><td><span class="c-mage">Arcablack</span></td><td>Mago</td><td class="wr-num">9</td><td class="wr-num">3.973</td><td>7.798 (Panzachancro)</td></tr>
+                <tr><td>18</td><td><span class="c-rogue">Micali</span></td><td>Pícaro</td><td class="wr-num">9</td><td class="wr-num">3.924</td><td>7.469 (Panzachancro)</td></tr>
+                <tr><td>19</td><td><span class="c-warlock">Fuatoven</span></td><td>Brujo</td><td class="wr-num">9</td><td class="wr-num">3.303</td><td>6.699 (Panzachancro)</td></tr>
+                <tr><td>20</td><td><span class="c-mage">Frannx</span></td><td>Mago</td><td class="wr-num">7</td><td class="wr-num">2.742</td><td>4.544 (Valanar)</td></tr>
+                <tr><td>21</td><td><span class="c-dk">Cigarielle</span></td><td>Caballero de la Muerte</td><td class="wr-num">9</td><td class="wr-num">2.017</td><td>5.031 (Sindragosa)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 6. FOCO ESPECIAL: LOS 4 WARRIORS FURIA -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">04 · Análisis Comparativo de Clase</span>
+        <h2 class="wr-section-title">Los Cuatro Guerreros Furia de la Ciudadela</h2>
+      </div>
+
+      <figure class="wr-figure">
+        <img src="img/warriors_furia.webp" alt="Los cuatro Guerreros Furia en Ciudadela de la Corona de Hielo" />
+        <figcaption>Cuatro Warriors Furia (18/53/0) en la banda: la comparativa demuestra que sobrevivir y mantener mecánicas limpias pesa más que el GearScore bruto.</figcaption>
+      </figure>
+
+      <div class="wr-chart-box">
+        <h3 class="wr-chart-title">GearScore vs. Rendimiento Real (Media DPS en 9 Kills Limpios)</h3>
+        <p class="wr-chart-sub">Mientras <strong>Ferxwar</strong> (5.802 GS) rozó el podio con guantes ilvl 58, <strong>Franchewarr</strong> (6.673 GS BiS con Agonía de sombras) quedó último del grupo tras acumular 7 muertes.</p>
+        <div class="wr-svg-wrap">
+          <svg viewBox="0 0 880 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparativa GearScore y DPS de los 4 Warriors Furia">
+            <rect x="0" y="0" width="880" height="235" rx="10" fill="#070c16" />
+            <!-- Cabecera columnas -->
+            <text x="18" y="28" fill="#8ea3be" font-size="11" font-weight="700">GUERRERO (SPEC 18/53/0)</text>
+            <text x="235" y="28" fill="#38bdf8" font-size="11" font-weight="700">GEARSCORE (ESCALA HASTA 6.8k)</text>
+            <text x="530" y="28" fill="#ffd100" font-size="11" font-weight="700">MEDIA DPS REAL (ESCALA HASTA 7.0k)</text>
+
+            <!-- Evelynns: GS 6099, DPS 6356 -->
+            <text x="18" y="72" fill="#c79c6e" font-size="13" font-weight="800">1. Evelynns</text>
+            <text x="18" y="88" fill="#8ea3be" font-size="10.5">Wanos · Rank #3/35</text>
+            <rect x="235" y="56" width="233" height="16" rx="4" fill="#38bdf8" opacity="0.85" />
+            <text x="476" y="68" fill="#7dd3fc" font-size="11.5" font-weight="700">6.099 GS</text>
+            <rect x="530" y="56" width="272" height="16" rx="4" fill="#ffd100" />
+            <text x="810" y="68" fill="#ffd100" font-size="11.5" font-weight="800">6.356</text>
+
+            <!-- Ferxwar: GS 5802, DPS 5724 -->
+            <text x="18" y="118" fill="#c79c6e" font-size="13" font-weight="800">2. Ferxwar</text>
+            <text x="18" y="134" fill="#6ee7b7" font-size="10.5">Wanos · MVP Relativo (#6)</text>
+            <rect x="235" y="102" width="222" height="16" rx="4" fill="#38bdf8" opacity="0.85" />
+            <text x="465" y="114" fill="#7dd3fc" font-size="11.5" font-weight="700">5.802 GS</text>
+            <rect x="530" y="102" width="245" height="16" rx="4" fill="#10b981" />
+            <text x="783" y="114" fill="#6ee7b7" font-size="11.5" font-weight="800">5.724</text>
+
+            <!-- Garmmoth: GS 5968, DPS 4709 -->
+            <text x="18" y="164" fill="#c79c6e" font-size="13" font-weight="800">3. Garmmoth</text>
+            <text x="18" y="180" fill="#8ea3be" font-size="10.5">Wanos · Rank #12/35</text>
+            <rect x="235" y="148" width="228" height="16" rx="4" fill="#38bdf8" opacity="0.85" />
+            <text x="471" y="160" fill="#7dd3fc" font-size="11.5" font-weight="700">5.968 GS</text>
+            <rect x="530" y="148" width="202" height="16" rx="4" fill="#c79c6e" />
+            <text x="740" y="160" fill="#e2e8f0" font-size="11.5" font-weight="700">4.709</text>
+
+            <!-- Franchewarr: GS 6673, DPS 4276 -->
+            <text x="18" y="210" fill="#c79c6e" font-size="13" font-weight="800">4. Franchewarr</text>
+            <text x="18" y="226" fill="#fda4af" font-size="10.5">Invitado · 7 muertes (#16)</text>
+            <rect x="235" y="194" width="255" height="16" rx="4" fill="#38bdf8" opacity="0.85" />
+            <text x="498" y="206" fill="#7dd3fc" font-size="11.5" font-weight="700">6.673 GS</text>
+            <rect x="530" y="194" width="183" height="16" rx="4" fill="#f43f5e" />
+            <text x="721" y="206" fill="#fda4af" font-size="11.5" font-weight="700">4.276</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="wr-two-col">
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name c-warrior">Evelynns · World of Wanos</h3>
+              <div class="wr-card-meta">6.099 GS (264.9 iLvl) · 9 kills · 22.74M daño total</div>
+            </div>
+            <span class="wr-badge gold">Top 1 Warrior</span>
+          </div>
+          <p><strong>Fortalezas:</strong> <strong>6.356 DPS</strong> de media (<code>#3/35</code> global), brutal en Reina (<code>14.517 DPS</code>, <code>#2</code>) y aguante completo hasta LK. Recogió los <strong>2 Fragmentos de escarcha</strong> de la noche para su Agonía.</p>
+          <p><strong>Siguiente salto:</strong> aún lleva <code>Estandarte de victoria (200)</code> como 2º abalorio; cambiarlo por <em>Calavera</em> o <em>Escama</em> le dará otro escalón enorme. Ojo con <em>Profanar</em> en el wipe largo de LK (murió al <code>562.4s</code>).</p>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name c-warrior">Ferxwar · World of Wanos</h3>
+              <div class="wr-card-meta">5.802 GS (252.7 iLvl) · 9 kills · 20.48M daño total</div>
+            </div>
+            <span class="wr-badge good">MVP Relativo</span>
+          </div>
+          <p><strong>Fortalezas:</strong> <strong>#1 global en Lady</strong> (<code>3.781</code>), <strong>#2 en Carapútrea</strong> (<code>9.401</code>), <strong>#3 en Panzachancro</strong> (<code>10.176</code>) y <strong>#3 / 1er Wano en el pull largo de LK</strong> (<code>7.688 DPS</code>), sin muertes evitables en kills.</p>
+          <p><strong>Urgente:</strong> llevaba equipados <strong><code>Guanteletes de placas ígneas (ilvl 58)</code></strong>. En cuanto los cambie por unos <code>264</code> (T10 / Aldriana / Rompepuertas), ganará <code>+300 a +500 DPS</code> directos.</p>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name c-warrior">Garmmoth · World of Wanos</h3>
+              <div class="wr-card-meta">5.968 GS (261.0 iLvl) · 8 kills · 13.37M daño total</div>
+            </div>
+            <span class="wr-badge warn">Falta ArP</span>
+          </div>
+          <p><strong>Fortalezas:</strong> regularidad sólida en mitad alta de tabla hasta Putricidio (<code>7.839</code> pico en Panzachancro). Salió a las <code>04:47</code> tras dos pulls de Sindragosa.</p>
+          <p><strong>A mejorar:</strong> lleva <code>Pieza Herkuml de guerra (264)</code> (celeridad/AP) y <code>Estandarte (200)</code> junto a piezas con poco ArP frente a Evelynns/Ferxwar; priorizar abalorios y off-pieces de <em>Penetración de armadura</em>.</p>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name c-warrior">Franchewarr · Veo Murlocs</h3>
+              <div class="wr-card-meta">6.673 GS (276.8 iLvl · Agonía + Escama 284) · 7 kills</div>
+            </div>
+            <span class="wr-badge bad">7 Muertes</span>
+          </div>
+          <p><strong>Contraste:</strong> cuando se mantuvo vivo lideró la banda (<strong>#1 en Libramorte</strong> <code>6.965</code> y <strong>#1 en Putricidio</strong> <code>6.852</code>), pero acumuló <strong>7 muertes en 7 pulls</strong> que hundieron su media a <code>4.276 DPS</code>.</p>
+          <p><strong>Causa principal:</strong> aggro/posicionamiento agresivo en primeros segundos (<code>30 DPS</code> en Carapútrea por muerte de infección; 4 muertes en Sindragosa, tres antes del segundo <code>9</code>).</p>
+        </article>
+      </div>
+
+      <details class="wr-details">
+        <summary>
+          <span>⚔️ Desglose jefe a jefe de los 4 Warriors (DPS y posición en banda)</span>
+          <span class="wr-badge">Tuétano → LK</span>
+        </summary>
+        <div class="wr-details-body">
+          <div class="wr-table-wrap">
+            <table class="wr-table">
+              <thead>
+                <tr>
+                  <th>Encuentro</th>
+                  <th class="wr-num">Evelynns</th>
+                  <th class="wr-num">Ferxwar</th>
+                  <th class="wr-num">Garmmoth</th>
+                  <th class="wr-num">Franchewarr</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Lord Tuétano (KILL · 1755s)</td><td class="wr-num">#6 (891)</td><td class="wr-num"><strong>#3 (993)</strong></td><td class="wr-num">#8 (773)</td><td class="wr-num">—</td></tr>
+                <tr><td>Lady Susurramuerte (KILL · 490s)</td><td class="wr-num">#5 (3.414)</td><td class="wr-num"><strong>#1 (3.781)</strong></td><td class="wr-num">#8 (3.169)</td><td class="wr-num">—</td></tr>
+                <tr><td>El Rompecielos (END · 268s)</td><td class="wr-num">#7 (2.839)</td><td class="wr-num"><strong>#4 (3.670)</strong></td><td class="wr-num">#15 (1.106)</td><td class="wr-num">—</td></tr>
+                <tr><td>Libramorte (KILL · 349s)</td><td class="wr-num">#6 (5.797)</td><td class="wr-num">#5 (5.980)</td><td class="wr-num">#13 (4.594)</td><td class="wr-num"><strong>#1 (6.965)</strong></td></tr>
+                <tr><td>Príncipe Valanar (KILL · 263s)</td><td class="wr-num"><strong>#4 (7.456)</strong></td><td class="wr-num">#6 (6.694)</td><td class="wr-num">#10 (5.697)</td><td class="wr-num">#8 (6.027)</td></tr>
+                <tr><td>Reina Lana'thel (KILL · 385s)</td><td class="wr-num"><strong>#2 (14.517)</strong></td><td class="wr-num">#8 (7.870)</td><td class="wr-num">#14 (6.499)</td><td class="wr-num">#7 (8.208)</td></tr>
+                <tr><td>Panzachancro (KILL · 271s)</td><td class="wr-num">#4 (9.969)</td><td class="wr-num"><strong>#3 (10.176)</strong></td><td class="wr-num">#8 (7.839)</td><td class="wr-num">#18 (4.534)</td></tr>
+                <tr><td>Carapútrea (KILL · 287s)</td><td class="wr-num">#4 (8.999)</td><td class="wr-num"><strong>#2 (9.401)</strong></td><td class="wr-num">#11 (6.913)</td><td class="wr-num">#22 (30)</td></tr>
+                <tr><td>Profesor Putricidio (KILL · 527s)</td><td class="wr-num">#7 (5.195)</td><td class="wr-num">#6 (5.621)</td><td class="wr-num">#14 (3.913)</td><td class="wr-num"><strong>#1 (6.852)</strong></td></tr>
+                <tr><td>Sindragosa (KILL · 739s)</td><td class="wr-num"><strong>#7 (3.691)</strong></td><td class="wr-num">#12 (3.194)</td><td class="wr-num"><em>salió 04:47</em></td><td class="wr-num">#19 (55)</td></tr>
+                <tr><td>El Rey Exánime (WIPE · 888s)</td><td class="wr-num">#17 (2.192)</td><td class="wr-num"><strong>#3 (7.688)</strong></td><td class="wr-num"><em>salió</em></td><td class="wr-num"><em>salió 05:13</em></td></tr>
+                <tr><td>El Rey Exánime (KILL · 204s)</td><td class="wr-num">#12 (1.445)</td><td class="wr-num"><strong>#6 (2.569)</strong></td><td class="wr-num"><em>salió</em></td><td class="wr-num"><em>salió</em></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 7. AUDITORÍA DE EQUIPO Y PREPARACIÓN DE BANDA -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">05 · Revisión de Equipo y Defensa</span>
+        <h2 class="wr-section-title">Puntos Rápidos de Puesta a Punto del Roster</h2>
+      </div>
+
+      <div class="wr-callout warn">
+        <h4>🛡️ Alerta de Cap de Defensa en Tanques (Trash Campeón Nerub'ar)</h4>
+        <p>El registro de combate detectó <strong>2 golpes críticos recibidos por tanque</strong> por estar por debajo del mínimo de <strong>540 Defensa (689 índice)</strong>. Recordatorio para tanques y duales off-tank: revisar el cap antes del pull para evitar picos mortales en ICC 25.</p>
+      </div>
+
+      <div class="wr-table-wrap">
+        <table class="wr-table">
+          <thead>
+            <tr>
+              <th>Personaje</th>
+              <th>Clase / Rol</th>
+              <th class="wr-num">GS</th>
+              <th>Detalle detectado por inspección</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="c-warrior">Ferxwar</span></td><td>Guerrero Furia</td><td class="wr-num">5.802</td><td>Guantes <strong>ilvl 58</strong> (<code>Guanteletes de placas ígneas</code>) — mejora gratis inmediata</td></tr>
+            <tr><td><span class="c-dk">Rosio</span></td><td>DK Profano</td><td class="wr-num">5.064</td><td>7 encantamientos + 2 gemas faltantes</td></tr>
+            <tr><td><span class="c-warlock">Fuatoven</span></td><td>Brujo Aflicción</td><td class="wr-num">5.796</td><td>4 encantamientos + 2 gemas faltantes</td></tr>
+            <tr><td><span class="c-paladin">Ttriss</span></td><td>Paladín Tank</td><td class="wr-num">6.303</td><td>4 encantamientos faltantes</td></tr>
+            <tr><td><span class="c-paladin">Fernoodle</span></td><td>Paladín Sagrado</td><td class="wr-num">5.798</td><td>4 encantamientos faltantes</td></tr>
+            <tr><td><span class="c-paladin">Barbamarfil</span></td><td>Paladín Reprensión</td><td class="wr-num">6.029</td><td>2 encantamientos faltantes</td></tr>
+            <tr><td><span class="c-warlock">Navaz</span></td><td>Brujo Demonología</td><td class="wr-num">6.040</td><td>2 encantamientos + 2 gemas + 1 pieza PvP</td></tr>
+            <tr><td><span class="c-shaman">Dealerweed</span></td><td>Chamán Elemental / Heal</td><td class="wr-num">6.027</td><td>1 encantamiento + 2 gemas faltantes</td></tr>
+            <tr><td><span class="c-mage">Arcablack</span></td><td>Mago Arcano</td><td class="wr-num">5.705</td><td>1 pieza PvP equipada</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. BOTÍN COMPLETO POR BOSS Y GANADORES -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">06 · Botín por Jefe y Ganadores (MRT + Registro de Tiradas)</span>
+        <h2 class="wr-section-title">Qué Cayó en Cada Boss y a Quién Fue a Parar</h2>
+      </div>
+
+      <p class="wr-lead">
+        Cruce completo entre <strong>MizusRaidTracker</strong> (donde la Maestro Despojadora <span class="c-mage">Melaxcula</span> recogió el botín en bolso) y las tiradas reales de <code>/dados</code> del registro de banda (<code>WoWChatLog.txt</code>), incluyendo los ítems del cofre de <strong>El Rompecielos</strong> y las <strong>Saronitas primordiales</strong>.
+      </p>
+
+      <div class="wr-two-col">
+        <div class="wr-callout ice">
+          <h4>💎 Progreso Legendario y Artesanía</h4>
+          <ul>
+            <li><strong>2× Fragmento de escarcha de las Sombras</strong> (<em>Lady</em> y <em>Reina</em>) → <span class="c-warrior">Evelynns</span>.</li>
+            <li><strong>Sangre ácida de Panzachancro + Carapútrea</strong> → <span class="c-dk">Rosio</span>.</li>
+            <li><strong>4× Saronita primordial</strong> (Barcos, Panza, Cara y LK) → <span class="c-priest">Padreamorth</span>.</li>
+          </ul>
+        </div>
+        <div class="wr-callout good">
+          <h4>👑 Piezas Clave y Armas de LK</h4>
+          <ul>
+            <li><strong>El Rey Exánime:</strong> <em>Glorenzelg</em> → <span class="c-warrior">Ferxwar</span> (17) · <em>Llamada del caos</em> → <span class="c-rogue">Micali</span> (50) · Marcas → <span class="c-warlock">Fuatoven</span> (96) y <span class="c-rogue">Micali</span> (61).</li>
+            <li><strong>Abalorios / Arma Heal:</strong> <em>Colmillo de Sindragosa</em> → <span class="c-druid">Natureferal</span> (89) · <em>Trauma</em> → <span class="c-druid">Tuturut</span> (30) · <em>Moneda</em> → <span class="c-warrior">Garmmoth</span> (68).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="wr-table-wrap">
+        <table class="wr-table">
+          <thead>
+            <tr>
+              <th>Boss / Origen</th>
+              <th>Objeto</th>
+              <th>Destinatario / Ganador</th>
+              <th>Tirada / Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Lord Tuétano</strong></td><td>Sortija del coloso de hueso</td><td><span class="c-rogue">Micali</span></td><td><span class="wr-badge good">Ganó · 85</span> (vs Fernoodle 70)</td></tr>
+            <tr><td>Lord Tuétano</td><td>Cinturón de geliespectro aplastante</td><td><span class="c-mage">Arcablack</span></td><td><span class="wr-badge good">MS · 79</span> (vs Akiles 47, Frannx 39)</td></tr>
+            <tr><td>Lord Tuétano</td><td>Manoplas de tregua del invierno</td><td><em>Sin tiradas en chat</em></td><td><span class="wr-badge">ML Melaxcula</span> (anunciado MS/OS)</td></tr>
+
+            <tr><td><strong>Lady Susurramuerte</strong></td><td>Fragmento de escarcha de las Sombras</td><td><span class="c-warrior">Evelynns</span></td><td><span class="wr-badge gold">Directo</span> (misión Agonía)</td></tr>
+            <tr><td>Lady Susurramuerte</td><td>Perforacorazones</td><td><span class="c-rogue">Micali</span></td><td><span class="wr-badge good">MS · 73</span> (única tirada)</td></tr>
+            <tr><td>Lady Susurramuerte</td><td>Anillo de susurros enloquecedores</td><td><span class="c-paladin">Ttriss</span></td><td><span class="wr-badge">OS · 38</span> (vs Fuatoven 6)</td></tr>
+            <tr><td>Lady Susurramuerte</td><td>Manoplas de señor caído</td><td><span class="c-paladin">Barbamarfil</span></td><td><span class="wr-badge">OS · 33</span> (única tirada)</td></tr>
+
+            <tr><td><strong>El Rompecielos</strong> <em>(cofre)</em></td><td>Saronita primordial</td><td><span class="c-priest">Padreamorth</span></td><td><span class="wr-badge gold">Directo</span></td></tr>
+            <tr><td>El Rompecielos</td><td>Amuleto de la elegía silenciosa</td><td><span class="c-warlock">Fuatoven</span></td><td><span class="wr-badge good">MS · 43</span> (única tirada)</td></tr>
+            <tr><td>El Rompecielos</td><td>Moneda de la lengua de un cadáver</td><td><span class="c-warrior">Garmmoth</span></td><td><span class="wr-badge">OS · 68</span> (única tirada)</td></tr>
+            <tr><td>El Rompecielos</td><td>Cinturón de nova de sangre · Saco de Ikfirus</td><td><em>Sin roll público</em></td><td><span class="wr-badge">ML Melaxcula</span> (listado cofre)</td></tr>
+            <tr><td>El Rompecielos</td><td>Marcas de Conquistador y Protector</td><td><em>Sin tiradas en chat</em></td><td><span class="wr-badge">ML Melaxcula</span> (listado cofre)</td></tr>
+
+            <tr><td><strong>Libramorte</strong></td><td><em>(Botín asignado junto a cofre anterior)</em></td><td>—</td><td><em>Ver Amuleto / Moneda arriba</em></td></tr>
+
+            <tr><td><strong>Príncipe Valanar</strong></td><td>Toga de seda sanguina</td><td><span class="c-mage">Arcablack</span></td><td><span class="wr-badge">OS · 58</span> (única tirada)</td></tr>
+            <tr><td>Príncipe Valanar</td><td>Puños de placas de Taldaram</td><td><span class="c-paladin">Barbamarfil</span></td><td><span class="wr-badge">OS · 45</span> (Franche 38 · 4 en MS)</td></tr>
+            <tr><td>Príncipe Valanar</td><td>Saco de castigos de señor geist</td><td><em>Sin tiradas en chat</em></td><td><span class="wr-badge">ML Melaxcula</span> (anunciado MS/OS)</td></tr>
+
+            <tr><td><strong>Reina Lana'thel</strong></td><td>Fragmento de escarcha de las Sombras</td><td><span class="c-warrior">Evelynns</span></td><td><span class="wr-badge gold">Directo</span> (misión Agonía)</td></tr>
+            <tr><td>Reina Lana'thel</td><td>Muro glacial de la Corona de Hielo</td><td><span class="c-warrior">Garmmoth</span></td><td><span class="wr-badge">OS · 49</span> (vs Evelynns 35)</td></tr>
+            <tr><td>Reina Lana'thel</td><td>Marca de santificación de vencedor</td><td><span class="c-mage">Frannx</span></td><td><span class="wr-badge good">MS · 67</span> (vs Micali 66, Arcablack 54)</td></tr>
+            <tr><td>Reina Lana'thel</td><td>Marca de santificación de conquistador</td><td><span class="c-paladin">Barbamarfil</span></td><td><span class="wr-badge good">MS · 62</span> (vs Fuatoven 28)</td></tr>
+
+            <tr><td><strong>Panzachancro</strong></td><td>Sangre ácida de Panzachancro</td><td><span class="c-dk">Rosio</span></td><td><span class="wr-badge gold">Directo</span> (/dados 60)</td></tr>
+            <tr><td>Panzachancro</td><td>Saronita primordial</td><td><span class="c-priest">Padreamorth</span></td><td><span class="wr-badge gold">Directo</span></td></tr>
+            <tr><td>Panzachancro</td><td>Guanteletes desgarradores de carne</td><td><span class="c-mage">Frannx</span></td><td><span class="wr-badge good">MS · 99</span> (ganador confirmado)</td></tr>
+            <tr><td>Panzachancro</td><td>Botas de científico de la Peste</td><td><span class="c-warlock">Fuatoven</span></td><td><span class="wr-badge good">MS · 82</span> (vs Frannx 50, Evelynns 43)</td></tr>
+            <tr><td>Panzachancro</td><td>Bacinete del olvidado</td><td><em>Sin tiradas en chat</em></td><td><span class="wr-badge">ML Melaxcula</span> (anunciado MS/OS)</td></tr>
+
+            <tr><td><strong>Carapútrea</strong></td><td>Sangre ácida de Carapútrea</td><td><span class="c-dk">Rosio</span></td><td><span class="wr-badge gold">Directo</span></td></tr>
+            <tr><td>Carapútrea</td><td>Saronita primordial</td><td><span class="c-priest">Padreamorth</span></td><td><span class="wr-badge gold">Directo</span></td></tr>
+            <tr><td>Carapútrea</td><td>Trauma</td><td><span class="c-druid">Tuturut</span></td><td><span class="wr-badge good">MS · 30</span> (vs Ryuuguuin 19)</td></tr>
+            <tr><td>Carapútrea</td><td>Mangas de cirujano mortal</td><td><span class="c-priest">Padreamorth</span></td><td><span class="wr-badge">OS · 85</span> (ganador confirmado)</td></tr>
+            <tr><td>Carapútrea</td><td>Sello de muchas bocas</td><td><span class="c-warrior">Garmmoth</span></td><td><span class="wr-badge">OS · 61</span> (vs Fernoodle 10, Micali 3)</td></tr>
+
+            <tr><td><strong>Prof. Putricidio</strong></td><td>Marca de santificación de vencedor</td><td><span class="c-druid">Elanonimo</span></td><td><span class="wr-badge good">MS · 58</span> (vs Tuturut 38)</td></tr>
+            <tr><td>Prof. Putricidio</td><td>Rigor mortis</td><td><span class="c-rogue">Micali</span></td><td><span class="wr-badge">OS · 30</span> (vs Melaxcula 22 · encant.)</td></tr>
+            <tr><td>Prof. Putricidio</td><td>Marca de santificación de protector</td><td><em>Sin tiradas en chat</em></td><td><span class="wr-badge">ML Melaxcula</span> (anunciado MS/OS)</td></tr>
+
+            <tr><td><strong>Valithria</strong></td><td>Toga de la pesadilla despierta</td><td><span class="c-mage">Frannx</span></td><td><span class="wr-badge good">MS · 4</span> (única tirada)</td></tr>
+            <tr><td>Valithria</td><td>Botas de marcha funeraria</td><td><span class="c-paladin">Fernoodle</span></td><td><span class="wr-badge good">MS · 25</span> (única tirada)</td></tr>
+            <tr><td>Valithria</td><td>Yelmo de tormenta de nieve</td><td><em>Desierto</em></td><td><span class="wr-badge warn">Sin ganador</span> (0 tiradas MS/OS)</td></tr>
+
+            <tr><td><strong>Sindragosa</strong></td><td>Colmillo impecable de Sindragosa</td><td><span class="c-druid">Natureferal</span></td><td><span class="wr-badge good">MS · 89</span> (vs Akemidruid 16)</td></tr>
+            <tr><td>Sindragosa</td><td>Marca de santificación de conquistador</td><td><em>Sin roll separado</em></td><td><span class="wr-badge">ML Melaxcula</span></td></tr>
+
+            <tr><td><strong>El Rey Exánime</strong></td><td>Glorenzelg, alta hoja de la Mano de Plata</td><td><span class="c-warrior">Ferxwar</span></td><td><span class="wr-badge good">MS · 17</span> (única tirada)</td></tr>
+            <tr><td>El Rey Exánime</td><td>Llamada del caos, hoja de los Reyes de Lordaeron</td><td><span class="c-rogue">Micali</span></td><td><span class="wr-badge good">MS · 50</span> (única tirada)</td></tr>
+            <tr><td>El Rey Exánime</td><td>Marca de santificación de conquistador</td><td><span class="c-warlock">Fuatoven</span></td><td><span class="wr-badge good">MS · 96</span> (Caperuza Aquelarre)</td></tr>
+            <tr><td>El Rey Exánime</td><td>Marca de santificación de vencedor</td><td><span class="c-rogue">Micali</span></td><td><span class="wr-badge good">MS · 61</span> (Hoja de las Sombras)</td></tr>
+            <tr><td>El Rey Exánime</td><td>Saronita primordial</td><td><span class="c-priest">Padreamorth</span></td><td><span class="wr-badge gold">Directo</span></td></tr>
+
+            <tr><td><strong>BoEs de Trash</strong></td><td>Cinturón del noble solitario (×2)</td><td><span class="c-warrior">Ferxwar</span> / <span class="c-paladin">Barbamarfil</span></td><td><span class="wr-badge good">Need 96</span> (03:05) · Directo (03:39)</td></tr>
+            <tr><td>BoEs de Trash</td><td>Rifle de balas de plata de Rowan</td><td><span class="c-paladin">Praiser</span></td><td><span class="wr-badge gold">Directo</span> (03:38)</td></tr>
+            <tr><td>BoEs de Trash</td><td>Sortija de hueso de presagista</td><td><span class="c-mage">Frannx</span></td><td><span class="wr-badge gold">Directo</span> (03:39)</td></tr>
+            <tr><td>BoEs de Trash</td><td>Exterminadora de pesadillas</td><td><span class="c-priest">Padreamorth</span></td><td><span class="wr-badge gold">Directo</span> (03:39)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 9. OBJETIVOS PRÓXIMA SEMANA -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">07 · Próxima Cita</span>
+        <h2 class="wr-section-title">Tres Claves para Recortar Hora y Media la Próxima Semana</h2>
+      </div>
+      <div class="wr-three-col">
+        <div class="wr-callout good">
+          <h4>1. Mantener el ritmo 9/12</h4>
+          <p>Repetir la limpieza limpia hasta Putricidio antes de las <code>03:45</code> nos deja margen de sobra para cerrar antes de que el cansancio obligue a relevar.</p>
+        </div>
+        <div class="wr-callout ice">
+          <h4>2. Pull limpio en Valithria y Sindragosa</h4>
+          <p>Redirección / Secretos al tanque sobre abominaciones y zombis en Valithria, y cero agresividad en los primeros <code>10s</code> de Sindragosa hasta colocar tumbas.</p>
+        </div>
+        <div class="wr-callout warn">
+          <h4>3. Equipo encantado antes del pull</h4>
+          <p>Completar los encantamientos, gemas, piezas PvE y los guantes de <span class="c-warrior">Ferxwar</span>: el equipo ya da de sobra para farmear 12/12 en menos de 2h 15m.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="wr-foot">
+      World of Wanos · Informe para Hermandad ICC 25N (2026-12-18) · Generado desde datos reales de WaniCoach &amp; MRT
+    </footer>
+
+  </div>
+</body>
+</html>
