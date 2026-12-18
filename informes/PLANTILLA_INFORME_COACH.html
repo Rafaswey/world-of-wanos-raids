@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plantilla Informe Post-Raid — World of Wanos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ======================================================================
+       PLANTILLA OFICIAL DE INFORME POST-RAID — WORLD OF WANOS (CORONA DE HIELO)
+       Regla clave: usar prefijo .wr- en todas las clases y NO usar <script>,
+       <iframe> ni imágenes base64 pesadas (las imágenes van en ./img/*.png).
+       ====================================================================== */
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #07090f;
+      color: #e6edf7;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+    }
+
+    .wr-report {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .wr-hero {
+      background: linear-gradient(155deg, #11192c 0%, #0a101d 100%);
+      border: 1px solid #23304a;
+      border-top: 3px solid #ffd100;
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .wr-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+
+    .wr-title {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffd100;
+    }
+
+    .wr-subtitle {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: #94a3b8;
+    }
+
+    .wr-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .wr-kpi {
+      background: #0e1422;
+      border: 1px solid #23304a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .wr-kpi-label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .wr-kpi-value {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #e6edf7;
+      margin-top: 3px;
+    }
+
+    .wr-kpi-sub {
+      display: block;
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .wr-section {
+      background: #0e1422;
+      border: 1px solid #23304a;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .wr-section-title {
+      margin: 0 0 12px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      padding-bottom: 8px;
+    }
+
+    .wr-two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .wr-callout {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      border: 1px solid #23304a;
+      background: #0a0f1a;
+    }
+
+    .wr-callout.good {
+      border-left: 4px solid #10b981;
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .wr-callout.warn {
+      border-left: 4px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.07);
+    }
+
+    .wr-callout.bad {
+      border-left: 4px solid #f43f5e;
+      background: rgba(244, 63, 94, 0.07);
+    }
+
+    .wr-callout h4 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      color: #fff;
+    }
+
+    .wr-callout ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .wr-callout li {
+      margin-bottom: 4px;
+    }
+
+    /* Tablas de topeos / métricas */
+    .wr-table-wrap {
+      overflow-x: auto;
+    }
+
+    .wr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .wr-table th,
+    .wr-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: left;
+    }
+
+    .wr-table th {
+      background: rgba(56, 189, 248, 0.1);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .wr-bar-bg {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .wr-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #ffd100);
+    }
+
+    /* Desplegables por boss */
+    .wr-boss-details {
+      background: #0a0f1a;
+      border: 1px solid #23304a;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .wr-boss-details summary {
+      cursor: pointer;
+      padding: 10px 14px;
+      font-weight: 700;
+      color: #e6edf7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wr-boss-details summary:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .wr-boss-body {
+      padding: 10px 14px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .wr-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .wr-pill.wipe {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    /* Galería opcional de gráficas/capturas externas (./img/*.png o .webp) */
+    .wr-figure {
+      margin: 12px 0 0;
+      background: #090e18;
+      border: 1px solid #23304a;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .wr-figure img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .wr-figure figcaption {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* Colores oficiales clases WotLK 3.3.5a */
+    .c-dk { color: #c41f3b; font-weight: 700; }
+    .c-druid { color: #ff7d0a; font-weight: 700; }
+    .c-hunter { color: #abd473; font-weight: 700; }
+    .c-mage { color: #69ccf0; font-weight: 700; }
+    .c-paladin { color: #f58cba; font-weight: 700; }
+    .c-priest { color: #ffffff; font-weight: 700; }
+    .c-rogue { color: #fff569; font-weight: 700; }
+    .c-shaman { color: #0070de; font-weight: 700; }
+    .c-warlock { color: #9482c9; font-weight: 700; }
+    .c-warrior { color: #c79c6e; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wr-report">
+
+    <!-- 1. CABECERA RESUMEN -->
+    <div class="wr-hero">
+      <div class="wr-kicker">Análisis Post-Raid · World of Wanos (UltimoWoW 3.3.5a)</div>
+      <h2 class="wr-title">ICC 25N — Crónica y Rendimiento de Banda</h2>
+      <p class="wr-subtitle">Fecha ejemplo · 12/12 bosses completados · Resumen de topeos, fallos evitables y objetivos para la próxima semana.</p>
+    </div>
+
+    <!-- 2. TARJETAS KPI -->
+    <div class="wr-kpi-grid">
+      <div class="wr-kpi">
+        <span class="wr-kpi-label">Progreso</span>
+        <span class="wr-kpi-value" style="color:#6ee7b7;">12 / 12</span>
+        <span class="wr-kpi-sub">El Rey Exánime derrotado</span>
+      </div>
+      <div class="wr-kpi">
+        <span class="wr-kpi-label">Duración Real</span>
+        <span class="wr-kpi-value">4h 18m</span>
+        <span class="wr-kpi-sub">01:27 – 05:45 Server</span>
+      </div>
+      <div class="wr-kpi">
+        <span class="wr-kpi-label">Mínimo 8k DPS</span>
+        <span class="wr-kpi-value" style="color:#ffd100;">16 / 18 DPS</span>
+        <span class="wr-kpi-sub">2 por debajo en Rey</span>
+      </div>
+      <div class="wr-kpi">
+        <span class="wr-kpi-label">Wipes Totales</span>
+        <span class="wr-kpi-value" style="color:#fda4af;">4</span>
+        <span class="wr-kpi-sub">3 en Sindragosa · 1 en LK</span>
+      </div>
+    </div>
+
+    <!-- 3. ACIERTOS Y FALLOS GENERALES -->
+    <div class="wr-section">
+      <h3 class="wr-section-title">⚔️ Balance General de la Banda</h3>
+      <div class="wr-two-col">
+        <div class="wr-callout good">
+          <h4>✅ Lo que salió muy bien</h4>
+          <ul>
+            <li>Limpieza muy ágil del ala de Sangre y Peste sin pulls accidentales.</li>
+            <li>Buen cambio de objetivo en adds de <strong>Libramorte</strong> (sin marcas extra por curas).</li>
+            <li>Curas estables en <strong>Reina de Sangre</strong> y buena rotación de CDs defensivos.</li>
+          </ul>
+        </div>
+        <div class="wr-callout bad">
+          <h4>⚠️ Fallos a corregir</h4>
+          <ul>
+            <li><strong>Sindragosa:</strong> demasiadas cargas de Sacudida mística / explosión de tumbas juntas.</li>
+            <li><strong>Putricidio:</strong> cambio tardío al moco rojo por parte de algunos melees.</li>
+            <li><strong>Lich King:</strong> colocación dispersa en Profanar en Fase 2.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. TOPEOS Y MÉTRICAS (TABLA + BARRAS CSS) -->
+    <div class="wr-section">
+      <h3 class="wr-section-title">🏆 Topeos Destacados (Ejemplo en Libramorte / Panzachancro)</h3>
+      <div class="wr-table-wrap">
+        <table class="wr-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Personaje</th>
+              <th>Rol / Spec</th>
+              <th>DPS / HPS Medio</th>
+              <th>Nota / Derecho a Loot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><span class="c-hunter">Franfranco</span></td>
+              <td>Cazador Puntería</td>
+              <td>
+                <strong>12.4k DPS</strong>
+                <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:100%"></div></div>
+              </td>
+              <td>Cumple % adds en Libramorte + Top 5</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><span class="c-mage">Melaxcula</span></td>
+              <td>Mago Fuego</td>
+              <td>
+                <strong>11.8k DPS</strong>
+                <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:95%"></div></div>
+              </td>
+              <td>Buen uptime de Bomba viva</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><span class="c-warrior">Sbash</span></td>
+              <td>Guerrero Furia</td>
+              <td>
+                <strong>10.9k DPS</strong>
+                <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:88%"></div></div>
+              </td>
+              <td>Rajar limpio en adds</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Ejemplo opcional de gráfica externa SIN incrustar base64:
+      <figure class="wr-figure">
+        <img src="img/dps_global.png" alt="Gráfica de DPS global de la raid" />
+        <figcaption>Distribución de DPS por encuentro (imagen servida desde GitHub Pages).</figcaption>
+      </figure>
+      -->
+    </div>
+
+    <!-- 5. DESGLOSE POR BOSS -->
+    <div class="wr-section">
+      <h3 class="wr-section-title">💀 Revisión por Encuentro</h3>
+
+      <details class="wr-boss-details">
+        <summary>
+          <span>Lord Tuétano · Lady Susurramuerte · Batalla Aérea · Libramorte</span>
+          <span class="wr-pill">0 wipes</span>
+        </summary>
+        <div class="wr-boss-body">
+          Primer tramo limpio de una tirada. Púas rotas rápido en Tuétano y buena gestión de control mental en Susurramuerte.
+        </div>
+      </details>
+
+      <details class="wr-boss-details">
+        <summary>
+          <span>Sindragosa</span>
+          <span class="wr-pill wipe">3 wipes</span>
+        </summary>
+        <div class="wr-boss-body">
+          Cuidado en Fase 3 con el posicionamiento de las tumbas: no pegarse a los bloques congelados antes de limpiar marca y cortar casteo al llegar a 4–5 acumulaciones de Helada hasta el hueso.
+        </div>
+      </details>
+
+      <details class="wr-boss-details">
+        <summary>
+          <span>El Rey Exánime</span>
+          <span class="wr-pill">1 wipe · Kill</span>
+        </summary>
+        <div class="wr-boss-body">
+          Buen foco en Val'kyr durante el segundo intento. Ojo con alejar el Profanar del borde del centro para no cortar el paso a los melees.
+        </div>
+      </details>
+    </div>
+
+    <!-- 6. COACH PERSONAL -->
+    <div class="wr-section">
+      <h3 class="wr-section-title">🎯 Notas de Coach Personal</h3>
+      <div class="wr-callout warn">
+        <h4>FranFranco (Cazador Puntería)</h4>
+        <ul>
+          <li><strong>Aciertos:</strong> Redirección puntual al pull y buen uso de Disparo tranquilizante en horrores/enrage.</li>
+          <li><strong>A mejorar:</strong> Guardar Fuego rápido para fase de adds/Val'kyr en vez de solaparlo con cooldowns menores en transición.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

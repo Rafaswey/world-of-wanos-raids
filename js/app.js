@@ -18,6 +18,7 @@ const state = {
   showCompletedRaids: false,
   coachReportExpanded: false,
   scrollToCoachReport: false,
+  coachReportCache: {},
   unlockedFinishedRaids: {},
   raidViewMode: "roles", // 'roles' | 'groups'
   censusSearch: "",
@@ -1764,6 +1765,7 @@ function renderRaidRoomView() {
   bindRaidRoomEvents(raid, core, bench);
   if (state.scrollToCoachReport) {
     state.scrollToCoachReport = false;
+    state.coachReportExpanded = true;
     const reportEl = document.getElementById("raid-coach-report-details");
     if (reportEl) {
       reportEl.open = true;
@@ -2175,8 +2177,15 @@ function bindRaidRoomEvents(raid, core) {
   });
 
   const coachDetailsEl = document.getElementById("raid-coach-report-details");
+  const coachFileRef = coachDetailsEl?.dataset?.reportFile || "";
+  if (coachDetailsEl?.open && coachFileRef) {
+    loadCoachReportFileInto(coachFileRef, coachDetailsEl.querySelector(".coach-report-body"));
+  }
   coachDetailsEl?.addEventListener("toggle", () => {
     state.coachReportExpanded = coachDetailsEl.open;
+    if (coachDetailsEl.open && coachFileRef) {
+      loadCoachReportFileInto(coachFileRef, coachDetailsEl.querySelector(".coach-report-body"));
+    }
   });
 
   document.getElementById("btn-edit-coach-report")?.addEventListener("click", (e) => {
@@ -5273,7 +5282,7 @@ function scopeCoachCss(cssText) {
   });
 }
 
-function sanitizeCoachHtml(rawHtml) {
+function sanitizeCoachHtml(rawHtml, baseHref = null) {
   const str = String(rawHtml || "").trim();
   if (!str) return "";
 
@@ -5324,12 +5333,19 @@ function sanitizeCoachHtml(rawHtml) {
               el.removeAttribute(attr.name);
               continue;
             }
+            if (baseHref && val && !/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(val)) {
+              try {
+                el.setAttribute(attr.name, new URL(val, baseHref).href);
+              } catch {
+                // conservar tal cual si no se puede resolver
+              }
+            }
           }
         }
         if (tag === "IMG" && el.getAttribute("src")) {
           el.setAttribute("loading", "lazy");
         }
-        if (tag === "A" && el.getAttribute("href")) {
+        if (tag === "A" && el.getAttribute("href") && !el.getAttribute("href").startsWith("#")) {
           el.setAttribute("target", "_blank");
           el.setAttribute("rel", "noopener noreferrer");
         }
@@ -5498,7 +5514,66 @@ function renderMarkdownBasic(mdText) {
   return html.join("\n");
 }
 
-function renderCoachReportHtml(rawText) {
+const coachReportInFlight = {};
+
+function parseCoachReportFileRef(rawText) {
+  const s = String(rawText || "").trim();
+  const match = s.match(/^@file:([^\s\r\n]+)$/i);
+  if (!match) return null;
+  const relPath = match[1].replace(/\\/g, "/").replace(/^\.\//, "");
+  if (
+    relPath.includes("..") ||
+    !/^informes\/[a-zA-Z0-9_.\-/]+\.(html|htm|md|txt)$/i.test(relPath)
+  ) {
+    return null;
+  }
+  return relPath;
+}
+
+async function loadCoachReportFile(filePath) {
+  if (state.coachReportCache[filePath]) {
+    return state.coachReportCache[filePath];
+  }
+  if (!coachReportInFlight[filePath]) {
+    const targetUrl = new URL(filePath, window.location.href).href;
+    coachReportInFlight[filePath] = fetch(targetUrl, { cache: "no-cache" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((text) => {
+        const html = renderCoachReportHtml(text, targetUrl);
+        state.coachReportCache[filePath] = html;
+        return html;
+      })
+      .finally(() => {
+        delete coachReportInFlight[filePath];
+      });
+  }
+  return coachReportInFlight[filePath];
+}
+
+async function loadCoachReportFileInto(filePath, targetEl) {
+  if (!filePath || !targetEl) return;
+  if (state.coachReportCache[filePath]) {
+    targetEl.innerHTML = state.coachReportCache[filePath];
+    return;
+  }
+  try {
+    const html = await loadCoachReportFile(filePath);
+    if (!targetEl.isConnected) return;
+    const ownerBox = targetEl.closest("[data-report-file]");
+    if (ownerBox && ownerBox.dataset.reportFile !== filePath) return;
+    targetEl.innerHTML = html || "<em style='color:var(--text-dim);'>Informe vacío.</em>";
+  } catch (err) {
+    if (!targetEl.isConnected) return;
+    targetEl.innerHTML = `<div class="coach-report-empty">
+      No se pudo cargar el archivo <code>${escapeHtml(filePath)}</code> (${escapeHtml(err.message)}). Comprueba que el archivo esté subido al repositorio.
+    </div>`;
+  }
+}
+
+function renderCoachReportHtml(rawText, baseHref = null) {
   const src = String(rawText || "").trim();
   if (!src) return "";
 
@@ -5507,9 +5582,10 @@ function renderCoachReportHtml(rawText) {
     /<(html|body|style|div|section|article|table|details|h[1-6]|ul|ol|p|blockquote)\b[^>]*>/i.test(src);
 
   if (looksLikeHtml) {
-    return sanitizeCoachHtml(src);
+    return sanitizeCoachHtml(src, baseHref);
   }
-  return renderMarkdownBasic(src);
+  const mdHtml = renderMarkdownBasic(src);
+  return baseHref ? sanitizeCoachHtml(mdHtml, baseHref) : mdHtml;
 }
 
 function renderRaidCoachReportSection(raid) {
@@ -5521,24 +5597,36 @@ function renderRaidCoachReportSection(raid) {
     return "";
   }
 
+  const fileRef = parseCoachReportFileRef(rawReport);
+  const isOpen = Boolean(state.coachReportExpanded || state.scrollToCoachReport);
+
   const badgeHtml = rawReport
     ? `<span class="coach-report-badge ready">Disponible</span>`
     : `<span class="coach-report-badge empty">Sin redactar</span>`;
 
   const editBtnHtml = canManage
-    ? `<button type="button" class="btn btn-sm ${rawReport ? "" : "btn-gold"}" id="btn-edit-coach-report" title="Pegar o subir informe Markdown/HTML">${
+    ? `<button type="button" class="btn btn-sm ${rawReport ? "" : "btn-gold"}" id="btn-edit-coach-report" title="Pegar texto, cargar archivo o enlazar @file:informes/...">${
         rawReport ? "✏️ Editar Informe" : "➕ Añadir Informe"
       }</button>`
     : "";
 
-  const bodyHtml = rawReport
-    ? renderCoachReportHtml(rawReport)
-    : `<div class="coach-report-empty">
-         Todavía no has subido el informe post-raid. Pulsa <strong>➕ Añadir Informe</strong> para pegar el análisis del coach (Markdown o HTML) o cargar un archivo <code>.md</code> / <code>.html</code>.
+  let bodyHtml;
+  if (!rawReport) {
+    bodyHtml = `<div class="coach-report-empty">
+         Todavía no has subido el informe post-raid. Pulsa <strong>➕ Añadir Informe</strong> para enlazar un informe estático (<code>@file:informes/...</code>) o pegar Markdown/HTML.
        </div>`;
+  } else if (fileRef) {
+    bodyHtml =
+      state.coachReportCache[fileRef] ||
+      `<div class="coach-report-empty">⏳ Cargando informe estático desde <code>${escapeHtml(fileRef)}</code>…</div>`;
+  } else {
+    bodyHtml = renderCoachReportHtml(rawReport);
+  }
 
   return `
-    <details class="coach-report-box" id="raid-coach-report-details" ${state.coachReportExpanded ? "open" : ""}>
+    <details class="coach-report-box" id="raid-coach-report-details" ${fileRef ? `data-report-file="${escapeHtml(fileRef)}"` : ""} ${
+      isOpen ? "open" : ""
+    }>
       <summary class="coach-report-summary">
         <div class="coach-report-summary-left">
           <span class="coach-report-title">📋 Informe y Crónica de la Raid</span>
@@ -5567,7 +5655,7 @@ function openCoachReportModal(raid) {
     title: `📋 Informe Post-Raid — ${raid.title}`,
     bodyHtml: `
       <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
-        Pega el informe generado por tu coach en <strong>Markdown</strong> o en <strong>HTML</strong> (o carga un archivo <code>.md</code>, <code>.html</code>, <code>.txt</code>). Se integrará directamente con el estilo de la web, sin <em>iframes</em>.
+        Recomendado si lleva imágenes: sube el informe a GitHub dentro de <code>informes/carpeta/informe.html</code> y escribe aquí únicamente la ruta <code>@file:informes/carpeta/informe.html</code> (ocupa ~45 bytes en Supabase). También puedes pegar Markdown/HTML directo o cargar un archivo local.
       </p>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
         <div style="display:flex; gap:8px; align-items:center;">
@@ -5584,7 +5672,7 @@ function openCoachReportModal(raid) {
         }
       </div>
       <div id="m-coach-edit-wrap">
-        <textarea class="textarea" id="m-coach-textarea" rows="15" placeholder="# Resumen de la Raid&#10;**Topeos, fallos clave, aciertos...**">${escapeHtml(
+        <textarea class="textarea" id="m-coach-textarea" rows="15" placeholder="@file:informes/2026-12-18_icc25n/informe.html&#10;&#10;O pega aquí Markdown / HTML directo...">${escapeHtml(
           currentVal
         )}</textarea>
       </div>
@@ -5602,6 +5690,22 @@ function openCoachReportModal(raid) {
   const previewBtn = document.getElementById("m-coach-toggle-preview");
   const fileInput = document.getElementById("m-coach-file");
 
+  const renderModalPreview = () => {
+    const val = textareaEl?.value || "";
+    const fileRef = parseCoachReportFileRef(val);
+    if (fileRef) {
+      previewWrap.dataset.reportFile = fileRef;
+      previewWrap.innerHTML =
+        state.coachReportCache[fileRef] ||
+        `<div class="coach-report-empty">⏳ Cargando vista previa desde <code>${escapeHtml(fileRef)}</code>…</div>`;
+      loadCoachReportFileInto(fileRef, previewWrap);
+      return;
+    }
+    delete previewWrap.dataset.reportFile;
+    previewWrap.innerHTML =
+      renderCoachReportHtml(val) || "<em style='color:var(--text-dim);'>Nada que previsualizar todavía.</em>";
+  };
+
   document.getElementById("m-coach-cancel")?.addEventListener("click", closeModal);
 
   fileInput?.addEventListener("change", (e) => {
@@ -5612,7 +5716,7 @@ function openCoachReportModal(raid) {
       if (textareaEl) {
         textareaEl.value = String(reader.result || "");
         if (previewMode && previewWrap) {
-          previewWrap.innerHTML = renderCoachReportHtml(textareaEl.value) || "<em>Sin contenido</em>";
+          renderModalPreview();
         }
       }
       showToast(`Archivo "${file.name}" cargado en el editor.`);
@@ -5623,8 +5727,7 @@ function openCoachReportModal(raid) {
   previewBtn?.addEventListener("click", () => {
     previewMode = !previewMode;
     if (previewMode) {
-      previewWrap.innerHTML =
-        renderCoachReportHtml(textareaEl?.value || "") || "<em style='color:var(--text-dim);'>Nada que previsualizar todavía.</em>";
+      renderModalPreview();
       editWrap.classList.add("hidden");
       previewWrap.classList.remove("hidden");
       previewBtn.textContent = "✏️ Seguir editando";
