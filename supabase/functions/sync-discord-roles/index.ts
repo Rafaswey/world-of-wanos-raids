@@ -100,6 +100,8 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    const isMaintainer = Boolean(discordId && adminDiscordIds.includes(discordId));
+
     if (discordRes && discordRes.ok) {
       const memberData = await discordRes.json();
       guildMember = true;
@@ -111,6 +113,24 @@ Deno.serve(async (req: Request) => {
       guildMember = false;
       roleIds = [];
     } else if (!discordRes && existingProfile) {
+      // Sin provider_token ni BOT_TOKEN, al menos aseguramos is_maintainer y admin en el perfil existente
+      if (
+        Boolean(existingProfile.is_maintainer) !== isMaintainer ||
+        (isMaintainer && existingProfile.app_role !== "admin")
+      ) {
+        const { data: patchedProfile } = await adminClient
+          .from("profiles")
+          .update({
+            is_maintainer: isMaintainer,
+            app_role: isMaintainer ? "admin" : existingProfile.app_role,
+            guild_member: isMaintainer ? true : existingProfile.guild_member,
+            synced_at: new Date().toISOString(),
+          })
+          .eq("id", user.id)
+          .select()
+          .single();
+        return jsonResponse({ profile: patchedProfile ?? { ...existingProfile, is_maintainer: isMaintainer }, skipped: true });
+      }
       return jsonResponse({ profile: existingProfile, skipped: true });
     }
 
@@ -135,7 +155,6 @@ Deno.serve(async (req: Request) => {
 
     // Secreto privado del creador/mantenedor de la web:
     // otorga permisos `admin` en BD conservando intacta su etiqueta de rol real de Discord.
-    const isMaintainer = Boolean(discordId && adminDiscordIds.includes(discordId));
     if (isMaintainer) {
       appRole = "admin";
       if (!guildMember) {
