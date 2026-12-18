@@ -535,7 +535,7 @@ class WanosStore {
     if (affectedChars.length === 0) return;
 
     const authorized =
-      this.isCensusEditor() ||
+      this.isAdmin() ||
       (this.isGuildMember() &&
         this.profile &&
         affectedChars.every((c) => c.owner_profile_id === this.profile.id));

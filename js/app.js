@@ -2429,7 +2429,7 @@ function getFilteredCensusCardsHtml() {
           : "";
 
         const canRenamePlayer =
-          store.isCensusEditor() || (isMine && store.isGuildMember());
+          store.isAdmin() || (isMine && store.isGuildMember());
         const renamePlayerBtn = canRenamePlayer
           ? `<button class="btn btn-sm" data-rename-player-key="${escapeHtml(
               orderedChars.map((c) => c.id).join(",")
