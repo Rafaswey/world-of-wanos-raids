@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Informe Post-Raid — World of Wanos</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #07090f;
+      color: #e6edf7;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+    }
+
+    .wr-report {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .wr-hero {
+      background: linear-gradient(155deg, #11192c 0%, #0a101d 100%);
+      border: 1px solid #23304a;
+      border-top: 3px solid #ffd100;
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .wr-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+
+    .wr-title {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffd100;
+    }
+
+    .wr-subtitle {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: #94a3b8;
+    }
+
+    .wr-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .wr-kpi {
+      background: #0e1422;
+      border: 1px solid #23304a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .wr-kpi-label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .wr-kpi-value {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #e6edf7;
+      margin-top: 3px;
+    }
+
+    .wr-kpi-sub {
+      display: block;
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .wr-section {
+      background: #0e1422;
+      border: 1px solid #23304a;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .wr-section-title {
+      margin: 0 0 12px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      padding-bottom: 8px;
+    }
+
+    .wr-two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .wr-callout {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      border: 1px solid #23304a;
+      background: #0a0f1a;
+    }
+
+    .wr-callout.good {
+      border-left: 4px solid #10b981;
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .wr-callout.warn {
+      border-left: 4px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.07);
+    }
+
+    .wr-callout.bad {
+      border-left: 4px solid #f43f5e;
+      background: rgba(244, 63, 94, 0.07);
+    }
+
+    .wr-callout h4 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      color: #fff;
+    }
+
+    .wr-callout ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .wr-callout li {
+      margin-bottom: 4px;
+    }
+
+    .wr-table-wrap {
+      overflow-x: auto;
+    }
+
+    .wr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .wr-table th,
+    .wr-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: left;
+    }
+
+    .wr-table th {
+      background: rgba(56, 189, 248, 0.1);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .wr-bar-bg {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .wr-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #ffd100);
+    }
+
+    .wr-boss-details {
+      background: #0a0f1a;
+      border: 1px solid #23304a;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .wr-boss-details summary {
+      cursor: pointer;
+      padding: 10px 14px;
+      font-weight: 700;
+      color: #e6edf7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wr-boss-details summary:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .wr-boss-body {
+      padding: 10px 14px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .wr-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .wr-pill.wipe {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .wr-figure {
+      margin: 14px 0 0;
+      background: #090e18;
+      border: 1px solid #23304a;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .wr-figure img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .wr-figure figcaption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .c-dk { color: #c41f3b; font-weight: 700; }
+    .c-druid { color: #ff7d0a; font-weight: 700; }
+    .c-hunter { color: #abd473; font-weight: 700; }
+    .c-mage { color: #69ccf0; font-weight: 700; }
+    .c-paladin { color: #f58cba; font-weight: 700; }
+    .c-priest { color: #ffffff; font-weight: 700; }
+    .c-rogue { color: #fff569; font-weight: 700; }
+    .c-shaman { color: #0070de; font-weight: 700; }
+    .c-warlock { color: #9482c9; font-weight: 700; }
+    .c-warrior { color: #c79c6e; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wr-report">
+
+    <div class="wr-hero">
+      <div class="wr-kicker">DEMO DE PRUEBA · World of Wanos (GitHub Pages + @file)</div>
+      <h2 class="wr-title">ICC 25N — Crónica y Rendimiento de Banda (Ejemplo)</h2>
+      <p class="wr-subtitle">Esto es una prueba con datos de ejemplo para comprobar cómo se ve el HTML nativo + imagen externa servida desde GitHub Pages sin gastar cuota de Supabase.</p>
+    </div>
+
+    <div class="wr-kpi-grid">
+      <div class="wr-kpi">
+        <span class="wr-kpi-label">Progreso</span>
+        <span class="wr-kpi-value" style="color:#6ee7b7;">12 / 12</span>
+        <span class="wr-kpi-sub">Ejemplo completo</span>
+      </div>
+      <div class="wr-kpi">
+        <span class="wr-kpi-label">Peso en Supabase</span>
+        <span class="wr-kpi-value" style="color:#38bdf8;">41 bytes</span>
+        <span class="wr-kpi-sub">Solo ruta @file:informes/...</span>
+      </div>
+      <div class="wr-kpi">
+        <span class="wr-kpi-label">Imagen externa</span>
+        <span class="wr-kpi-value" style="color:#ffd100;">27 KB</span>
+        <span class="wr-kpi-sub">Cargada lazy desde GitHub</span>
+      </div>
+      <div class="wr-kpi">
+        <span class="wr-kpi-label">Wipes Totales</span>
+        <span class="wr-kpi-value" style="color:#fda4af;">4</span>
+        <span class="wr-kpi-sub">3 Sindragosa · 1 LK</span>
+      </div>
+    </div>
+
+    <div class="wr-section">
+      <h3 class="wr-section-title">📊 Gráfica Externa (Sin Base64 en Supabase)</h3>
+      <figure class="wr-figure" style="margin-top:0;">
+        <img src="img/grafica_ejemplo.png" alt="Gráfica de DPS ejemplo en World of Wanos" />
+        <figcaption>Esta imagen está en <code>informes/demo_prueba/img/grafica_ejemplo.png</code> y la web resuelve la ruta automáticamente al abrir el informe.</figcaption>
+      </figure>
+    </div>
+
+    <div class="wr-section">
+      <h3 class="wr-section-title">⚔️ Balance General (Ejemplo)</h3>
+      <div class="wr-two-col">
+        <div class="wr-callout good">
+          <h4>✅ Lo que salió muy bien</h4>
+          <ul>
+            <li>Limpieza ágil y buen focus en adds de <strong>Libramorte</strong>.</li>
+            <li>Curas muy estables en <strong>Reina de Sangre Lana'thel</strong>.</li>
+          </ul>
+        </div>
+        <div class="wr-callout bad">
+          <h4>⚠️ Puntos a mejorar</h4>
+          <ul>
+            <li><strong>Sindragosa:</strong> vigilar acumulaciones de Helada hasta el hueso y distancia entre tumbas.</li>
+            <li><strong>Lich King:</strong> anticipar Profanar en Fase 2 hacia los bordes libres.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="wr-section">
+      <h3 class="wr-section-title">🏆 Topeos de Ejemplo</h3>
+      <div class="wr-table-wrap">
+        <table class="wr-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Personaje</th>
+              <th>Rol / Spec</th>
+              <th>DPS Medio</th>
+              <th>Nota</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><span class="c-hunter">Franfranco</span></td>
+              <td>Cazador Puntería</td>
+              <td>
+                <strong>12.4k DPS</strong>
+                <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:100%"></div></div>
+              </td>
+              <td>Redirección + daño prioritario a adds</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><span class="c-mage">Melaxcula</span></td>
+              <td>Mago Fuego</td>
+              <td>
+                <strong>11.8k DPS</strong>
+                <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:95%"></div></div>
+              </td>
+              <td>Buen uptime de Bomba viva</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><span class="c-warrior">Sbash</span></td>
+              <td>Guerrero Furia</td>
+              <td>
+                <strong>10.9k DPS</strong>
+                <div class="wr-bar-bg"><div class="wr-bar-fill" style="width:88%"></div></div>
+              </td>
+              <td>Cleave limpio</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="wr-section">
+      <h3 class="wr-section-title">💀 Desglose por Boss (Desplegables internos)</h3>
+      <details class="wr-boss-details">
+        <summary>
+          <span>Lord Tuétano · Lady · Barcos · Libramorte</span>
+          <span class="wr-pill">0 wipes</span>
+        </summary>
+        <div class="wr-boss-body">
+          Primer ala muy limpia, sin muertes evitables en púas ni bestias.
+        </div>
+      </details>
+      <details class="wr-boss-details">
+        <summary>
+          <span>Sindragosa</span>
+          <span class="wr-pill wipe">3 wipes</span>
+        </summary>
+        <div class="wr-boss-body">
+          Ajustar limpieza de marca detrás de tumba en Fase 3 y cortar casteo a 4–5 stacks.
+        </div>
+      </details>
+    </div>
+
+  </div>
+</body>
+</html>
