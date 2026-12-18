@@ -417,26 +417,33 @@ class WanosStore {
     return payload;
   }
 
-  async saveRaidCoachReport(raidId, reportContent) {
+  async saveRaidReport(raidId, reportContent, field = "coach_report") {
     if (!this.isMaintainer()) {
       throw new Error("Solo el mantenedor puede guardar o editar el informe post-raid.");
+    }
+    if (field !== "coach_report" && field !== "lore_report") {
+      throw new Error("Campo de informe no válido.");
     }
     const clean = String(reportContent || "").trim();
     if (this.isOnlineMode) {
       const { error } = await this.sb
         .from("raids")
-        .update({ coach_report: clean })
+        .update({ [field]: clean })
         .eq("id", raidId);
       if (error) throw error;
       await this.refreshAllOnline();
     } else {
       const idx = this.raids.findIndex((r) => r.id === raidId);
       if (idx >= 0) {
-        this.raids[idx] = { ...this.raids[idx], coach_report: clean };
+        this.raids[idx] = { ...this.raids[idx], [field]: clean };
       }
       this.saveLocal();
       this.notify();
     }
+  }
+
+  async saveRaidCoachReport(raidId, reportContent) {
+    return this.saveRaidReport(raidId, reportContent, "coach_report");
   }
 
   async deleteRaid(raidId) {

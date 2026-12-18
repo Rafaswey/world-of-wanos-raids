@@ -481,6 +481,16 @@ body {
   background: rgba(2, 132, 199, 0.35);
 }
 
+.btn-lore {
+  background: rgba(126, 34, 206, 0.22);
+  border-color: rgba(192, 132, 252, 0.45);
+  color: #e9d5ff;
+}
+
+.btn-lore:hover:not(:disabled) {
+  background: rgba(126, 34, 206, 0.36);
+}
+
 .btn-success {
   background: rgba(5, 150, 105, 0.24);
   border-color: rgba(16, 185, 129, 0.5);
@@ -2484,6 +2494,24 @@ select.select,
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   overflow: hidden;
+}
+
+.coach-report-box.lore-variant {
+  margin-top: 16px;
+  border-color: rgba(192, 132, 252, 0.3);
+  border-top: 3px solid #c084fc;
+}
+
+.coach-report-box.lore-variant .coach-report-summary-left::before {
+  color: #c084fc;
+}
+
+.coach-report-box.lore-variant .coach-report-title {
+  color: #e9d5ff;
+}
+
+.coach-report-box.lore-variant > .coach-report-body {
+  border-top-color: rgba(192, 132, 252, 0.2);
 }
 
 .coach-report-summary {

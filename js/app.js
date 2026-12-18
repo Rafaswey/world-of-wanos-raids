@@ -17,7 +17,8 @@ const state = {
   selectedRaidId: null,
   showCompletedRaids: false,
   coachReportExpanded: false,
-  scrollToCoachReport: false,
+  loreReportExpanded: false,
+  scrollToReportKey: null,
   coachReportCache: {},
   unlockedFinishedRaids: {},
   raidViewMode: "roles", // 'roles' | 'groups'
@@ -1430,9 +1431,11 @@ function bindRaidGridEvents(containerEl) {
   containerEl.querySelectorAll("[data-open-raid-report]").forEach((btn) => {
     btn.addEventListener("click", () => {
       playClickSound();
+      const reportKey = btn.dataset.reportKey || "coach";
+      const slot = RAID_REPORT_SLOTS[reportKey] || RAID_REPORT_SLOTS.coach;
       state.selectedRaidId = btn.dataset.openRaidReport;
-      state.coachReportExpanded = true;
-      state.scrollToCoachReport = true;
+      state[slot.stateExpandedKey] = true;
+      state.scrollToReportKey = reportKey;
       switchTab("raid-room");
     });
   });
@@ -1557,8 +1560,18 @@ function renderRaidCard(raid) {
           ${isFinished ? "👁️ Ver Sala" : "⚔️ Abrir Sala & Apuntarme"}
         </button>
         ${
-          isFinished && (raid.coach_report || "").trim()
-            ? `<button class="btn btn-ice btn-sm" data-open-raid-report="${escapeHtml(raid.id)}" title="Leer informe post-raid">📋 Informe</button>`
+          isFinished
+            ? Object.entries(RAID_REPORT_SLOTS)
+                .filter(([, slot]) => (raid[slot.field] || "").trim())
+                .map(
+                  ([key, slot]) =>
+                    `<button class="btn ${key === "lore" ? "btn-lore" : "btn-ice"} btn-sm" data-open-raid-report="${escapeHtml(
+                      raid.id
+                    )}" data-report-key="${escapeHtml(key)}" title="${escapeHtml(slot.cardBtnTitle)}">${escapeHtml(
+                      slot.cardBtnLabel
+                    )}</button>`
+                )
+                .join("")
             : ""
         }
         ${
@@ -1759,14 +1772,15 @@ function renderRaidRoomView() {
         : renderRolesTablesView(raid, core, bench, absent)
     }
 
-    ${renderRaidCoachReportSection(raid)}
+    ${renderAllRaidReportSections(raid)}
   `;
 
   bindRaidRoomEvents(raid, core, bench);
-  if (state.scrollToCoachReport) {
-    state.scrollToCoachReport = false;
-    state.coachReportExpanded = true;
-    const reportEl = document.getElementById("raid-coach-report-details");
+  if (state.scrollToReportKey && RAID_REPORT_SLOTS[state.scrollToReportKey]) {
+    const slot = RAID_REPORT_SLOTS[state.scrollToReportKey];
+    state.scrollToReportKey = null;
+    state[slot.stateExpandedKey] = true;
+    const reportEl = document.getElementById(slot.detailsId);
     if (reportEl) {
       reportEl.open = true;
       setTimeout(() => reportEl.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
@@ -2176,26 +2190,24 @@ function bindRaidRoomEvents(raid, core) {
     renderRaidRoomView();
   });
 
-  const coachDetailsEl = document.getElementById("raid-coach-report-details");
-  const coachFileRef = coachDetailsEl?.dataset?.reportFile || "";
-  if (coachDetailsEl?.open && coachFileRef) {
-    loadCoachReportFileInto(coachFileRef, coachDetailsEl.querySelector(".coach-report-body"));
-  }
-  coachDetailsEl?.addEventListener("toggle", () => {
-    state.coachReportExpanded = coachDetailsEl.open;
-    if (coachDetailsEl.open && coachFileRef) {
-      loadCoachReportFileInto(coachFileRef, coachDetailsEl.querySelector(".coach-report-body"));
+  Object.entries(RAID_REPORT_SLOTS).forEach(([slotKey, slot]) => {
+    const detailsEl = document.getElementById(slot.detailsId);
+    const fileRef = detailsEl?.dataset?.reportFile || "";
+    if (detailsEl?.open && fileRef) {
+      loadCoachReportFileInto(fileRef, detailsEl.querySelector(".coach-report-body"));
     }
-  });
+    detailsEl?.addEventListener("toggle", () => {
+      state[slot.stateExpandedKey] = detailsEl.open;
+      if (detailsEl.open && fileRef) {
+        loadCoachReportFileInto(fileRef, detailsEl.querySelector(".coach-report-body"));
+      }
+    });
 
-  document.getElementById("btn-edit-coach-report")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    openCoachReportModal(raid);
-  });
-
-  document.getElementById("btn-empty-coach-add")?.addEventListener("click", () => {
-    openCoachReportModal(raid);
+    document.getElementById(slot.editBtnId)?.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openRaidReportModal(raid, slotKey);
+    });
   });
 
   document.getElementById("btn-open-synergies")?.addEventListener("click", () => openSynergiesModal(raid, core));
@@ -5048,7 +5060,19 @@ function renderAttendanceView() {
             : `<tr><td colspan="3" style="text-align:center; color:var(--text-dim);">Sin botín épico registrado en este log.</td></tr>`;
 
           const linkedRaid = log.raid_id ? store.raids.find((r) => r.id === log.raid_id) : null;
-          const hasCoachReport = Boolean(linkedRaid && (linkedRaid.coach_report || "").trim());
+          const reportJumpButtons = linkedRaid
+            ? Object.entries(RAID_REPORT_SLOTS)
+                .filter(([, slot]) => (linkedRaid[slot.field] || "").trim())
+                .map(
+                  ([key, slot]) =>
+                    `<button type="button" class="btn ${key === "lore" ? "btn-lore" : "btn-ice"} btn-sm" data-att-open-report="${escapeHtml(
+                      linkedRaid.id
+                    )}" data-report-key="${escapeHtml(key)}" title="${escapeHtml(slot.cardBtnTitle)}">${escapeHtml(
+                      slot.cardBtnLabel
+                    )}</button>`
+                )
+                .join("")
+            : "";
 
           return `
             <details class="log-card" ${logIdx === 0 ? "open" : ""}>
@@ -5066,13 +5090,7 @@ function renderAttendanceView() {
                   </span>
                 </div>
                 <div style="display:flex; gap:6px; align-items:center;">
-                  ${
-                    hasCoachReport
-                      ? `<button type="button" class="btn btn-ice btn-sm" data-att-open-report="${escapeHtml(
-                          linkedRaid.id
-                        )}" title="Leer informe post-raid en la Sala">📋 Informe</button>`
-                      : ""
-                  }
+                  ${reportJumpButtons}
                   ${
                     store.isStaff()
                       ? `<button type="button" class="btn btn-danger btn-sm" data-delete-log="${escapeHtml(
@@ -5232,9 +5250,11 @@ function renderAttendanceView() {
       e.preventDefault();
       e.stopPropagation();
       playClickSound();
+      const reportKey = btn.dataset.reportKey || "coach";
+      const slot = RAID_REPORT_SLOTS[reportKey] || RAID_REPORT_SLOTS.coach;
       state.selectedRaidId = btn.dataset.attOpenReport;
-      state.coachReportExpanded = true;
-      state.scrollToCoachReport = true;
+      state[slot.stateExpandedKey] = true;
+      state.scrollToReportKey = reportKey;
       switchTab("raid-room");
     });
   });
@@ -5588,8 +5608,50 @@ function renderCoachReportHtml(rawText, baseHref = null) {
   return baseHref ? sanitizeCoachHtml(mdHtml, baseHref) : mdHtml;
 }
 
-function renderRaidCoachReportSection(raid) {
-  const rawReport = (raid?.coach_report || "").trim();
+const RAID_REPORT_SLOTS = {
+  coach: {
+    field: "coach_report",
+    detailsId: "raid-coach-report-details",
+    editBtnId: "btn-edit-coach-report",
+    stateExpandedKey: "coachReportExpanded",
+    title: "📋 Informe y Crónica de la Raid",
+    modalTitlePrefix: "📋 Informe de Hermandad",
+    addLabel: "➕ Añadir Informe",
+    editLabel: "✏️ Editar Informe",
+    emptyHint:
+      "Todavía no has subido el informe para hermandad. Pulsa <strong>➕ Añadir Informe</strong> para enlazar un informe estático (<code>@file:informes/...</code>) o pegar Markdown/HTML.",
+    placeholder: "@file:informes/2026-12-18_icc25n/informe.html\n\nO pega aquí Markdown / HTML directo...",
+    saveToast: "📋 Informe de hermandad guardado.",
+    clearToast: "Informe de hermandad eliminado.",
+    cardBtnLabel: "📋 Informe",
+    cardBtnTitle: "Leer informe de hermandad",
+    variantClass: ""
+  },
+  lore: {
+    field: "lore_report",
+    detailsId: "raid-lore-report-details",
+    editBtnId: "btn-edit-lore-report",
+    stateExpandedKey: "loreReportExpanded",
+    title: "📖 Crónica Novelesca de la Raid",
+    modalTitlePrefix: "📖 Crónica Novelesca",
+    addLabel: "➕ Añadir Crónica",
+    editLabel: "✏️ Editar Crónica",
+    emptyHint:
+      "Todavía no has subido el relato novelesco de esta raid. Pulsa <strong>➕ Añadir Crónica</strong> para enlazar un archivo estático (<code>@file:informes/...</code>) o pegar Markdown/HTML.",
+    placeholder: "@file:informes/2026-12-18_icc25n_novela/informe.html\n\nO pega aquí la crónica novelesca...",
+    saveToast: "📖 Crónica novelesca guardada.",
+    clearToast: "Crónica novelesca eliminada.",
+    cardBtnLabel: "📖 Crónica",
+    cardBtnTitle: "Leer crónica novelesca de la raid",
+    variantClass: "lore-variant"
+  }
+};
+
+function renderRaidReportSection(raid, slotKey = "coach") {
+  const slot = RAID_REPORT_SLOTS[slotKey];
+  if (!slot) return "";
+
+  const rawReport = (raid?.[slot.field] || "").trim();
   const isArchived = isRaidArchived(raid);
   const canManage = store.isMaintainer();
 
@@ -5598,23 +5660,23 @@ function renderRaidCoachReportSection(raid) {
   }
 
   const fileRef = parseCoachReportFileRef(rawReport);
-  const isOpen = Boolean(state.coachReportExpanded || state.scrollToCoachReport);
+  const isOpen = Boolean(state[slot.stateExpandedKey] || state.scrollToReportKey === slotKey);
 
   const badgeHtml = rawReport
     ? `<span class="coach-report-badge ready">Disponible</span>`
     : `<span class="coach-report-badge empty">Sin redactar</span>`;
 
   const editBtnHtml = canManage
-    ? `<button type="button" class="btn btn-sm ${rawReport ? "" : "btn-gold"}" id="btn-edit-coach-report" title="Pegar texto, cargar archivo o enlazar @file:informes/...">${
-        rawReport ? "✏️ Editar Informe" : "➕ Añadir Informe"
+    ? `<button type="button" class="btn btn-sm ${rawReport ? "" : "btn-gold"}" id="${escapeHtml(
+        slot.editBtnId
+      )}" title="Pegar texto, cargar archivo o enlazar @file:informes/...">${
+        rawReport ? slot.editLabel : slot.addLabel
       }</button>`
     : "";
 
   let bodyHtml;
   if (!rawReport) {
-    bodyHtml = `<div class="coach-report-empty">
-         Todavía no has subido el informe post-raid. Pulsa <strong>➕ Añadir Informe</strong> para enlazar un informe estático (<code>@file:informes/...</code>) o pegar Markdown/HTML.
-       </div>`;
+    bodyHtml = `<div class="coach-report-empty">${slot.emptyHint}</div>`;
   } else if (fileRef) {
     bodyHtml =
       state.coachReportCache[fileRef] ||
@@ -5624,12 +5686,12 @@ function renderRaidCoachReportSection(raid) {
   }
 
   return `
-    <details class="coach-report-box" id="raid-coach-report-details" ${fileRef ? `data-report-file="${escapeHtml(fileRef)}"` : ""} ${
-      isOpen ? "open" : ""
-    }>
+    <details class="coach-report-box ${slot.variantClass}" id="${escapeHtml(slot.detailsId)}" ${
+      fileRef ? `data-report-file="${escapeHtml(fileRef)}"` : ""
+    } ${isOpen ? "open" : ""}>
       <summary class="coach-report-summary">
         <div class="coach-report-summary-left">
-          <span class="coach-report-title">📋 Informe y Crónica de la Raid</span>
+          <span class="coach-report-title">${slot.title}</span>
           ${badgeHtml}
         </div>
         <div class="coach-report-summary-right">
@@ -5643,19 +5705,26 @@ function renderRaidCoachReportSection(raid) {
   `;
 }
 
-function openCoachReportModal(raid) {
+function renderAllRaidReportSections(raid) {
+  return Object.keys(RAID_REPORT_SLOTS)
+    .map((key) => renderRaidReportSection(raid, key))
+    .join("");
+}
+
+function openRaidReportModal(raid, slotKey = "coach") {
   if (!store.isMaintainer()) {
     return showToast("Solo el mantenedor puede editar el informe post-raid.", true);
   }
 
+  const slot = RAID_REPORT_SLOTS[slotKey] || RAID_REPORT_SLOTS.coach;
   let previewMode = false;
-  const currentVal = raid.coach_report || "";
+  const currentVal = raid?.[slot.field] || "";
 
   openModal({
-    title: `📋 Informe Post-Raid — ${raid.title}`,
+    title: `${slot.modalTitlePrefix} — ${raid.title}`,
     bodyHtml: `
       <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
-        Recomendado si lleva imágenes: sube el informe a GitHub dentro de <code>informes/carpeta/informe.html</code> y escribe aquí únicamente la ruta <code>@file:informes/carpeta/informe.html</code> (ocupa ~45 bytes en Supabase). También puedes pegar Markdown/HTML directo o cargar un archivo local.
+        Recomendado si lleva imágenes: sube el HTML a GitHub dentro de <code>informes/carpeta/informe.html</code> y escribe aquí únicamente la ruta <code>@file:informes/carpeta/informe.html</code> (ocupa ~45 bytes en Supabase). También puedes pegar Markdown/HTML directo o cargar un archivo local.
       </p>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
         <div style="display:flex; gap:8px; align-items:center;">
@@ -5667,12 +5736,12 @@ function openCoachReportModal(raid) {
         </div>
         ${
           currentVal.trim()
-            ? `<button type="button" class="btn btn-sm btn-danger" id="m-coach-clear">🗑️ Vaciar informe</button>`
+            ? `<button type="button" class="btn btn-sm btn-danger" id="m-coach-clear">🗑️ Vaciar</button>`
             : ""
         }
       </div>
       <div id="m-coach-edit-wrap">
-        <textarea class="textarea" id="m-coach-textarea" rows="15" placeholder="@file:informes/2026-12-18_icc25n/informe.html&#10;&#10;O pega aquí Markdown / HTML directo...">${escapeHtml(
+        <textarea class="textarea" id="m-coach-textarea" rows="15" placeholder="${escapeHtml(slot.placeholder)}">${escapeHtml(
           currentVal
         )}</textarea>
       </div>
@@ -5680,7 +5749,7 @@ function openCoachReportModal(raid) {
     `,
     footerHtml: `
       <button type="button" class="btn btn-sm" id="m-coach-cancel">Cancelar</button>
-      <button type="button" class="btn btn-gold btn-sm" id="m-coach-save">💾 Guardar Informe</button>
+      <button type="button" class="btn btn-gold btn-sm" id="m-coach-save">💾 Guardar</button>
     `
   });
 
@@ -5739,12 +5808,12 @@ function openCoachReportModal(raid) {
   });
 
   document.getElementById("m-coach-clear")?.addEventListener("click", async () => {
-    if (!window.confirm("¿Eliminar el informe de esta raid?")) return;
+    if (!window.confirm("¿Eliminar este contenido de la raid?")) return;
     try {
-      await store.saveRaidCoachReport(raid.id, "");
-      state.coachReportExpanded = false;
+      await store.saveRaidReport(raid.id, "", slot.field);
+      state[slot.stateExpandedKey] = false;
       closeModal();
-      showToast("Informe eliminado.");
+      showToast(slot.clearToast);
     } catch (err) {
       showToast(`Error: ${err.message}`, true);
     }
@@ -5753,12 +5822,16 @@ function openCoachReportModal(raid) {
   document.getElementById("m-coach-save")?.addEventListener("click", async () => {
     const text = (textareaEl?.value || "").trim();
     try {
-      await store.saveRaidCoachReport(raid.id, text);
-      state.coachReportExpanded = Boolean(text);
+      await store.saveRaidReport(raid.id, text, slot.field);
+      state[slot.stateExpandedKey] = Boolean(text);
       closeModal();
-      showToast(text ? "📋 Informe post-raid guardado." : "Informe vaciado.");
+      showToast(text ? slot.saveToast : slot.clearToast);
     } catch (err) {
-      showToast(`Error guardando informe: ${err.message}`, true);
+      showToast(`Error guardando: ${err.message}`, true);
     }
   });
+}
+
+function openCoachReportModal(raid) {
+  return openRaidReportModal(raid, "coach");
 }
