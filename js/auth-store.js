@@ -363,6 +363,34 @@ class WanosStore {
     return this.getAppRole() === "admin";
   }
 
+  getPlayerDisplayNameByProfileId(profileId, fallbackName = null) {
+    if (profileId) {
+      const owned = (this.characters || [])
+        .filter((c) => c.owner_profile_id === profileId && (c.player_name || "").trim())
+        .sort((a, b) => (b.is_main ? 1 : 0) - (a.is_main ? 1 : 0) || (a.sort_order ?? 0) - (b.sort_order ?? 0));
+      if (owned.length) {
+        return owned[0].player_name.trim();
+      }
+      if (this.profile && this.profile.id === profileId) {
+        return (
+          this.profile.discord_global_name ||
+          this.profile.discord_username ||
+          fallbackName ||
+          "Aventurero"
+        );
+      }
+    }
+    return fallbackName || "Aventurero";
+  }
+
+  getCurrentPlayerDisplayName() {
+    if (!this.profile) return "Anónimo";
+    return this.getPlayerDisplayNameByProfileId(
+      this.profile.id,
+      this.profile.discord_global_name || this.profile.discord_username || "Aventurero"
+    );
+  }
+
   isMaintainer() {
     if (!this.profile) return false;
     if (!this.isOnlineMode) {
@@ -497,16 +525,23 @@ class WanosStore {
       throw new Error("Escribe el motivo del Raid-Off (por ejemplo: falta de gente / tanques / healers).");
     }
 
-    const actorName =
-      this.profile?.discord_global_name ||
-      this.profile?.discord_username ||
-      "Oficial";
+    const actorName = this.getCurrentPlayerDisplayName();
+    const myDiscordNames = [
+      this.profile?.discord_global_name,
+      this.profile?.discord_username
+    ]
+      .filter(Boolean)
+      .map((s) => String(s).toLowerCase());
+    const keepExistingAuthor =
+      wasCancelled &&
+      raid.raidoff_by_name &&
+      !myDiscordNames.includes(String(raid.raidoff_by_name).toLowerCase());
 
     const updateFields = isRaidOff
       ? {
           status: "cancelled",
           raidoff_reason: cleanReason,
-          raidoff_by_name: wasCancelled && raid.raidoff_by_name ? raid.raidoff_by_name : actorName,
+          raidoff_by_name: keepExistingAuthor ? raid.raidoff_by_name : actorName,
           raidoff_at: wasCancelled && raid.raidoff_at ? raid.raidoff_at : new Date().toISOString()
         }
       : {
@@ -1149,10 +1184,7 @@ class WanosStore {
       throw new Error("El comentario no puede superar los 2000 caracteres.");
     }
 
-    const authorName =
-      this.profile.discord_global_name ||
-      this.profile.discord_username ||
-      "Aventurero";
+    const authorName = this.getCurrentPlayerDisplayName();
 
     const payload = {
       id: `rcmt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,

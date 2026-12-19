@@ -1849,9 +1849,20 @@ function renderRaidRoomView() {
                  <span>✅ Los jugadores apuntados <strong>no cuentan con ID semanal</strong> por esta convocatoria.</span>
                  ${
                    raid.raidoff_by_name
-                     ? `<span> · Marcada por <strong>${escapeHtml(raid.raidoff_by_name)}</strong>${
-                         raid.raidoff_at ? ` (${escapeHtml(formatRaidDate(raid.raidoff_at))})` : ""
-                       }</span>`
+                     ? (() => {
+                         const myDiscord = [
+                           store.profile?.discord_global_name,
+                           store.profile?.discord_username
+                         ]
+                           .filter(Boolean)
+                           .map((s) => String(s).toLowerCase());
+                         const resolvedAuthor = myDiscord.includes(String(raid.raidoff_by_name).toLowerCase())
+                           ? store.getCurrentPlayerDisplayName()
+                           : raid.raidoff_by_name;
+                         return `<span> · Marcada por <strong>${escapeHtml(resolvedAuthor)}</strong>${
+                           raid.raidoff_at ? ` (${escapeHtml(formatRaidDate(raid.raidoff_at))})` : ""
+                         }</span>`;
+                       })()
                      : ""
                  }
                </div>
@@ -6253,10 +6264,14 @@ function renderRaidCommentsSection(raid) {
           const canDelete =
             store.profile &&
             (c.profile_id === store.profile.id || store.isStaff());
+          const authorDisplay = store.getPlayerDisplayNameByProfileId(
+            c.profile_id,
+            c.author_name || "Aventurero"
+          );
           const avatarHtml = c.author_avatar
             ? `<img class="raid-comment-avatar" src="${escapeHtml(c.author_avatar)}" alt="" />`
             : `<span class="raid-comment-avatar placeholder">${escapeHtml(
-                (c.author_name || "?").slice(0, 1).toUpperCase()
+                (authorDisplay || "?").slice(0, 1).toUpperCase()
               )}</span>`;
           return `
             <div class="raid-comment-item">
@@ -6264,7 +6279,7 @@ function renderRaidCommentsSection(raid) {
                 <div class="raid-comment-author-wrap">
                   ${avatarHtml}
                   <div>
-                    <strong class="raid-comment-author">${escapeHtml(c.author_name || "Aventurero")}</strong>
+                    <strong class="raid-comment-author">${escapeHtml(authorDisplay)}</strong>
                     <span class="raid-comment-rank">${escapeHtml(c.author_rank || "Miembro")}</span>
                   </div>
                 </div>
@@ -6298,7 +6313,7 @@ function renderRaidCommentsSection(raid) {
         ></textarea>
         <div class="raid-comment-form-actions">
           <span style="font-size:11.5px; color:var(--text-dim);">Publicando como <strong>${escapeHtml(
-            store.profile.discord_global_name || store.profile.discord_username || "Aventurero"
+            store.getCurrentPlayerDisplayName()
           )}</strong></span>
           <button type="submit" class="btn btn-gold btn-sm">💬 Publicar comentario</button>
         </div>
@@ -6390,7 +6405,11 @@ function renderVisitsView() {
   const countryStats = groupCount(visits, (v) =>
     v.country_code ? `${v.country_name || v.country_code} (${v.country_code})` : v.country_name || "Desconocido"
   );
-  const userStats = groupCount(visits, (v) => v.visitor_name || "Anónimo");
+  const resolveVisitName = (v) =>
+    v.profile_id
+      ? store.getPlayerDisplayNameByProfileId(v.profile_id, v.visitor_name || "Usuario")
+      : v.visitor_name || "Anónimo";
+  const userStats = groupCount(visits, resolveVisitName);
   const deviceStats = groupCount(visits, (v) => `${v.device_type || "PC"} · ${v.os_name || "Otro"}`);
   const browserStats = groupCount(visits, (v) => v.browser_name || "Otro");
 
@@ -6455,11 +6474,17 @@ function renderVisitsView() {
               refShort = v.referrer;
             }
           }
+          const displayVisitorName = resolveVisitName(v);
+          const showDiscordSub =
+            v.profile_id &&
+            v.visitor_name &&
+            displayVisitorName.toLowerCase() !== String(v.visitor_name).toLowerCase();
           return `
             <tr>
               <td>
-                <strong>${escapeHtml(v.visitor_name || "Anónimo")}</strong>
+                <strong>${escapeHtml(displayVisitorName)}</strong>
                 ${roleBadge}
+                ${showDiscordSub ? `<span class="visit-sub">Discord: ${escapeHtml(v.visitor_name)}</span>` : ""}
               </td>
               <td>
                 <span>${escapeHtml(countryText)}</span>
