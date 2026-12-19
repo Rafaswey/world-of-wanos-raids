@@ -381,6 +381,38 @@
       font-size: 11px;
       color: #7085a3;
     }
+
+    .wr-novel-spotify-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .wr-novel-spotify-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(29, 185, 84, 0.16);
+      border: 1px solid rgba(29, 185, 84, 0.48);
+      color: #86efac;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .wr-novel-spotify-btn:hover {
+      background: rgba(29, 185, 84, 0.28);
+      border-color: #1db954;
+      color: #dcfce7;
+    }
   </style>
 </head>
 <body>
@@ -421,9 +453,18 @@
         <a href="#reproductor-cronica" data-audio-seek="1730.9">28:50 · Cap. IX</a>
         <a href="#reproductor-cronica" data-audio-seek="1928.5">32:08 · Epílogo</a>
       </div>
-      <p class="wr-novel-audio-credits">
-        Música: Kevin MacLeod (<em>Teller of the Tales</em>, <em>Lord of the Land</em>, <em>Frost Waltz</em>, <em>Clash Defiant</em>, <em>Hero Down</em> · incompetech.com, CC BY 4.0) · Voz base LibriVox CC0 · SFX Internet Archive CC0.
-      </p>
+      <div class="wr-novel-spotify-row">
+        <p class="wr-novel-audio-credits" style="margin:0;">
+          Música: Kevin MacLeod (<em>Teller of the Tales</em>, <em>Lord of the Land</em>, <em>Frost Waltz</em>, <em>Clash Defiant</em>, <em>Hero Down</em> · incompetech.com, CC BY 4.0) · Voz base LibriVox CC0 · SFX Internet Archive CC0.
+        </p>
+        <a
+          class="wr-novel-spotify-btn"
+          href="https://open.spotify.com/episode/7MqJ6UQrabqdpOPS6vHnM6"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Escuchar este episodio en Spotify"
+        >🎧 Escuchar en Spotify</a>
+      </div>
     </section>
 
     <nav class="wr-novel-toc" id="indice-cronica" aria-label="Índice de capítulos">
