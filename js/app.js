@@ -2172,10 +2172,14 @@ function renderRosterTable(list, raid, roleKey = null, targetCap = 0) {
       }[s.status] || s.status;
 
       const canModify = archived ? canEdit : store.canModifySignup(s, raid);
+      const groupNums = Array.from(
+        { length: raid.size === 10 ? 2 : raid.size === 40 ? 8 : 5 },
+        (_, i) => i + 1
+      );
       const staffBtns = canEdit
         ? `
           <select class="select" data-move-group="${escapeHtml(s.id)}" style="width:62px; padding:3px 5px; font-size:11.5px;">
-            ${[1, 2, 3, 4, 5].map((g) => `<option value="${g}" ${s.group_number === g ? "selected" : ""}>G${g}</option>`).join("")}
+            ${groupNums.map((g) => `<option value="${g}" ${s.group_number === g ? "selected" : ""}>G${g}</option>`).join("")}
           </select>
           <button class="btn btn-sm" data-toggle-bucket="${escapeHtml(s.id)}" title="${
             s.roster_bucket === "core" ? "Pasar a Banquillo" : "Subir a Core"
@@ -2272,7 +2276,7 @@ function renderRosterTable(list, raid, roleKey = null, targetCap = 0) {
 }
 
 function renderGroups5x5View(raid, core, bench) {
-  const numGroups = raid.size === 10 ? 2 : 5;
+  const numGroups = raid.size === 10 ? 2 : raid.size === 40 ? 8 : 5;
   const archived = isRaidArchived(raid);
   const canEdit = canEditRaidNow(raid);
   const groupsHtml = [];
@@ -2323,7 +2327,7 @@ function renderGroups5x5View(raid, core, bench) {
       <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
         ${
           canEdit
-            ? "💡 Como Oficial / Raid Leader, arrastra cualquier jugador entre grupos (G1–G5) para optimizar tótems y auras."
+            ? `💡 Como Oficial / Raid Leader, arrastra cualquier jugador entre grupos (G1–G${numGroups}) para optimizar tótems y auras.`
             : archived
             ? "🔒 Distribución final de grupos de banda (raid finalizada en modo solo lectura)."
             : "Distribución oficial de grupos de banda (⚡ indica presencia de Chamán en el grupo)."
@@ -3407,7 +3411,7 @@ function openRaidModal(existingRaid, presetDateIso = null) {
       <div class="form-grid-2">
         <div class="form-group">
           <label>GearScore Mínimo (ej. 5.4 o 5400)</label>
-          <input class="input" type="text" id="m-raid-mings" value="${r.min_gs ? formatGsShort(r.min_gs) : "5.4"}" placeholder="Ej. 5.4 o 5400" />
+          <input class="input" type="text" id="m-raid-mings" value="${r.min_gs != null ? formatGsShort(r.min_gs) : "5.4"}" placeholder="Ej. 5.4 o 5400" />
         </div>
         <div class="form-group">
           <label>Tamaño de Banda</label>

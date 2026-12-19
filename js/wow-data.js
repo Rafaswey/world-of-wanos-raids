@@ -327,6 +327,15 @@ const INSTANCE_TEMPLATES = {
     slots: { tank: 1, healer: 2, ranged: 4, melee: 3 },
     defaultLoot: "MS > OS · Sin límite ítems"
   },
+  mc40: {
+    label: "Núcleo de Magma 40 (Molten Core)",
+    short: "MC 40",
+    heroic: false,
+    size: 40,
+    minGs: 0,
+    slots: { tank: 3, healer: 7, ranged: 15, melee: 15 },
+    defaultLoot: "MS > OS / Transfiguración y Logros · Legendarias (Sulfuras / Thunderfury) según aviso del RL"
+  },
   custom: {
     label: "Banda Personalizada / Evento",
     short: "Evento",
