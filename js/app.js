@@ -522,13 +522,17 @@ function bindStaticEvents() {
 }
 
 function switchTab(tabId) {
-  state.activeTab = tabId;
+  const safeTabId = tabId === "visits" && !store.isMaintainer() ? "calendar" : tabId;
+  state.activeTab = safeTabId;
   document.querySelectorAll(".nav-tab").forEach((b) =>
-    b.classList.toggle("active", b.dataset.tab === tabId)
+    b.classList.toggle("active", b.dataset.tab === safeTabId)
   );
   document.querySelectorAll(".view-section").forEach((sec) =>
-    sec.classList.toggle("active", sec.id === `view-${tabId}`)
+    sec.classList.toggle("active", sec.id === `view-${safeTabId}`)
   );
+  if (safeTabId === "visits" && store.isMaintainer()) {
+    store.loadSiteVisits().catch(() => {});
+  }
   renderActiveView();
 }
 
@@ -538,6 +542,15 @@ function switchTab(tabId) {
 function renderApp() {
   if (!state.selectedRaidId || !store.raids.some((r) => r.id === state.selectedRaidId)) {
     state.selectedRaidId = store.raids[0]?.id || null;
+  }
+  if (state.activeTab === "visits" && !store.isMaintainer()) {
+    state.activeTab = "calendar";
+    document.querySelectorAll(".nav-tab").forEach((b) =>
+      b.classList.toggle("active", b.dataset.tab === "calendar")
+    );
+    document.querySelectorAll(".view-section").forEach((sec) =>
+      sec.classList.toggle("active", sec.id === "view-calendar")
+    );
   }
 
   renderHeaderAuth();
@@ -551,6 +564,10 @@ function renderActiveView() {
   else if (state.activeTab === "roster") renderRosterView();
   else if (state.activeTab === "attendance") renderAttendanceView();
   else if (state.activeTab === "permissions") renderPermissionsView();
+  else if (state.activeTab === "visits") {
+    if (store.isMaintainer()) renderVisitsView();
+    else renderCalendarView();
+  }
 }
 
 function renderBadgesAndBanner() {
@@ -579,6 +596,16 @@ function renderBadgesAndBanner() {
   const logsCountEl = document.getElementById("nav-count-logs");
   if (logsCountEl) {
     logsCountEl.textContent = String((store.raidLogs || []).length);
+  }
+
+  const visitsTabBtn = document.getElementById("tab-btn-visits");
+  if (visitsTabBtn) {
+    const canSeeVisits = store.isMaintainer();
+    visitsTabBtn.classList.toggle("hidden", !canSeeVisits);
+    const visitsCountEl = document.getElementById("nav-count-visits");
+    if (visitsCountEl && canSeeVisits) {
+      visitsCountEl.textContent = String((store.siteVisits || []).length);
+    }
   }
 
   const newRaidBtn = document.getElementById("btn-new-raid");
@@ -1522,7 +1549,7 @@ function renderRaidCard(raid) {
     open: "Abierta",
     locked: "Cerrada / Lista",
     completed: "Completada",
-    cancelled: "Cancelada"
+    cancelled: "🚫 Raid-Off"
   };
 
   const mySignup = store.profile
@@ -1551,8 +1578,17 @@ function renderRaidCard(raid) {
 
   const isFinished = raid.status === "completed" || raid.status === "cancelled";
 
+  const raidOffCardNote =
+    raid.status === "cancelled"
+      ? `<div class="raidoff-card-note">
+           <strong>🚫 Raid-Off (sin ID semanal):</strong> ${escapeHtml(
+             (raid.raidoff_reason || "").trim() || "No se pudo montar la banda."
+           )}
+         </div>`
+      : "";
+
   return `
-    <article class="raid-card ${tpl.heroic ? "heroic" : ""} ${raid.status === "locked" ? "locked" : ""} ${isFinished ? "finished" : ""}">
+    <article class="raid-card ${tpl.heroic ? "heroic" : ""} ${raid.status === "locked" ? "locked" : ""} ${isFinished ? "finished" : ""} ${raid.status === "cancelled" ? "raidoff" : ""}">
       <div>
         <div class="raid-card-top">
           <span class="raid-instance-badge ${tpl.heroic ? "heroic" : ""}">${escapeHtml(tpl.short)} · ${raid.size}J</span>
@@ -1560,6 +1596,8 @@ function renderRaidCard(raid) {
         </div>
         <h3 class="raid-card-title">${escapeHtml(raid.title)}</h3>
       </div>
+
+      ${raidOffCardNote}
 
       <div class="dual-time-box">
         <div class="time-line">
@@ -1696,6 +1734,7 @@ function renderRaidRoomView() {
   const isArchived = isRaidArchived(raid);
   const adminUnlocked = isRaidAdminUnlocked(raid);
   const canEdit = canEditRaidNow(raid);
+  const isRaidOff = raid.status === "cancelled";
 
   const staffControls = canEdit
     ? `
@@ -1703,12 +1742,25 @@ function renderRaidRoomView() {
         <option value="open" ${raid.status === "open" ? "selected" : ""}>🟢 Abierta</option>
         <option value="locked" ${raid.status === "locked" ? "selected" : ""}>🔒 Cerrada / Lista</option>
         <option value="completed" ${raid.status === "completed" ? "selected" : ""}>🏁 Completada</option>
-        <option value="cancelled" ${raid.status === "cancelled" ? "selected" : ""}>❌ Cancelada</option>
+        <option value="cancelled" ${raid.status === "cancelled" ? "selected" : ""}>🚫 Raid-Off</option>
       </select>
+      ${
+        !isRaidOff && store.isStaff()
+          ? `<button class="btn btn-danger btn-sm" id="btn-mark-raidoff" title="Marcar que la raid no se montó y anular su bloqueo de ID semanal">🚫 Raid-Off</button>`
+          : ""
+      }
       <button class="btn btn-sm" id="btn-edit-active-raid" title="Editar detalles, fecha u hora de esta raid">✏️ Editar Raid</button>
       <button class="btn btn-ice btn-sm" id="btn-import-mrt" title="Importar XML exportado por Mizus RaidTracker">📥 Importar Log MRT</button>
       <button class="btn btn-gold btn-sm" id="btn-recruit-from-census">+ Reclutar del Censo</button>
     `
+    : "";
+
+  const raidOffActionBtn = isRaidOff
+    ? store.isCensusEditor()
+      ? `<button class="btn btn-warn btn-sm" id="btn-edit-raidoff" title="Editar comentario o revertir Raid-Off (Coroneles y Admin)">✏️ Modificar Raid-Off</button>`
+      : ""
+    : !canEdit && !isArchived && store.isStaff()
+    ? `<button class="btn btn-danger btn-sm" id="btn-mark-raidoff" title="Marcar que la raid no se montó y anular su bloqueo de ID semanal">🚫 Raid-Off</button>`
     : "";
 
   const adminUnlockBtn =
@@ -1735,7 +1787,9 @@ function renderRaidRoomView() {
       <div style="min-width:0; flex:1;">
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
           <span class="raid-instance-badge ${tpl.heroic ? "heroic" : ""}">${escapeHtml(tpl.short)} · ${raid.size} Jugadores</span>
-          <span class="raid-status-pill ${escapeHtml(raid.status)}">${escapeHtml(raid.status.toUpperCase())}</span>
+          <span class="raid-status-pill ${escapeHtml(raid.status)}">${
+            isRaidOff ? "🚫 RAID-OFF" : escapeHtml(raid.status.toUpperCase())
+          }</span>
           <span class="time-tag server">Server: ${escapeHtml(formatRaidServerDate(raid.raid_date))} (UTC)</span>
           <span class="time-tag local">Local: ${escapeHtml(formatRaidDate(raid.raid_date))}</span>
         </div>
@@ -1763,6 +1817,7 @@ function renderRaidRoomView() {
 
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         ${staffControls}
+        ${raidOffActionBtn}
         <button class="btn btn-ice btn-sm" id="btn-open-synergies">✨ Sinergias (${syn.requiredCovered}/${syn.requiredCount} esenciales)</button>
         <button class="btn btn-sm" id="btn-copy-discord">📋 Copiar Discord</button>
         ${
@@ -1778,6 +1833,34 @@ function renderRaidRoomView() {
       isArchived && adminUnlocked
         ? `<div class="admin-unlock-banner">
              🔓 <strong>Modo edición Admin activo:</strong> puedes reclutar, mover grupos o ajustar jugadores en esta raid finalizada. Pulsa <strong>🔒 Bloquear edición</strong> cuando termines.
+           </div>`
+        : ""
+    }
+
+    ${
+      isRaidOff
+        ? `<div class="raidoff-banner">
+             <div class="raidoff-banner-main">
+               <div class="raidoff-banner-title">🚫 RAID-OFF — Esta banda no se montó</div>
+               <p class="raidoff-banner-reason">${escapeHtml(
+                 (raid.raidoff_reason || "").trim() || "No se especificó motivo."
+               )}</p>
+               <div class="raidoff-banner-meta">
+                 <span>✅ Los jugadores apuntados <strong>no cuentan con ID semanal</strong> por esta convocatoria.</span>
+                 ${
+                   raid.raidoff_by_name
+                     ? `<span> · Marcada por <strong>${escapeHtml(raid.raidoff_by_name)}</strong>${
+                         raid.raidoff_at ? ` (${escapeHtml(formatRaidDate(raid.raidoff_at))})` : ""
+                       }</span>`
+                     : ""
+                 }
+               </div>
+             </div>
+             ${
+               store.isCensusEditor()
+                 ? `<button type="button" class="btn btn-warn btn-sm" id="btn-banner-edit-raidoff">✏️ Editar / Revertir</button>`
+                 : ""
+             }
            </div>`
         : ""
     }
@@ -1818,6 +1901,8 @@ function renderRaidRoomView() {
     }
 
     ${renderAllRaidReportSections(raid)}
+
+    ${isArchived ? renderRaidCommentsSection(raid) : ""}
   `;
 
   bindRaidRoomEvents(raid, core, bench);
@@ -1848,7 +1933,9 @@ function renderPlayerSignupBox(raid, signups, adminUnlock = false) {
       raid.status === "completed"
         ? "Esta raid ya ha finalizado y su composición quedó bloqueada tal como se configuró."
         : raid.status === "cancelled"
-        ? "Esta raid fue cancelada."
+        ? `Esta raid fue marcada como Raid-Off${
+            raid.raidoff_reason ? `: ${raid.raidoff_reason}` : "."
+          } Los apuntados no acumulan ID semanal por ella.`
         : raid.status !== "open"
         ? "Las inscripciones están cerradas por un Oficial / Raid Leader."
         : "Necesitas rango de Miembro en el Discord de World of Wanos para apuntarte a esta raid (no admite externos).";
@@ -1856,7 +1943,7 @@ function renderPlayerSignupBox(raid, signups, adminUnlock = false) {
       raid.status === "completed"
         ? "🏁 Raid finalizada"
         : raid.status === "cancelled"
-        ? "❌ Raid cancelada"
+        ? "🚫 Raid-Off (no se montó)"
         : "🔒 Inscripción bloqueada";
     return `
       <div class="signup-box">
@@ -2218,9 +2305,36 @@ function bindRaidRoomEvents(raid, core) {
   });
 
   document.getElementById("raid-status-select")?.addEventListener("change", async (e) => {
-    await store.saveRaid({ ...raid, status: e.target.value });
-    showToast(`Estado de la raid cambiado a ${e.target.value}`);
+    const nextVal = e.target.value;
+    if (nextVal === "cancelled") {
+      e.target.value = raid.status;
+      openRaidOffModal(raid);
+      return;
+    }
+    if (raid.status === "cancelled") {
+      if (!store.isCensusEditor()) {
+        e.target.value = raid.status;
+        showToast("Solo Coroneles y Admin pueden revertir un Raid-Off.", true);
+        return;
+      }
+      try {
+        await store.setRaidOffStatus(raid.id, { isRaidOff: false, nextStatus: nextVal });
+        showToast(`Raid-Off revertido · Estado cambiado a ${nextVal}.`);
+      } catch (err) {
+        e.target.value = raid.status;
+        showToast(`Error: ${err.message}`, true);
+      }
+      return;
+    }
+    await store.saveRaid({ ...raid, status: nextVal });
+    showToast(`Estado de la raid cambiado a ${nextVal}`);
   });
+
+  document.getElementById("btn-mark-raidoff")?.addEventListener("click", () => openRaidOffModal(raid));
+  document.getElementById("btn-edit-raidoff")?.addEventListener("click", () => openRaidOffModal(raid));
+  document.getElementById("btn-banner-edit-raidoff")?.addEventListener("click", () => openRaidOffModal(raid));
+
+  bindRaidCommentsEvents(raid);
 
   document.getElementById("btn-toggle-admin-raid-unlock")?.addEventListener("click", () => {
     if (!store.isMaintainer()) return;
@@ -6017,4 +6131,461 @@ function openRaidReportModal(raid, slotKey = "coach") {
 
 function openCoachReportModal(raid) {
   return openRaidReportModal(raid, "coach");
+}
+
+// ============================================================================
+// MODAL DE RAID-OFF (MARCADO POR OFICIAL+, MODIFICABLE POR CORONEL+)
+// ============================================================================
+function openRaidOffModal(raid) {
+  const wasCancelled = raid.status === "cancelled";
+  if (wasCancelled && !store.isCensusEditor()) {
+    showToast("Solo Coroneles y Admin pueden modificar un Raid-Off ya establecido.", true);
+    return;
+  }
+  if (!wasCancelled && !store.isStaff()) {
+    showToast("Solo Oficiales, Coroneles y Admin pueden marcar Raid-Off.", true);
+    return;
+  }
+
+  const tpl = INSTANCE_TEMPLATES[raid.instance_key] || { short: raid.instance_key };
+
+  openModal({
+    title: wasCancelled ? `✏️ Modificar Raid-Off — ${raid.title}` : `🚫 Marcar Raid-Off — ${raid.title}`,
+    bodyHtml: `
+      <div style="display:grid; gap:12px;">
+        <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
+          Al marcar esta convocatoria (<strong>${escapeHtml(tpl.short)}</strong>) como <strong>🚫 Raid-Off</strong>:
+          <br/>• Pasará al historial de raids finalizadas indicando que no se montó.
+          <br/>• Ninguno de los apuntados contará como <strong>ID semanal ocupada</strong> para futuras bandas.
+        </p>
+
+        ${
+          wasCancelled
+            ? `<div class="form-row">
+                 <label for="m-raidoff-action">Acción sobre la raid (Coroneles / Admin)</label>
+                 <select class="select" id="m-raidoff-action">
+                   <option value="keep_cancelled" selected>🚫 Mantener como Raid-Off y actualizar motivo</option>
+                   <option value="open">🟢 Quitar Raid-Off y reabrir inscripciones (Abierta)</option>
+                   <option value="locked">🔒 Quitar Raid-Off y dejar Cerrada / Lista</option>
+                   <option value="completed">🏁 Cambiar a Completada (sí se jugó)</option>
+                 </select>
+               </div>`
+            : ""
+        }
+
+        <div class="form-row" id="m-raidoff-reason-wrap">
+          <label for="m-raidoff-reason">¿Qué pasó? (Motivo visible para toda la hermandad)</label>
+          <textarea
+            class="textarea"
+            id="m-raidoff-reason"
+            rows="4"
+            maxlength="600"
+            placeholder="Ej: No se pudo montar a la hora por falta de tanques y 2 healers..."
+          >${escapeHtml(raid.raidoff_reason || "")}</textarea>
+        </div>
+
+        <p style="font-size:11.5px; color:var(--text-dim); margin:0;">
+          ${
+            wasCancelled
+              ? "Solo Coroneles y Admin pueden editar este comentario o revertir el estado de Raid-Off."
+              : "Una vez marcado, solo Coroneles y Admin podrán editar el motivo o revertir el Raid-Off."
+          }
+        </p>
+      </div>
+    `,
+    footerHtml: `
+      <button type="button" class="btn btn-sm" id="m-raidoff-cancel">Cancelar</button>
+      <button type="button" class="btn ${wasCancelled ? "btn-gold" : "btn-danger"} btn-sm" id="m-raidoff-save">
+        ${wasCancelled ? "💾 Guardar cambios" : "🚫 Confirmar Raid-Off"}
+      </button>
+    `
+  });
+
+  const actionEl = document.getElementById("m-raidoff-action");
+  const reasonWrap = document.getElementById("m-raidoff-reason-wrap");
+  const syncReasonVisibility = () => {
+    if (!actionEl || !reasonWrap) return;
+    reasonWrap.classList.toggle("hidden", actionEl.value !== "keep_cancelled");
+  };
+  actionEl?.addEventListener("change", syncReasonVisibility);
+
+  document.getElementById("m-raidoff-cancel")?.addEventListener("click", closeModal);
+  document.getElementById("m-raidoff-save")?.addEventListener("click", async () => {
+    const selectedAction = actionEl?.value || "keep_cancelled";
+    const reasonVal = (document.getElementById("m-raidoff-reason")?.value || "").trim();
+    const isRaidOff = !wasCancelled || selectedAction === "keep_cancelled";
+
+    if (isRaidOff && !reasonVal) {
+      showToast("Escribe brevemente qué pasó para informar a la hermandad.", true);
+      document.getElementById("m-raidoff-reason")?.focus();
+      return;
+    }
+
+    try {
+      await store.setRaidOffStatus(raid.id, {
+        isRaidOff,
+        reason: reasonVal,
+        nextStatus: selectedAction === "keep_cancelled" ? "open" : selectedAction
+      });
+      closeModal();
+      showToast(
+        isRaidOff
+          ? "🚫 Raid marcada como Raid-Off (IDs liberadas)."
+          : "✅ Estado Raid-Off revertido correctamente."
+      );
+    } catch (err) {
+      showToast(`Error: ${err.message}`, true);
+    }
+  });
+}
+
+// ============================================================================
+// COMENTARIOS PÚBLICOS EN RAIDS FINALIZADAS
+// ============================================================================
+function renderRaidCommentsSection(raid) {
+  const comments = (store.raidComments || [])
+    .filter((c) => c.raid_id === raid.id)
+    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
+  const listHtml = comments.length
+    ? comments
+        .map((c) => {
+          const canDelete =
+            store.profile &&
+            (c.profile_id === store.profile.id || store.isStaff());
+          const avatarHtml = c.author_avatar
+            ? `<img class="raid-comment-avatar" src="${escapeHtml(c.author_avatar)}" alt="" />`
+            : `<span class="raid-comment-avatar placeholder">${escapeHtml(
+                (c.author_name || "?").slice(0, 1).toUpperCase()
+              )}</span>`;
+          return `
+            <div class="raid-comment-item">
+              <div class="raid-comment-head">
+                <div class="raid-comment-author-wrap">
+                  ${avatarHtml}
+                  <div>
+                    <strong class="raid-comment-author">${escapeHtml(c.author_name || "Aventurero")}</strong>
+                    <span class="raid-comment-rank">${escapeHtml(c.author_rank || "Miembro")}</span>
+                  </div>
+                </div>
+                <div class="raid-comment-meta">
+                  <span class="raid-comment-time">${escapeHtml(formatRaidDate(c.created_at))}</span>
+                  ${
+                    canDelete
+                      ? `<button type="button" class="btn btn-danger btn-sm raid-comment-del" data-del-comment="${escapeHtml(
+                          c.id
+                        )}" title="Borrar comentario">🗑️</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+              <div class="raid-comment-text">${escapeHtml(c.comment || "").replace(/\n/g, "<br />")}</div>
+            </div>
+          `;
+        })
+        .join("")
+    : `<div class="raid-comments-empty">Todavía no hay comentarios en esta raid. ¡Sé el primero en opinar!</div>`;
+
+  const composerHtml = store.profile
+    ? `
+      <form class="raid-comment-form" id="raid-comment-form">
+        <textarea
+          class="textarea"
+          id="raid-comment-input"
+          rows="2"
+          maxlength="2000"
+          placeholder="Deja tu comentario público sobre la raid (lo verá toda la hermandad)..."
+        ></textarea>
+        <div class="raid-comment-form-actions">
+          <span style="font-size:11.5px; color:var(--text-dim);">Publicando como <strong>${escapeHtml(
+            store.profile.discord_global_name || store.profile.discord_username || "Aventurero"
+          )}</strong></span>
+          <button type="submit" class="btn btn-gold btn-sm">💬 Publicar comentario</button>
+        </div>
+      </form>
+    `
+    : `<div class="raid-comment-login-hint">Inicia sesión con Discord arriba a la derecha para dejar tu comentario público.</div>`;
+
+  return `
+    <section class="raid-comments-box" id="raid-comments-section">
+      <div class="raid-comments-header">
+        <h3>💬 Comentarios de la Raid <span class="nav-pill">${comments.length}</span></h3>
+        <span style="font-size:12px; color:var(--text-muted);">Público para toda la hermandad</span>
+      </div>
+      <div class="raid-comments-list">${listHtml}</div>
+      ${composerHtml}
+    </section>
+  `;
+}
+
+function bindRaidCommentsEvents(raid) {
+  const form = document.getElementById("raid-comment-form");
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = document.getElementById("raid-comment-input");
+    const text = (input?.value || "").trim();
+    if (!text) {
+      showToast("Escribe un comentario antes de enviarlo.", true);
+      input?.focus();
+      return;
+    }
+    try {
+      await store.addRaidComment(raid.id, text);
+      showToast("💬 Comentario publicado.");
+    } catch (err) {
+      showToast(`Error: ${err.message}`, true);
+    }
+  });
+
+  document.querySelectorAll("[data-del-comment]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!window.confirm("¿Eliminar este comentario?")) return;
+      try {
+        await store.deleteRaidComment(btn.dataset.delComment);
+        showToast("Comentario eliminado.");
+      } catch (err) {
+        showToast(`Error: ${err.message}`, true);
+      }
+    });
+  });
+}
+
+// ============================================================================
+// VISTA 6: ESTADÍSTICAS DE VISITAS (EXCLUSIVO DEL MANTENEDOR)
+// ============================================================================
+function renderVisitsView() {
+  const container = document.getElementById("visits-container");
+  if (!container) return;
+
+  if (!store.isMaintainer()) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <h3>🔒 Acceso restringido</h3>
+        <p style="margin-top:6px;">Esta sección es privada del administrador creador del portal.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const visits = [...(store.siteVisits || [])].sort(
+    (a, b) => new Date(b.visited_at || 0) - new Date(a.visited_at || 0)
+  );
+
+  const totalSessions = visits.length;
+  const totalPageViews = visits.reduce((acc, v) => acc + (Number(v.page_views) || 1), 0);
+  const identifiedSessions = visits.filter((v) => Boolean(v.profile_id));
+  const uniqueUsers = new Set(
+    identifiedSessions.map((v) => v.profile_id || v.visitor_name)
+  ).size;
+
+  const groupCount = (items, keyFn) => {
+    const map = new Map();
+    for (const item of items) {
+      const label = keyFn(item) || "Desconocido";
+      map.set(label, (map.get(label) || 0) + 1);
+    }
+    return [...map.entries()].sort((a, b) => b[1] - a[1]);
+  };
+
+  const countryStats = groupCount(visits, (v) =>
+    v.country_code ? `${v.country_name || v.country_code} (${v.country_code})` : v.country_name || "Desconocido"
+  );
+  const userStats = groupCount(visits, (v) => v.visitor_name || "Anónimo");
+  const deviceStats = groupCount(visits, (v) => `${v.device_type || "PC"} · ${v.os_name || "Otro"}`);
+  const browserStats = groupCount(visits, (v) => v.browser_name || "Otro");
+
+  const hourlyCounts = Array.from({ length: 24 }, (_, hour) => ({
+    hour,
+    label: `${String(hour).padStart(2, "0")}:00`,
+    count: 0
+  }));
+  for (const v of visits) {
+    const d = new Date(v.visited_at);
+    if (!Number.isNaN(d.getTime())) {
+      hourlyCounts[d.getHours()].count += 1;
+    }
+  }
+  const maxHourCount = Math.max(1, ...hourlyCounts.map((h) => h.count));
+
+  const renderBarList = (rows, emptyMsg, maxRows = 8) => {
+    if (!rows.length) return `<p class="visits-empty-hint">${escapeHtml(emptyMsg)}</p>`;
+    const top = rows.slice(0, maxRows);
+    const maxVal = Math.max(1, ...top.map((r) => r[1]));
+    return top
+      .map(([label, count]) => {
+        const pct = Math.round((count / Math.max(1, totalSessions)) * 100);
+        const w = Math.max(6, Math.round((count / maxVal) * 100));
+        return `
+          <div class="visit-bar-row">
+            <div class="visit-bar-top">
+              <span class="visit-bar-label">${escapeHtml(label)}</span>
+              <span class="visit-bar-val">${count} (${pct}%)</span>
+            </div>
+            <div class="visit-bar-track"><div class="visit-bar-fill" style="width:${w}%"></div></div>
+          </div>
+        `;
+      })
+      .join("");
+  };
+
+  const recentRowsHtml = visits.length
+    ? visits
+        .slice(0, 100)
+        .map((v) => {
+          const dt = new Date(v.visited_at);
+          const dateStr = Number.isNaN(dt.getTime())
+            ? "—"
+            : dt.toLocaleString("es-ES", {
+                day: "2-digit",
+                month: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit"
+              });
+          const countryText = v.country_code
+            ? `${v.country_name || v.country_code} (${v.country_code})`
+            : v.country_name || "Desconocido";
+          const roleBadge = v.profile_id
+            ? `<span class="visit-role-badge auth">${escapeHtml(v.app_role || "member")}</span>`
+            : `<span class="visit-role-badge anon">anon</span>`;
+          let refShort = "Directo";
+          if (v.referrer) {
+            try {
+              refShort = new URL(v.referrer).hostname || v.referrer;
+            } catch {
+              refShort = v.referrer;
+            }
+          }
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(v.visitor_name || "Anónimo")}</strong>
+                ${roleBadge}
+              </td>
+              <td>
+                <span>${escapeHtml(countryText)}</span>
+                <span class="visit-sub">${escapeHtml(v.timezone || v.locale || "")}</span>
+              </td>
+              <td>
+                <span>${escapeHtml(dateStr)}</span>
+                <span class="visit-sub">${Number(v.page_views) || 1} vista(s)</span>
+              </td>
+              <td>
+                <span>${escapeHtml(v.device_type || "PC")} · ${escapeHtml(v.os_name || "—")}</span>
+                <span class="visit-sub">${escapeHtml(v.browser_name || "—")} ${escapeHtml(v.screen_res || "")}</span>
+              </td>
+              <td>
+                <span>${escapeHtml(refShort)}</span>
+                <span class="visit-sub">${escapeHtml(v.entry_path || "/")}</span>
+              </td>
+            </tr>
+          `;
+        })
+        .join("")
+    : `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">Aún no hay visitas registradas.</td></tr>`;
+
+  container.innerHTML = `
+    <div class="section-toolbar">
+      <div class="toolbar-left">
+        <h2 class="section-title">📈 Estadísticas de Visitas (Privado)</h2>
+        <span class="visit-private-pill">Solo visible para ti</span>
+      </div>
+      <div class="toolbar-right" style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-ice btn-sm" id="btn-refresh-visits">🔄 Actualizar</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-clear-visits">🗑️ Limpiar historial</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <span class="kpi-label">Sesiones registradas</span>
+        <span class="kpi-value">${totalSessions}</span>
+        <span class="kpi-sub">Últimas 500 sesiones máx.</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Cargas totales</span>
+        <span class="kpi-value">${totalPageViews}</span>
+        <span class="kpi-sub">Páginas vistas acumuladas</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Usuarios Discord</span>
+        <span class="kpi-value">${uniqueUsers}</span>
+        <span class="kpi-sub">${identifiedSessions.length} sesiones identificadas</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Países detectados</span>
+        <span class="kpi-value">${countryStats.length}</span>
+        <span class="kpi-sub">${countryStats[0] ? `Top: ${escapeHtml(countryStats[0][0])}` : "Sin datos"}</span>
+      </div>
+    </div>
+
+    <div class="visits-analytics-grid">
+      <div class="panel-box">
+        <h3 class="visits-card-title">🌍 Nacionalidad / País</h3>
+        ${renderBarList(countryStats, "Sin datos de país todavía.")}
+      </div>
+      <div class="panel-box">
+        <h3 class="visits-card-title">👥 Usuarios más activos</h3>
+        ${renderBarList(userStats, "Sin usuarios registrados todavía.")}
+      </div>
+      <div class="panel-box">
+        <h3 class="visits-card-title">💻 Dispositivo y Sistema</h3>
+        ${renderBarList(deviceStats, "Sin datos de dispositivo.")}
+      </div>
+      <div class="panel-box">
+        <h3 class="visits-card-title">🌐 Navegadores</h3>
+        ${renderBarList(browserStats, "Sin datos de navegador.")}
+      </div>
+    </div>
+
+    <div class="panel-box" style="margin-top:16px;">
+      <h3 class="visits-card-title">🕒 Actividad por Hora del Día (tu hora local)</h3>
+      <div class="visits-hours-chart">
+        ${hourlyCounts
+          .map((h) => {
+            const pct = h.count ? Math.max(8, Math.round((h.count / maxHourCount) * 100)) : 2;
+            return `
+              <div class="visits-hour-col" title="${h.label} — ${h.count} visita(s)">
+                <span class="visits-hour-num">${h.count || ""}</span>
+                <div class="visits-hour-track">
+                  <div class="visits-hour-bar ${h.count ? "has-val" : ""}" style="height:${pct}%"></div>
+                </div>
+                <span class="visits-hour-lbl">${String(h.hour).padStart(2, "0")}</span>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    </div>
+
+    <div class="panel-box" style="margin-top:16px; overflow-x:auto;">
+      <h3 class="visits-card-title">📋 Registro de últimas visitas</h3>
+      <table class="roster-table visits-table">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>País / Zona</th>
+            <th>Hora / Vistas</th>
+            <th>Dispositivo / Navegador</th>
+            <th>Origen / Ruta</th>
+          </tr>
+        </thead>
+        <tbody>${recentRowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+
+  document.getElementById("btn-refresh-visits")?.addEventListener("click", async () => {
+    await store.loadSiteVisits();
+    showToast("Estadísticas de visitas actualizadas.");
+  });
+
+  document.getElementById("btn-clear-visits")?.addEventListener("click", async () => {
+    if (!window.confirm("¿Vaciar todo el historial de visitas registradas?")) return;
+    try {
+      await store.clearSiteVisits();
+      showToast("Historial de visitas limpiado.");
+    } catch (err) {
+      showToast(`Error: ${err.message}`, true);
+    }
+  });
 }

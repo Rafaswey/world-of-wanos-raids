@@ -75,6 +75,9 @@ create table if not exists public.raids (
   coach_report text not null default '',
   lore_report text not null default '',
   status text not null default 'open' check (status in ('open', 'locked', 'completed', 'cancelled')),
+  raidoff_reason text not null default '',
+  raidoff_by_name text not null default '',
+  raidoff_at timestamptz,
   allow_guests boolean not null default false,
   slots_config jsonb not null default '{"tank": 2, "healer": 5, "ranged": 9, "melee": 9}'::jsonb,
   created_by uuid references public.profiles(id) on delete set null,
@@ -229,6 +232,9 @@ $$;
 alter table public.profiles add column if not exists is_maintainer boolean not null default false;
 alter table public.raids add column if not exists coach_report text not null default '';
 alter table public.raids add column if not exists lore_report text not null default '';
+alter table public.raids add column if not exists raidoff_reason text not null default '';
+alter table public.raids add column if not exists raidoff_by_name text not null default '';
+alter table public.raids add column if not exists raidoff_at timestamptz;
 alter table public.profiles drop constraint if exists profiles_app_role_check;
 alter table public.profiles add constraint profiles_app_role_check
   check (app_role in ('admin', 'coronel', 'officer', 'raider', 'member', 'guest'));
@@ -313,6 +319,32 @@ drop policy if exists "raids_staff_write" on public.raids;
 create policy "raids_staff_write" on public.raids
 for all using (public.is_raid_staff())
 with check (public.is_raid_staff());
+
+create or replace function public.enforce_raidoff_permissions()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is not null and old.status = 'cancelled' then
+    if (
+      new.status is distinct from old.status
+      or new.raidoff_reason is distinct from old.raidoff_reason
+      or new.raidoff_by_name is distinct from old.raidoff_by_name
+      or new.raidoff_at is distinct from old.raidoff_at
+    ) and not public.is_census_editor() then
+      raise exception 'Solo Coroneles y Admin pueden modificar o revertir un Raid-Off ya establecido.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_raids_enforce_raidoff on public.raids;
+create trigger trg_raids_enforce_raidoff
+before update on public.raids
+for each row execute function public.enforce_raidoff_permissions();
 
 -- RAID SIGNUPS
 drop policy if exists "signups_select_all" on public.raid_signups;
@@ -492,6 +524,191 @@ begin
   alter publication supabase_realtime add table public.raid_logs;
 exception when duplicate_object then null;
 end $$;
+
+-- 8. COMENTARIOS PÚBLICOS EN RAIDS FINALIZADAS (COMPLETADAS O RAID-OFF)
+create table if not exists public.raid_comments (
+  id text primary key,
+  raid_id text not null references public.raids(id) on delete cascade,
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  author_name text not null,
+  author_avatar text,
+  author_rank text not null default 'Miembro',
+  comment text not null check (char_length(trim(comment)) > 0 and char_length(comment) <= 2000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_raid_comments_raid_created
+on public.raid_comments(raid_id, created_at asc);
+
+alter table public.raid_comments enable row level security;
+
+drop policy if exists "raid_comments_select_all" on public.raid_comments;
+create policy "raid_comments_select_all" on public.raid_comments
+for select using (true);
+
+drop policy if exists "raid_comments_insert_auth" on public.raid_comments;
+create policy "raid_comments_insert_auth" on public.raid_comments
+for insert with check (
+  auth.uid() = profile_id
+  and exists (
+    select 1 from public.raids r
+    where r.id = raid_id
+      and r.status in ('completed', 'cancelled')
+  )
+);
+
+drop policy if exists "raid_comments_delete_author_or_staff" on public.raid_comments;
+create policy "raid_comments_delete_author_or_staff" on public.raid_comments
+for delete using (
+  auth.uid() = profile_id
+  or public.is_raid_staff()
+);
+
+do $$
+begin
+  alter publication supabase_realtime add table public.raid_comments;
+exception when duplicate_object then null;
+end $$;
+
+-- 9. ESTADÍSTICAS DE VISITAS (ESTRICTAMENTE VISIBLES SOLO PARA EL MANTENEDOR)
+create table if not exists public.site_visits (
+  id text primary key,
+  session_key text not null unique,
+  profile_id uuid references public.profiles(id) on delete set null,
+  visitor_name text not null default 'Anónimo',
+  app_role text not null default 'anon',
+  country_code text not null default '',
+  country_name text not null default 'Desconocido',
+  geo_source text not null default '',
+  timezone text not null default '',
+  locale text not null default '',
+  device_type text not null default 'PC',
+  os_name text not null default '',
+  browser_name text not null default '',
+  screen_res text not null default '',
+  referrer text not null default '',
+  entry_path text not null default '',
+  page_views integer not null default 1,
+  visited_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now()
+);
+
+create index if not exists idx_site_visits_visited_at on public.site_visits(visited_at desc);
+
+alter table public.site_visits enable row level security;
+
+drop policy if exists "site_visits_maintainer_select" on public.site_visits;
+create policy "site_visits_maintainer_select" on public.site_visits
+for select using (
+  exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.is_maintainer = true
+  )
+);
+
+drop policy if exists "site_visits_maintainer_delete" on public.site_visits;
+create policy "site_visits_maintainer_delete" on public.site_visits
+for delete using (
+  exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.is_maintainer = true
+  )
+);
+
+create or replace function public.log_site_visit(
+  p_session_key text,
+  p_country_code text default '',
+  p_country_name text default 'Desconocido',
+  p_geo_source text default '',
+  p_timezone text default '',
+  p_locale text default '',
+  p_device_type text default 'PC',
+  p_os_name text default '',
+  p_browser_name text default '',
+  p_screen_res text default '',
+  p_referrer text default '',
+  p_entry_path text default '',
+  p_increment_view boolean default true
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_name text := 'Anónimo';
+  v_role text := 'anon';
+begin
+  if coalesce(trim(p_session_key), '') = '' then
+    return;
+  end if;
+
+  if v_uid is not null then
+    select
+      coalesce(nullif(trim(p.discord_global_name), ''), nullif(trim(p.discord_username), ''), 'Usuario Discord'),
+      coalesce(nullif(trim(p.app_role), ''), 'guest')
+    into v_name, v_role
+    from public.profiles p
+    where p.id = v_uid;
+  end if;
+
+  insert into public.site_visits (
+    id, session_key, profile_id, visitor_name, app_role,
+    country_code, country_name, geo_source, timezone, locale,
+    device_type, os_name, browser_name, screen_res, referrer, entry_path,
+    page_views, visited_at, last_seen_at
+  ) values (
+    'vis_' || replace(p_session_key, ' ', '_'),
+    p_session_key,
+    v_uid,
+    coalesce(v_name, 'Anónimo'),
+    coalesce(v_role, 'anon'),
+    left(coalesce(p_country_code, ''), 16),
+    left(coalesce(nullif(p_country_name, ''), 'Desconocido'), 80),
+    left(coalesce(p_geo_source, ''), 32),
+    left(coalesce(p_timezone, ''), 80),
+    left(coalesce(p_locale, ''), 32),
+    left(coalesce(p_device_type, 'PC'), 24),
+    left(coalesce(p_os_name, ''), 40),
+    left(coalesce(p_browser_name, ''), 40),
+    left(coalesce(p_screen_res, ''), 32),
+    left(coalesce(p_referrer, ''), 240),
+    left(coalesce(p_entry_path, ''), 240),
+    1,
+    now(),
+    now()
+  )
+  on conflict (session_key) do update set
+    profile_id   = coalesce(excluded.profile_id, public.site_visits.profile_id),
+    visitor_name = case
+      when excluded.profile_id is not null then excluded.visitor_name
+      else public.site_visits.visitor_name
+    end,
+    app_role     = case
+      when excluded.profile_id is not null then excluded.app_role
+      else public.site_visits.app_role
+    end,
+    country_code = case
+      when nullif(excluded.country_code, '') is not null then excluded.country_code
+      else public.site_visits.country_code
+    end,
+    country_name = case
+      when nullif(excluded.country_code, '') is not null then excluded.country_name
+      else public.site_visits.country_name
+    end,
+    geo_source   = case
+      when nullif(excluded.country_code, '') is not null then excluded.geo_source
+      else public.site_visits.geo_source
+    end,
+    page_views   = public.site_visits.page_views + (case when p_increment_view then 1 else 0 end),
+    last_seen_at = now();
+end;
+$$;
+
+grant execute on function public.log_site_visit(
+  text, text, text, text, text, text, text, text, text, text, text, text, boolean
+) to anon, authenticated;
 
 -- Mapeo inicial de los 5 roles reales del servidor Discord de World of Wanos
 insert into public.discord_role_mappings (discord_role_id, discord_role_name, app_role, guild_rank_label, priority)

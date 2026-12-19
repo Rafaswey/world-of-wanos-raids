@@ -23,9 +23,12 @@ class WanosStore {
     this.officerNotes = {}; // { [characterId]: string } - solo staff
     this.claimRequests = []; // solicitudes de vinculación de fichas
     this.raidLogs = []; // logs importados de Mizus RaidTracker
+    this.raidComments = []; // comentarios públicos en raids finalizadas
+    this.siteVisits = []; // estadísticas de visitas (solo mantenedor)
     this.roleMappings = [];
     this.listeners = [];
     this.realtimeChannel = null;
+    this._visitTrackedKey = null;
   }
 
   subscribe(fn) {
@@ -53,6 +56,9 @@ class WanosStore {
       this.initLocal();
     }
     this.notify();
+    setTimeout(() => {
+      this.trackSiteVisit({ incrementView: true }).catch(() => {});
+    }, 150);
   }
 
   // --------------------------------------------------------------------------
@@ -69,6 +75,8 @@ class WanosStore {
         this.officerNotes = parsed.officerNotes || { ...SEED_OFFICER_NOTES };
         this.claimRequests = parsed.claimRequests || [];
         this.raidLogs = parsed.raidLogs || [];
+        this.raidComments = parsed.raidComments || [];
+        this.siteVisits = parsed.siteVisits || [];
         const loadedMappings = parsed.roleMappings || [];
         const hasOnlyDemoPlaceholders =
           loadedMappings.length === 0 ||
@@ -127,6 +135,8 @@ class WanosStore {
         officerNotes: this.officerNotes,
         claimRequests: this.claimRequests,
         raidLogs: this.raidLogs,
+        raidComments: this.raidComments,
+        siteVisits: this.siteVisits,
         roleMappings: this.roleMappings,
         profile: this.profile
       })
@@ -140,6 +150,8 @@ class WanosStore {
     this.officerNotes = { ...SEED_OFFICER_NOTES };
     this.claimRequests = [];
     this.raidLogs = [];
+    this.raidComments = [];
+    this.siteVisits = [];
     this.roleMappings = [...(this.cfg.DEFAULT_ROLE_MAPPINGS || [])];
     this.profile = this.createDemoProfile("officer_admin");
     this.user = { id: this.profile.id };
@@ -177,10 +189,12 @@ class WanosStore {
           await this.syncDiscordRoles(newSession.provider_token);
         }
         await this.refreshAllOnline();
+        this.trackSiteVisit({ incrementView: false }).catch(() => {});
       } else if (event === "SIGNED_OUT") {
         this.user = null;
         this.profile = null;
         this.officerNotes = {};
+        this.siteVisits = [];
         this.notify();
       }
     });
@@ -249,6 +263,7 @@ class WanosStore {
     this.profile = null;
     this.officerNotes = {};
     this.claimRequests = [];
+    this.siteVisits = [];
     this.notify();
   }
 
@@ -258,7 +273,8 @@ class WanosStore {
       this.sb.from("raid_signups").select("*").order("created_at", { ascending: true }),
       this.sb.from("characters").select("*").order("sort_order", { ascending: true }),
       this.sb.from("discord_role_mappings").select("*").order("priority", { ascending: false }),
-      this.sb.from("raid_logs").select("*").order("started_at", { ascending: false })
+      this.sb.from("raid_logs").select("*").order("started_at", { ascending: false }),
+      this.sb.from("raid_comments").select("*").order("created_at", { ascending: true })
     ];
 
     const staffIdx = this.isStaff() ? queries.length : -1;
@@ -273,12 +289,20 @@ class WanosStore {
       );
     }
 
+    const visitsIdx = this.isMaintainer() ? queries.length : -1;
+    if (this.isMaintainer()) {
+      queries.push(
+        this.sb.from("site_visits").select("*").order("visited_at", { ascending: false }).limit(500)
+      );
+    }
+
     const results = await Promise.all(queries);
     if (results[0].data) this.raids = results[0].data;
     if (results[1].data) this.signups = results[1].data;
     if (results[2].data) this.characters = results[2].data;
     if (results[3].data) this.roleMappings = results[3].data;
     this.raidLogs = results[4]?.error ? [] : results[4]?.data || [];
+    this.raidComments = results[5]?.error ? [] : results[5]?.data || [];
 
     if (staffIdx >= 0) {
       const notesMap = {};
@@ -294,6 +318,12 @@ class WanosStore {
       this.claimRequests = results[claimsIdx]?.data || [];
     } else {
       this.claimRequests = [];
+    }
+
+    if (visitsIdx >= 0) {
+      this.siteVisits = results[visitsIdx]?.error ? [] : results[visitsIdx]?.data || [];
+    } else {
+      this.siteVisits = [];
     }
 
     this.notify();
@@ -313,6 +343,9 @@ class WanosStore {
         this.refreshAllOnline()
       )
       .on("postgres_changes", { event: "*", schema: "public", table: "raid_logs" }, () =>
+        this.refreshAllOnline()
+      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "raid_comments" }, () =>
         this.refreshAllOnline()
       )
       .subscribe();
@@ -444,6 +477,54 @@ class WanosStore {
 
   async saveRaidCoachReport(raidId, reportContent) {
     return this.saveRaidReport(raidId, reportContent, "coach_report");
+  }
+
+  async setRaidOffStatus(raidId, { isRaidOff = true, reason = "", nextStatus = "open" } = {}) {
+    const raid = this.raids.find((r) => r.id === raidId);
+    if (!raid) throw new Error("Raid no encontrada.");
+
+    const wasCancelled = raid.status === "cancelled";
+    if (wasCancelled) {
+      if (!this.isCensusEditor()) {
+        throw new Error("Solo Coroneles y Admin pueden modificar el estado o comentario de un Raid-Off.");
+      }
+    } else if (!this.isStaff()) {
+      throw new Error("Solo Oficiales, Coroneles y Admin pueden marcar una raid como Raid-Off.");
+    }
+
+    const cleanReason = String(reason || "").trim();
+    if (isRaidOff && !cleanReason) {
+      throw new Error("Escribe el motivo del Raid-Off (por ejemplo: falta de gente / tanques / healers).");
+    }
+
+    const actorName =
+      this.profile?.discord_global_name ||
+      this.profile?.discord_username ||
+      "Oficial";
+
+    const updateFields = isRaidOff
+      ? {
+          status: "cancelled",
+          raidoff_reason: cleanReason,
+          raidoff_by_name: wasCancelled && raid.raidoff_by_name ? raid.raidoff_by_name : actorName,
+          raidoff_at: wasCancelled && raid.raidoff_at ? raid.raidoff_at : new Date().toISOString()
+        }
+      : {
+          status: nextStatus && nextStatus !== "cancelled" ? nextStatus : "open",
+          raidoff_reason: "",
+          raidoff_by_name: "",
+          raidoff_at: null
+        };
+
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("raids").update(updateFields).eq("id", raidId);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.raids = this.raids.map((r) => (r.id === raidId ? { ...r, ...updateFields } : r));
+      this.saveLocal();
+      this.notify();
+    }
   }
 
   async deleteRaid(raidId) {
@@ -1047,6 +1128,354 @@ class WanosStore {
     if (sErr) throw sErr;
 
     await this.refreshAllOnline();
+  }
+
+  // --------------------------------------------------------------------------
+  // COMENTARIOS PÚBLICOS EN RAIDS FINALIZADAS
+  // --------------------------------------------------------------------------
+  async addRaidComment(raidId, commentText) {
+    if (!this.profile) {
+      throw new Error("Inicia sesión con Discord para publicar un comentario.");
+    }
+    const raid = this.raids.find((r) => r.id === raidId);
+    if (!raid || (raid.status !== "completed" && raid.status !== "cancelled")) {
+      throw new Error("Los comentarios públicos están disponibles en raids finalizadas.");
+    }
+    const clean = String(commentText || "").trim();
+    if (!clean) {
+      throw new Error("Escribe un comentario antes de publicarlo.");
+    }
+    if (clean.length > 2000) {
+      throw new Error("El comentario no puede superar los 2000 caracteres.");
+    }
+
+    const authorName =
+      this.profile.discord_global_name ||
+      this.profile.discord_username ||
+      "Aventurero";
+
+    const payload = {
+      id: `rcmt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      raid_id: raidId,
+      profile_id: this.profile.id,
+      author_name: authorName,
+      author_avatar: this.profile.avatar_url || null,
+      author_rank: this.profile.guild_rank_label || "Miembro",
+      comment: clean,
+      created_at: new Date().toISOString()
+    };
+
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("raid_comments").insert(payload);
+      if (error) {
+        if (error.message?.includes("raid_comments") || error.code === "42P01") {
+          throw new Error("Falta crear la tabla raid_comments en Supabase (ejecuta la migración SQL).");
+        }
+        throw error;
+      }
+      await this.refreshAllOnline();
+    } else {
+      this.raidComments.push(payload);
+      this.saveLocal();
+      this.notify();
+    }
+    return payload;
+  }
+
+  async deleteRaidComment(commentId) {
+    const existing = this.raidComments.find((c) => c.id === commentId);
+    if (!existing || !this.profile) return;
+    if (existing.profile_id !== this.profile.id && !this.isStaff()) {
+      throw new Error("No tienes permiso para borrar este comentario.");
+    }
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("raid_comments").delete().eq("id", commentId);
+      if (error) throw error;
+      await this.refreshAllOnline();
+    } else {
+      this.raidComments = this.raidComments.filter((c) => c.id !== commentId);
+      this.saveLocal();
+      this.notify();
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // ESTADÍSTICAS DE VISITAS (EXCLUSIVO DEL MANTENEDOR)
+  // --------------------------------------------------------------------------
+  detectVisitorClientMeta() {
+    const ua = navigator.userAgent || "";
+    const isTablet = /iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+    const isMobile = !isTablet && /Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    const device_type = isTablet ? "Tablet" : isMobile ? "Móvil" : "PC";
+
+    let os_name = "Otro";
+    if (/Windows NT/i.test(ua)) os_name = "Windows";
+    else if (/Android/i.test(ua)) os_name = "Android";
+    else if (/iPhone|iPad|iPod/i.test(ua)) os_name = "iOS";
+    else if (/Mac OS X|Macintosh/i.test(ua)) os_name = "macOS";
+    else if (/Linux/i.test(ua)) os_name = "Linux";
+
+    let browser_name = "Otro";
+    if (/Edg\//i.test(ua)) browser_name = "Edge";
+    else if (/OPR\/|Opera/i.test(ua)) browser_name = "Opera";
+    else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser_name = "Chrome";
+    else if (/Firefox\//i.test(ua)) browser_name = "Firefox";
+    else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser_name = "Safari";
+
+    let timezone = "";
+    try {
+      timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch {
+      timezone = "";
+    }
+
+    const locale = navigator.language || (Array.isArray(navigator.languages) ? navigator.languages[0] : "") || "";
+    const screen_res =
+      window.screen && window.screen.width && window.screen.height
+        ? `${window.screen.width}x${window.screen.height}`
+        : "";
+    const referrer = document.referrer || "";
+    const entry_path = `${window.location.pathname || "/"}${window.location.search || ""}`;
+
+    return {
+      timezone,
+      locale,
+      device_type,
+      os_name,
+      browser_name,
+      screen_res,
+      referrer,
+      entry_path
+    };
+  }
+
+  guessCountryFromTimezoneAndLocale(timezone = "", locale = "") {
+    const tzMap = {
+      "Europe/Madrid": "ES",
+      "Atlantic/Canary": "ES",
+      "America/Argentina/Buenos_Aires": "AR",
+      "America/Buenos_Aires": "AR",
+      "America/Argentina/Cordoba": "AR",
+      "America/Argentina/Mendoza": "AR",
+      "America/Santiago": "CL",
+      "America/Bogota": "CO",
+      "America/Mexico_City": "MX",
+      "America/Monterrey": "MX",
+      "America/Tijuana": "MX",
+      "America/Lima": "PE",
+      "America/Caracas": "VE",
+      "America/Montevideo": "UY",
+      "America/Asuncion": "PY",
+      "America/La_Paz": "BO",
+      "America/Guayaquil": "EC",
+      "America/Santo_Domingo": "DO",
+      "America/Havana": "CU",
+      "America/Panama": "PA",
+      "America/Costa_Rica": "CR",
+      "America/Guatemala": "GT",
+      "America/El_Salvador": "SV",
+      "America/Tegucigalpa": "HN",
+      "America/Managua": "NI",
+      "America/Puerto_Rico": "PR",
+      "America/New_York": "US",
+      "America/Chicago": "US",
+      "America/Denver": "US",
+      "America/Los_Angeles": "US",
+      "America/Sao_Paulo": "BR",
+      "Europe/London": "GB",
+      "Europe/Paris": "FR",
+      "Europe/Berlin": "DE",
+      "Europe/Rome": "IT",
+      "Europe/Lisbon": "PT"
+    };
+
+    let code = tzMap[timezone] || "";
+    if (!code && locale && locale.includes("-")) {
+      const region = locale.split("-")[1]?.toUpperCase();
+      if (region && region.length === 2 && region !== "419") code = region;
+    }
+
+    if (!code) {
+      return { country_code: "", country_name: "Desconocido", geo_source: "fallback" };
+    }
+    return {
+      country_code: code,
+      country_name: this.formatCountryDisplayName(code),
+      geo_source: tzMap[timezone] ? "timezone" : "locale"
+    };
+  }
+
+  formatCountryDisplayName(countryCode) {
+    const code = String(countryCode || "").trim().toUpperCase();
+    if (!code) return "Desconocido";
+    try {
+      if (typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function") {
+        const dn = new Intl.DisplayNames(["es"], { type: "region" });
+        return dn.of(code) || code;
+      }
+    } catch {
+      // fallback manual
+    }
+    return code;
+  }
+
+  async resolveVisitorCountry(timezone, locale) {
+    try {
+      const cached = sessionStorage.getItem("wanos_visit_geo_cache");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && parsed.country_name) return parsed;
+      }
+    } catch {
+      // ignorar
+    }
+
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 1600) : null;
+    try {
+      const res = await fetch("https://api.country.is/", {
+        method: "GET",
+        signal: controller ? controller.signal : undefined
+      });
+      if (timer) clearTimeout(timer);
+      if (res.ok) {
+        const data = await res.json();
+        const code = String(data?.country || "").trim().toUpperCase();
+        if (code && code.length === 2) {
+          const geo = {
+            country_code: code,
+            country_name: this.formatCountryDisplayName(code),
+            geo_source: "geoip"
+          };
+          try {
+            sessionStorage.setItem("wanos_visit_geo_cache", JSON.stringify(geo));
+          } catch {
+            // ignorar
+          }
+          return geo;
+        }
+      }
+    } catch {
+      if (timer) clearTimeout(timer);
+    }
+
+    return this.guessCountryFromTimezoneAndLocale(timezone, locale);
+  }
+
+  getVisitSessionKey() {
+    try {
+      let key = sessionStorage.getItem("wanos_visit_session_key");
+      if (!key) {
+        key = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+        sessionStorage.setItem("wanos_visit_session_key", key);
+      }
+      return key;
+    } catch {
+      return `mem_${Date.now().toString(36)}`;
+    }
+  }
+
+  async trackSiteVisit({ incrementView = true } = {}) {
+    const sessionKey = this.getVisitSessionKey();
+    const alreadyCountedThisLoad = this._visitTrackedKey === sessionKey;
+    const shouldIncrement = Boolean(incrementView && !alreadyCountedThisLoad);
+    this._visitTrackedKey = sessionKey;
+
+    const clientMeta = this.detectVisitorClientMeta();
+    const geo = await this.resolveVisitorCountry(clientMeta.timezone, clientMeta.locale);
+
+    if (this.isOnlineMode && this.sb) {
+      const { error } = await this.sb.rpc("log_site_visit", {
+        p_session_key: sessionKey,
+        p_country_code: geo.country_code || "",
+        p_country_name: geo.country_name || "Desconocido",
+        p_geo_source: geo.geo_source || "",
+        p_timezone: clientMeta.timezone || "",
+        p_locale: clientMeta.locale || "",
+        p_device_type: clientMeta.device_type || "PC",
+        p_os_name: clientMeta.os_name || "",
+        p_browser_name: clientMeta.browser_name || "",
+        p_screen_res: clientMeta.screen_res || "",
+        p_referrer: clientMeta.referrer || "",
+        p_entry_path: clientMeta.entry_path || "",
+        p_increment_view: shouldIncrement
+      });
+      if (!error && this.isMaintainer()) {
+        await this.loadSiteVisits();
+      }
+      return;
+    }
+
+    const nowIso = new Date().toISOString();
+    const visitorName =
+      this.profile?.discord_global_name ||
+      this.profile?.discord_username ||
+      "Anónimo";
+    const appRole = this.profile ? this.getAppRole() : "anon";
+    const idx = this.siteVisits.findIndex((v) => v.session_key === sessionKey);
+
+    if (idx >= 0) {
+      const prev = this.siteVisits[idx];
+      this.siteVisits[idx] = {
+        ...prev,
+        profile_id: this.profile?.id || prev.profile_id || null,
+        visitor_name: this.profile ? visitorName : prev.visitor_name,
+        app_role: this.profile ? appRole : prev.app_role,
+        country_code: geo.country_code || prev.country_code,
+        country_name: geo.country_name || prev.country_name,
+        geo_source: geo.geo_source || prev.geo_source,
+        page_views: (prev.page_views || 1) + (shouldIncrement ? 1 : 0),
+        last_seen_at: nowIso
+      };
+    } else {
+      this.siteVisits.unshift({
+        id: `vis_${sessionKey}`,
+        session_key: sessionKey,
+        profile_id: this.profile?.id || null,
+        visitor_name: visitorName,
+        app_role: appRole,
+        ...geo,
+        ...clientMeta,
+        page_views: 1,
+        visited_at: nowIso,
+        last_seen_at: nowIso
+      });
+    }
+    this.saveLocal();
+    this.notify();
+  }
+
+  async loadSiteVisits() {
+    if (!this.isMaintainer()) {
+      this.siteVisits = [];
+      return [];
+    }
+    if (!this.isOnlineMode) return this.siteVisits;
+    const { data, error } = await this.sb
+      .from("site_visits")
+      .select("*")
+      .order("visited_at", { ascending: false })
+      .limit(500);
+    if (error) {
+      console.warn("Error cargando site_visits:", error.message);
+      return this.siteVisits;
+    }
+    this.siteVisits = data || [];
+    this.notify();
+    return this.siteVisits;
+  }
+
+  async clearSiteVisits() {
+    if (!this.isMaintainer()) {
+      throw new Error("Solo el mantenedor puede limpiar el historial de visitas.");
+    }
+    if (this.isOnlineMode) {
+      const { error } = await this.sb.from("site_visits").delete().neq("id", "");
+      if (error) throw error;
+    }
+    this.siteVisits = [];
+    this.saveLocal();
+    this.notify();
   }
 }
 

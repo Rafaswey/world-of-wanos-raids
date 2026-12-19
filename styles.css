@@ -2768,3 +2768,381 @@ select.select,
   font-size: 12px;
   font-weight: 600;
 }
+
+/* ==========================================================================
+   RAID-OFF BANNER, TARJETA Y BOTÓN AVISO
+   ========================================================================== */
+.btn-warn {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.26), rgba(180, 83, 9, 0.26));
+  border-color: rgba(245, 158, 11, 0.52);
+  color: #fde68a;
+}
+
+.btn-warn:hover {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.38), rgba(180, 83, 9, 0.38));
+  border-color: rgba(251, 191, 36, 0.78);
+  color: #fffbeb;
+}
+
+.raid-card.raidoff {
+  border-color: rgba(244, 63, 94, 0.42);
+}
+
+.raidoff-card-note {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(244, 63, 94, 0.1);
+  border: 1px solid rgba(244, 63, 94, 0.34);
+  color: #fecdd3;
+  font-size: 12.2px;
+  line-height: 1.4;
+}
+
+.raidoff-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(136, 19, 55, 0.28), rgba(15, 23, 42, 0.92));
+  border: 1px solid rgba(244, 63, 94, 0.48);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.raidoff-banner-main {
+  flex: 1;
+  min-width: 240px;
+}
+
+.raidoff-banner-title {
+  font-family: "Cinzel", serif;
+  font-weight: 800;
+  font-size: 14.5px;
+  color: #fda4af;
+  letter-spacing: 0.02em;
+}
+
+.raidoff-banner-reason {
+  margin: 6px 0 8px;
+  color: #ffe4e6;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.raidoff-banner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+/* ==========================================================================
+   COMENTARIOS PÚBLICOS EN RAIDS FINALIZADAS
+   ========================================================================== */
+.raid-comments-box {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 18, 32, 0.88);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.raid-comments-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.raid-comments-header h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--gold-light);
+}
+
+.raid-comments-list {
+  display: grid;
+  gap: 10px;
+}
+
+.raid-comments-empty {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.raid-comment-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.raid-comment-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.raid-comment-author-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.raid-comment-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(245, 198, 102, 0.45);
+  flex-shrink: 0;
+}
+
+.raid-comment-avatar.placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.raid-comment-author {
+  font-size: 13.5px;
+  color: #f8fafc;
+  margin-right: 6px;
+}
+
+.raid-comment-rank {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #bae6fd;
+}
+
+.raid-comment-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.raid-comment-time {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.raid-comment-del {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.raid-comment-text {
+  font-size: 13.5px;
+  color: #e2e8f0;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.raid-comment-form {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.raid-comment-form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.raid-comment-login-hint {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(88, 101, 242, 0.12);
+  border: 1px solid rgba(88, 101, 242, 0.35);
+  color: #c7d2fe;
+  font-size: 12.5px;
+}
+
+/* ==========================================================================
+   ESTADÍSTICAS DE VISITAS (MANTENEDOR)
+   ========================================================================== */
+.panel-box {
+  background: rgba(11, 18, 32, 0.88);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.visit-private-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(245, 198, 102, 0.14);
+  border: 1px solid rgba(245, 198, 102, 0.38);
+  color: var(--gold-light);
+}
+
+.visits-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.visits-card-title {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  color: var(--ice-light);
+}
+
+.visits-empty-hint {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+.visit-bar-row {
+  margin-bottom: 9px;
+}
+
+.visit-bar-row:last-child {
+  margin-bottom: 0;
+}
+
+.visit-bar-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  margin-bottom: 4px;
+}
+
+.visit-bar-label {
+  color: #e2e8f0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visit-bar-val {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.visit-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.visit-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ice), var(--gold));
+}
+
+.visits-hours-chart {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(14px, 1fr));
+  gap: 4px;
+  align-items: end;
+  padding-top: 8px;
+}
+
+.visits-hour-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.visits-hour-num {
+  font-size: 10px;
+  color: var(--gold-light);
+  min-height: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.visits-hour-track {
+  width: 100%;
+  height: 82px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.visits-hour-bar {
+  width: 100%;
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 3px 3px 0 0;
+}
+
+.visits-hour-bar.has-val {
+  background: linear-gradient(180deg, var(--ice), #2563eb);
+}
+
+.visits-hour-lbl {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.visits-table .visit-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.visit-role-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.visit-role-badge.auth {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+.visit-role-badge.anon {
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1;
+}
