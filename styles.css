@@ -1960,6 +1960,34 @@ select.select,
   border-top: 3px solid #f43f5e;
 }
 
+.day-btn.has-raids.is-past:not(.is-today),
+.day-btn.has-raids.is-finished-day {
+  background: linear-gradient(160deg, rgba(30, 41, 59, 0.72), rgba(11, 17, 30, 0.92));
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow: none;
+  opacity: 0.76;
+}
+
+.day-btn.has-raids.is-past:hover,
+.day-btn.has-raids.is-finished-day:hover {
+  opacity: 1;
+  border-color: rgba(148, 163, 184, 0.55);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.45);
+}
+
+.day-btn.has-raids.has-completed {
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+.day-btn.has-raids.has-raidoff {
+  background: linear-gradient(160deg, rgba(136, 19, 55, 0.22), rgba(11, 17, 30, 0.92));
+  border-color: rgba(244, 63, 94, 0.36);
+}
+
+.day-btn.has-heroic.is-finished-day {
+  border-top-color: rgba(244, 63, 94, 0.42);
+}
+
 .day-btn.is-selected-day {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
@@ -2021,6 +2049,52 @@ select.select,
   background: rgba(244, 63, 94, 0.22);
   color: #fecdd3;
   border-color: rgba(244, 63, 94, 0.4);
+}
+
+.day-raid-pill.is-completed {
+  background: rgba(51, 65, 85, 0.55);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.34);
+}
+
+.day-raid-pill.is-raidoff {
+  background: rgba(159, 18, 57, 0.24);
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.38);
+}
+
+.day-raid-pill.is-elapsed {
+  background: rgba(71, 85, 105, 0.42);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.34);
+}
+
+.day-pill-status {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+}
+
+.day-pill-status.completed {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.day-pill-status.raidoff {
+  background: rgba(244, 63, 94, 0.2);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.42);
+}
+
+.day-pill-status.elapsed {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.35);
 }
 
 .day-raid-pill-main {

@@ -1150,6 +1150,10 @@ function renderTwoWeekCalendar() {
           const isToday = key === todayKey;
           const isPast = d.getTime() < todayMidnight.getTime();
           const hasHeroic = dayRaids.some((r) => INSTANCE_TEMPLATES[r.instance_key]?.heroic);
+          const allFinished =
+            hasRaids && dayRaids.every((r) => r.status === "completed" || r.status === "cancelled");
+          const hasCompleted = dayRaids.some((r) => r.status === "completed");
+          const allRaidOff = hasRaids && dayRaids.every((r) => r.status === "cancelled");
           const isSelected = state.selectedDayKey === key;
           const canCreateHere = !hasRaids && store.isStaff();
           const isClickable = hasRaids || canCreateHere;
@@ -1175,10 +1179,47 @@ function renderTwoWeekCalendar() {
                     const iccBadgeHtml = isIccRaid
                       ? `<span class="day-pill-mode ${isFarmRun ? "farm" : "lk"}">${isFarmRun ? "FARM" : "x LK"}</span>`
                       : "";
+                    const isRaidCompleted = r.status === "completed";
+                    const isRaidOff = r.status === "cancelled";
+                    const isRaidElapsed = new Date(r.raid_date).getTime() < Date.now();
+                    const pillStateClass = isRaidOff
+                      ? "is-raidoff"
+                      : isRaidCompleted
+                      ? "is-completed"
+                      : isRaidElapsed || isPast
+                      ? "is-elapsed"
+                      : "";
+                    const stateTagHtml = isRaidOff
+                      ? `<span class="day-pill-status raidoff">RAID-OFF</span>`
+                      : isRaidCompleted
+                      ? `<span class="day-pill-status completed">COMPLETADA</span>`
+                      : isRaidElapsed || isPast
+                      ? `<span class="day-pill-status elapsed">PASADA</span>`
+                      : "";
+                    const rightIcon = isRaidOff
+                      ? "🚫"
+                      : isRaidCompleted
+                      ? "🏁"
+                      : mine
+                      ? "✅"
+                      : "⚔️";
+                    const titleParts = [
+                      r.title,
+                      isRaidOff
+                        ? `🚫 RAID-OFF${r.raidoff_reason ? `: ${r.raidoff_reason}` : ""}`
+                        : isRaidCompleted
+                        ? "🏁 Completada"
+                        : isRaidElapsed || isPast
+                        ? "⌛ Fecha pasada (pendiente de cerrar)"
+                        : mine
+                        ? "✅ Apuntado"
+                        : "⚔️ Abierta",
+                      `${serverTime} Server (UTC) / ${localTime} Local`
+                    ];
                     return `
-                      <span class="day-raid-pill ${tpl.heroic ? "heroic" : ""}" data-cal-raid="${escapeHtml(r.id)}" title="${escapeHtml(r.title)} · ${serverTime} Server (UTC) / ${localTime} Local">
-                        <span class="day-raid-pill-main">${escapeHtml(localTime)} ${escapeHtml(tpl.short)}${iccBadgeHtml}</span>
-                        <span>${mine ? "✅" : "⚔️"}</span>
+                      <span class="day-raid-pill ${tpl.heroic ? "heroic" : ""} ${pillStateClass}" data-cal-raid="${escapeHtml(r.id)}" title="${escapeHtml(titleParts.join(" · "))}">
+                        <span class="day-raid-pill-main">${escapeHtml(localTime)} ${escapeHtml(tpl.short)}${iccBadgeHtml}${stateTagHtml}</span>
+                        <span>${rightIcon}</span>
                       </span>
                     `;
                   })
@@ -1198,6 +1239,8 @@ function renderTwoWeekCalendar() {
             <button
               type="button"
               class="day-btn ${hasRaids ? "has-raids" : ""} ${hasHeroic ? "has-heroic" : ""} ${
+            allFinished ? "is-finished-day" : ""
+          } ${allRaidOff ? "has-raidoff" : hasCompleted && allFinished ? "has-completed" : ""} ${
             isToday ? "is-today" : ""
           } ${isPast ? "is-past" : ""} ${isSelected ? "is-selected-day" : ""} ${isClickable ? "clickable" : ""}"
               data-cal-day="${key}"
@@ -1241,9 +1284,11 @@ function renderTwoWeekCalendar() {
       </div>
       <div class="calendar-legend">
         <span>🟦 Hoy</span>
-        <span>🟨 Día de Raid (clic para entrar)</span>
+        <span>🟨 Próxima Raid</span>
         <span>🟥 Heroico</span>
         <span>✅ Apuntado</span>
+        <span>🏁 Completada</span>
+        <span>🚫 Raid-Off</span>
       </div>
     </div>
     ${weeksHtml}
