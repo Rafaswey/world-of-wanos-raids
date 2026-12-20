@@ -5537,12 +5537,24 @@ function renderAttendanceView() {
 // ----------------------------------------------------------------------------
 // INFORME POST-RAID (MARKDOWN + HTML SANITIZADO INTEGRADO EN LA WEB)
 // ----------------------------------------------------------------------------
-function scopeCoachCss(cssText) {
-  const safeCss = String(cssText || "")
+function scopeCoachCss(cssText, baseHref = null) {
+  let safeCss = String(cssText || "")
     .replace(/@import[^;]*;?/gi, "")
     .replace(/expression\s*\(/gi, "invalid(");
 
-  // Encapsular selectores normales dentro de .coach-report-body sin romper @media/@keyframes
+  if (baseHref) {
+    safeCss = safeCss.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (m, q, urlVal) => {
+      const val = String(urlVal || "").trim();
+      if (!val || /^([a-z][a-z0-9+.-]*:|\/\/|#|\/)/i.test(val)) return m;
+      try {
+        return `url("${new URL(val, baseHref).href}")`;
+      } catch {
+        return m;
+      }
+    });
+  }
+
+  // Encapsular selectores normales dentro de .coach-report-body sin romper @media/@keyframes/@font-face
   return safeCss.replace(/(^|[}{\n])\s*([^{}@]+)\s*\{/g, (match, prefix, selectorList) => {
     const trimmed = selectorList.trim();
     if (!trimmed || /^(from|to|\d+%)$/i.test(trimmed)) return match;
@@ -5589,7 +5601,7 @@ function sanitizeCoachHtml(rawHtml, baseHref = null) {
       for (const el of children) {
         const tag = el.tagName.toUpperCase();
         if (tag === "STYLE") {
-          stylesCollected.push(scopeCoachCss(el.textContent || ""));
+          stylesCollected.push(scopeCoachCss(el.textContent || "", baseHref));
           el.remove();
           continue;
         }
@@ -5647,7 +5659,7 @@ function sanitizeCoachHtml(rawHtml, baseHref = null) {
 
   // Si es documento completo, recoger estilos del <head> y contenido de <body>
   const headStyles = Array.from(doc.head?.querySelectorAll("style") || [])
-    .map((st) => scopeCoachCss(st.textContent || ""))
+    .map((st) => scopeCoachCss(st.textContent || "", baseHref))
     .filter(Boolean);
   const cleaned = cleanNodeTree(doc.body);
   const allStyles = [...headStyles, ...(cleaned.stylesHtml ? [cleaned.stylesHtml.replace(/^<style>|<\/style>$/g, "")] : [])]

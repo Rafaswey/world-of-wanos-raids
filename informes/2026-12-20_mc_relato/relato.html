@@ -3,47 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crónica Novelada · Las Brasas del Núcleo de Magma (World of Wanos)</title>
+  <title>Cinco Sombras en las Entrañas del Fuego · Relato Novelado — World of Wanos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Milonga&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --novel-bg: #0b0e17;
-      --novel-card: #121827;
-      --novel-card-soft: #161f33;
-      --novel-ink: #e5e7eb;
-      --novel-muted: #9ca3af;
-      --novel-gold: #ffd100;
-      --novel-ember: #f97316;
-      --novel-crimson: #ef4444;
-      --novel-border: rgba(255, 209, 0, 0.22);
+    /* ==========================================================================
+       RELATO NOVELADO — WORLD OF WANOS (Núcleo de Magma · 2026-12-20)
+       Estándar tipográfico y cromático idéntico al Relato de Corona de Hielo
+       (.wr-novel-* sin bloques @media anidados)
+       ========================================================================== */
+    @font-face {
+      font-family: 'MediciText';
+      src: url('../../assets/fonts/MediciText.woff2') format('woff2'),
+           url('../../assets/fonts/MediciText.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
     }
-
-    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 20px 16px 48px;
-      background: radial-gradient(circle at top, #1b1116 0%, #0b0e17 55%, #06080f 100%);
-      color: var(--novel-ink);
-      font-family: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
-      line-height: 1.82;
+      padding: 10px 4px 36px;
+      background: #06080e;
+      color: #e2e8f2;
+      font-family: 'Milonga', 'Crimson Pro', Georgia, 'Times New Roman', serif;
+      line-height: 1.84;
+      -webkit-font-smoothing: antialiased;
     }
 
     .wr-novel-book {
       width: 100%;
       max-width: 100%;
-      margin: 0;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 28px;
+      gap: 36px;
     }
 
     .wr-novel-cover {
-      position: relative;
+      background: linear-gradient(165deg, #101729 0%, #080c17 100%);
+      border: 1px solid #2b3b5c;
+      border-top: 3px solid #ffd100;
       border-radius: 18px;
       overflow: hidden;
-      border: 1px solid var(--novel-border);
-      background: #0d121f;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
     .wr-novel-cover img {
@@ -52,46 +56,48 @@
       object-fit: cover;
       object-position: center 24%;
       display: block;
-      filter: contrast(1.04) saturate(1.06);
+      border-bottom: 1px solid rgba(255, 209, 0, 0.24);
     }
 
     .wr-novel-cover-body {
-      padding: 26px 32px 30px;
-      background: linear-gradient(180deg, rgba(13, 18, 31, 0.92) 0%, #0f1524 100%);
-      border-top: 1px solid rgba(255, 209, 0, 0.18);
+      padding: 34px 36px 36px;
       text-align: center;
     }
 
     .wr-novel-kicker {
       display: inline-block;
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 11.5px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #fdba74;
-      background: rgba(249, 115, 22, 0.12);
-      border: 1px solid rgba(249, 115, 22, 0.35);
-      padding: 4px 13px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       border-radius: 999px;
-      margin-bottom: 12px;
+      padding: 5px 14px;
+      margin-bottom: 14px;
     }
 
     .wr-novel-title {
-      margin: 0 0 12px;
-      font-family: 'Cinzel', 'Georgia', serif;
-      font-size: clamp(26px, 4vw, 42px);
-      line-height: 1.15;
-      color: var(--novel-gold);
-      text-shadow: 0 2px 18px rgba(249, 115, 22, 0.25);
+      margin: 0;
+      font-family: 'Milonga', 'Cinzel', Georgia, serif;
+      font-size: clamp(1.9rem, 3.3vw, 2.75rem);
+      font-weight: 400;
+      color: #ffd100;
+      -webkit-text-stroke: 0.7px #ffd100;
+      paint-order: stroke fill;
+      text-shadow: 0 2px 14px rgba(255, 209, 0, 0.22);
+      line-height: 1.22;
+      letter-spacing: 0.02em;
     }
 
     .wr-novel-epigraph {
-      max-width: 72ch;
-      margin: 0 auto;
+      margin: 16px auto 0;
+      max-width: 82ch;
+      font-size: 19.5px;
       font-style: italic;
-      font-size: 16.5px;
-      color: #d1d5db;
+      color: #b8c7dc;
     }
 
     .wr-tz-pill {
@@ -108,67 +114,69 @@
       border: 1px solid rgba(255, 209, 0, 0.28);
     }
 
+    /* ÍNDICE Y REPARTO */
     .wr-novel-toc {
-      background: var(--novel-card);
-      border: 1px solid var(--novel-border);
+      background: #0b111e;
+      border: 1px solid #243350;
       border-radius: 16px;
-      padding: 22px 26px;
+      padding: 26px 30px;
     }
 
     .wr-novel-toc-title {
-      margin: 0 0 14px;
-      font-family: 'Cinzel', 'Georgia', serif;
-      font-size: 18px;
-      color: var(--novel-gold);
-      letter-spacing: 0.03em;
+      margin: 0 0 16px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8be0ff;
     }
 
     .wr-novel-toc-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px 18px;
     }
 
     .wr-novel-toc-grid a {
-      display: block;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 209, 0, 0.14);
-      color: #e2e8f0;
-      text-decoration: none;
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 13.5px;
       font-weight: 600;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      background: rgba(15, 23, 42, 0.55);
+      display: block;
     }
 
     .wr-novel-toc-grid a:hover {
-      background: rgba(249, 115, 22, 0.14);
       border-color: rgba(255, 209, 0, 0.45);
-      color: var(--novel-gold);
+      color: #ffd100;
     }
 
     .wr-novel-cast {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px;
     }
 
     .wr-novel-cast-card {
-      background: var(--novel-card-soft);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #090e1a;
+      border: 1px solid #23324f;
       border-radius: 12px;
-      padding: 14px 16px;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 13px;
-      line-height: 1.55;
+      padding: 16px 18px;
       color: #cbd5e1;
+      line-height: 1.6;
     }
 
     .wr-novel-cast-name {
       display: block;
+      font-family: 'Cinzel', Georgia, serif;
       font-size: 15px;
       font-weight: 700;
       margin-bottom: 3px;
@@ -176,157 +184,191 @@
 
     .wr-novel-cast-role {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #94a3b8;
+      color: #889db8;
       margin-bottom: 6px;
     }
 
+    .wr-novel-chap-foot {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(56, 189, 248, 0.14);
+    }
+
+    .wr-novel-chap-foot a {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #8be0ff;
+      text-decoration: none;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .wr-novel-chap-foot a:hover {
+      border-color: rgba(255, 209, 0, 0.45);
+      color: #ffd100;
+    }
+
+    /* CAPÍTULOS */
     .wr-novel-chapter {
-      background: linear-gradient(180deg, #121827 0%, #0e1320 100%);
-      border: 1px solid var(--novel-border);
-      border-radius: 18px;
-      padding: 28px 30px 22px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(175deg, #0e1525 0%, #090e1a 100%);
+      border: 1px solid #22304b;
+      border-radius: 16px;
+      padding: 36px 38px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
     }
 
     .wr-novel-chap-head {
       text-align: center;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid rgba(255, 209, 0, 0.16);
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 209, 0, 0.2);
     }
 
     .wr-novel-chap-num {
-      display: inline-block;
+      display: block;
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: #fb923c;
+      color: #38bdf8;
       margin-bottom: 6px;
     }
 
     .wr-novel-chap-title {
-      margin: 4px 0 8px;
-      font-family: 'Cinzel', 'Georgia', serif;
-      font-size: clamp(22px, 3vw, 30px);
-      color: var(--novel-gold);
+      margin: 0;
+      font-family: 'Milonga', 'Cinzel', Georgia, serif;
+      font-size: clamp(1.42rem, 2.45vw, 1.92rem);
+      font-weight: 400;
+      color: #ffd100;
+      -webkit-text-stroke: 0.55px #ffd100;
+      paint-order: stroke fill;
+      text-shadow: 0 2px 10px rgba(255, 209, 0, 0.16);
+      line-height: 1.25;
     }
 
     .wr-novel-chap-sub {
-      margin: 0;
-      font-style: italic;
-      font-size: 15px;
-      color: #9ca3af;
-    }
-
-    .wr-novel-prose {
-      max-width: 96ch;
-      margin: 0 auto;
-      font-size: 17px;
-      color: #e5e7eb;
+      margin: 8px 0 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12.5px;
+      color: #889db8;
     }
 
     .wr-novel-prose p {
-      margin: 0 0 18px;
-      text-align: justify;
+      margin: 0 auto 20px;
+      max-width: 96ch;
+      font-family: 'Milonga', 'Crimson Pro', Georgia, serif;
+      font-size: 18.5px;
+      color: #dde6f3;
+      text-align: left;
     }
 
-    .wr-novel-dropcap::first-letter {
+    .wr-novel-prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    .wr-novel-cap-box {
+      position: relative;
       float: left;
-      font-family: 'Cinzel', 'Georgia', serif;
-      font-size: 54px;
-      line-height: 0.85;
-      padding: 6px 12px 2px 0;
-      color: var(--novel-gold);
-      font-weight: 700;
+      width: 78px;
+      height: 78px;
+      margin: 7px 14px 0 0;
+      background: radial-gradient(circle at 30% 25%, #8b1e1e 0%, #450a0a 65%, #220404 100%);
+      border: 2px solid #ffd100;
+      border-radius: 9px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75), 0 0 16px rgba(251, 146, 60, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .wr-novel-cap-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .wr-novel-cap-ch {
+      position: relative;
+      z-index: 1;
+      font-family: 'MediciText', 'Milonga', Georgia, serif;
+      font-size: 44px;
+      line-height: 1;
+      padding-bottom: 3px;
+      color: #ffd100;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
     }
 
     .wr-novel-quote {
-      margin: 22px auto;
-      padding: 16px 22px;
-      border-left: 3px solid var(--novel-ember);
-      background: rgba(249, 115, 22, 0.08);
-      border-radius: 0 12px 12px 0;
+      margin: 8px auto 22px;
+      max-width: 88ch;
+      padding: 15px 22px;
+      border-left: 3px solid #ffd100;
+      background: rgba(255, 209, 0, 0.05);
+      border-radius: 0 10px 10px 0;
+      font-size: 18.5px;
       font-style: italic;
-      color: #fed7aa;
+      color: #e9d9a4;
     }
 
     .wr-novel-fig {
+      margin: 16px auto 20px;
       max-width: 96ch;
-      margin: 26px auto;
+      width: 100%;
+      box-sizing: border-box;
+      background: #070b14;
+      border: 1px solid #253452;
       border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 209, 0, 0.25);
-      background: #090d16;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      padding: 12px;
     }
 
     .wr-novel-fig img {
       width: 100%;
       height: auto;
+      border-radius: 9px;
       display: block;
     }
 
     .wr-novel-fig figcaption {
-      padding: 11px 16px;
+      margin-top: 10px;
       font-family: 'Inter', system-ui, sans-serif;
       font-size: 12.5px;
-      color: #cbd5e1;
+      color: #93a7c2;
       text-align: center;
-      background: rgba(15, 23, 42, 0.9);
-      border-top: 1px solid rgba(255, 209, 0, 0.14);
-    }
-
-    .wr-novel-chap-foot {
-      margin-top: 22px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-      text-align: right;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 13px;
-    }
-
-    .wr-novel-chap-foot a {
-      color: #fbbf24;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .wr-novel-chap-foot a:hover {
-      color: #fde68a;
-      text-decoration: underline;
     }
 
     .wr-novel-rune {
       text-align: center;
-      color: rgba(255, 209, 0, 0.48);
-      letter-spacing: 0.6em;
-      font-size: 15px;
-      margin: -4px 0;
+      color: #ffd100;
+      opacity: 0.55;
+      letter-spacing: 0.45em;
+      font-size: 14px;
+      margin: 2px 0;
     }
 
-    .wr-novel-book .c-dk { color: #f87171; font-weight: 600; }
-    .wr-novel-book .c-druid { color: #ff8c37; font-weight: 600; }
-    .wr-novel-book .c-hunter { color: #aed881; font-weight: 600; }
-    .wr-novel-book .c-mage { color: #54cef2; font-weight: 600; }
-    .wr-novel-book .c-paladin { color: #f594be; font-weight: 600; }
-    .wr-novel-book .c-priest { color: #f1f5f9; font-weight: 600; }
+    /* Colores sutiles para nombres dentro del relato */
+    .wr-novel-book .c-dk { color: #e05268; font-weight: 600; }
+    .wr-novel-book .c-druid { color: #ff9436; font-weight: 600; }
+    .wr-novel-book .c-hunter { color: #b8dc86; font-weight: 600; }
+    .wr-novel-book .c-mage { color: #7ad5f5; font-weight: 600; }
+    .wr-novel-book .c-paladin { color: #f6a0c7; font-weight: 600; }
+    .wr-novel-book .c-priest { color: #f8fafc; font-weight: 600; }
     .wr-novel-book .c-rogue { color: #fff685; font-weight: 600; }
     .wr-novel-book .c-shaman { color: #4ba3f7; font-weight: 600; }
     .wr-novel-book .c-warlock { color: #a99ad8; font-weight: 600; }
     .wr-novel-book .c-warrior { color: #d6af85; font-weight: 600; }
-
-    @media (max-width: 720px) {
-      body { padding: 12px 10px 36px; }
-      .wr-novel-chapter { padding: 20px 16px 18px; }
-      .wr-novel-cover-body { padding: 20px 18px 22px; }
-      .wr-novel-prose { font-size: 15.8px; }
-      .wr-novel-prose p { text-align: left; }
-    }
   </style>
 </head>
 <body>
@@ -401,7 +443,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          Había noches en Dalaran en que las campanas de los salones parecían tañer sobre plazas medio vacías. Pasada la medianoche, tras un vano intento por reunir veinticinco espadas para marchar hacia Corona de Hielo, el joven guerrero orco <span class="c-warrior">Sbash</span> inclinó la cabeza en el patio y pidió disculpas a los presentes: la gran empresa quedaba aplazada hasta la jornada venidera. Mas ningún hermano de <strong>World of Wanos</strong> quería aún envainar el acero ni entregar aquella vigilia al silencio.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrMcGold1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrMcGold1)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrMcGold1)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrMcGold1)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrMcGold1)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrMcGold1)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrMcGold1)"/><circle cx="50" cy="92" r="3" fill="url(#wrMcGold1)"/><circle cx="8" cy="50" r="3" fill="url(#wrMcGold1)"/><circle cx="92" cy="50" r="3" fill="url(#wrMcGold1)"/></svg><span class="wr-novel-cap-ch">H</span></span>abía noches en Dalaran en que las campanas de los salones parecían tañer sobre plazas medio vacías. Pasada la medianoche, tras un vano intento por reunir veinticinco espadas para marchar hacia Corona de Hielo, el joven guerrero orco <span class="c-warrior">Sbash</span> inclinó la cabeza en el patio y pidió disculpas a los presentes: la gran empresa quedaba aplazada hasta la jornada venidera. Mas ningún hermano de <strong>World of Wanos</strong> quería aún envainar el acero ni entregar aquella vigilia al silencio.
         </p>
 
         <p>
@@ -431,7 +473,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          El aire de la Montaña Roca Negra golpeó sus rostros como el vaho de una fragua abierta. Atrás quedaban el hielo boreal y los dedos dormidos: allí abajo hervían ríos de magma bajo arcos monumentales de basalto y cadenas colosales de hierro negro colgadas sobre el abismo. En lugar de abrirse paso durante horas por la Ciudadela enana, los cinco aventureros escogieron el atajo temerario de siempre: colarse por una brecha oculta en la roca y arrojarse al vacío hacia los salientes inferiores del cráter.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrMcGold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrMcGold2)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrMcGold2)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrMcGold2)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrMcGold2)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrMcGold2)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrMcGold2)"/><circle cx="50" cy="92" r="3" fill="url(#wrMcGold2)"/><circle cx="8" cy="50" r="3" fill="url(#wrMcGold2)"/><circle cx="92" cy="50" r="3" fill="url(#wrMcGold2)"/></svg><span class="wr-novel-cap-ch">E</span></span>l aire de la Montaña Roca Negra golpeó sus rostros como el vaho de una fragua abierta. Atrás quedaban el hielo boreal y los dedos dormidos: allí abajo hervían ríos de magma bajo arcos monumentales de basalto y cadenas colosales de hierro negro colgadas sobre el abismo. En lugar de abrirse paso durante horas por la Ciudadela enana, los cinco aventureros escogieron el atajo temerario de siempre: colarse por una brecha oculta en la roca y arrojarse al vacío hacia los salientes inferiores del cráter.
         </p>
 
         <p>
@@ -461,7 +503,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          Poco duró la prudencia cuando la confianza empezó a hervir más alto que la lava. Desoyendo la propia advertencia que <span class="c-warrior">Sbash</span> había formulado minutos atrás antes de entrar, los cinco campeones se lanzaron por el corredor estrecho hacia el cubil de <strong>Magmadar</strong>, territorio de las manadas de <strong>Canes del Núcleo</strong>: sabuesos monstruosos de doble testa que vuelven a alzarse entre chispas segundos después de morir si queda un solo hermano respirando cerca.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrMcGold3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrMcGold3)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrMcGold3)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrMcGold3)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrMcGold3)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrMcGold3)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrMcGold3)"/><circle cx="50" cy="92" r="3" fill="url(#wrMcGold3)"/><circle cx="8" cy="50" r="3" fill="url(#wrMcGold3)"/><circle cx="92" cy="50" r="3" fill="url(#wrMcGold3)"/></svg><span class="wr-novel-cap-ch">P</span></span>oco duró la prudencia cuando la confianza empezó a hervir más alto que la lava. Desoyendo la propia advertencia que <span class="c-warrior">Sbash</span> había formulado minutos atrás antes de entrar, los cinco campeones se lanzaron por el corredor estrecho hacia el cubil de <strong>Magmadar</strong>, territorio de las manadas de <strong>Canes del Núcleo</strong>: sabuesos monstruosos de doble testa que vuelven a alzarse entre chispas segundos después de morir si queda un solo hermano respirando cerca.
         </p>
 
         <figure class="wr-novel-fig">
@@ -496,7 +538,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          Con el orgullo herido bien convertido en ímpetu, escucharon al otro lado del <em>DissCordo</em> los consejos veteranos de <span class="c-shaman">Morgo</span> —<em>«¡Escúchame, compañero! Si los atas juntos los tumbáis en un suspiro»</em>— y desataron una racha implacable. A las <time datetime="2026-12-20T01:52:00Z" data-tz-lore="1">01:52 (hora de Azeroth)</time> cayó <strong>Magmadar</strong> en apenas treinta y un segundos bajo el vendaval de <span class="c-warrior">Tussera</span>, <span class="c-warrior">Sbash</span> y <span class="c-paladin">Esvelan</span>, rindiendo las <em>Botas templadas de magma</em> para <span class="c-hunter">Perforaojo</span>.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrMcGold4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrMcGold4)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrMcGold4)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrMcGold4)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrMcGold4)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrMcGold4)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrMcGold4)"/><circle cx="50" cy="92" r="3" fill="url(#wrMcGold4)"/><circle cx="8" cy="50" r="3" fill="url(#wrMcGold4)"/><circle cx="92" cy="50" r="3" fill="url(#wrMcGold4)"/></svg><span class="wr-novel-cap-ch">C</span></span>on el orgullo herido bien convertido en ímpetu, escucharon al otro lado del <em>DissCordo</em> los consejos veteranos de <span class="c-shaman">Morgo</span> —<em>«¡Escúchame, compañero! Si los atas juntos los tumbáis en un suspiro»</em>— y desataron una racha implacable. A las <time datetime="2026-12-20T01:52:00Z" data-tz-lore="1">01:52 (hora de Azeroth)</time> cayó <strong>Magmadar</strong> en apenas treinta y un segundos bajo el vendaval de <span class="c-warrior">Tussera</span>, <span class="c-warrior">Sbash</span> y <span class="c-paladin">Esvelan</span>, rindiendo las <em>Botas templadas de magma</em> para <span class="c-hunter">Perforaojo</span>.
         </p>
 
         <p>
@@ -522,7 +564,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          El balcón pétreo de <strong>Golemagg el Incinerador</strong> pende sobre una sima ardiente sin barandas ni compasión para quienes cargan cegados por la furia. A las <time datetime="2026-12-20T02:00:20Z" data-tz-lore="1">02:00 (hora de Azeroth)</time> arremetieron los cinco contra el coloso de magma y sus dos <em>Furiacan del Núcleo</em>. Apenas dieciséis latidos después, <span class="c-warrior">Tussera</span> lanzó un <em>Interceptar</em> demasiado al filo de la cornisa... y la roca se acabó bajo sus botas.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrMcGold5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrMcGold5)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrMcGold5)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrMcGold5)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrMcGold5)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrMcGold5)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrMcGold5)"/><circle cx="50" cy="92" r="3" fill="url(#wrMcGold5)"/><circle cx="8" cy="50" r="3" fill="url(#wrMcGold5)"/><circle cx="92" cy="50" r="3" fill="url(#wrMcGold5)"/></svg><span class="wr-novel-cap-ch">E</span></span>l balcón pétreo de <strong>Golemagg el Incinerador</strong> pende sobre una sima ardiente sin barandas ni compasión para quienes cargan cegados por la furia. A las <time datetime="2026-12-20T02:00:20Z" data-tz-lore="1">02:00 (hora de Azeroth)</time> arremetieron los cinco contra el coloso de magma y sus dos <em>Furiacan del Núcleo</em>. Apenas dieciséis latidos después, <span class="c-warrior">Tussera</span> lanzó un <em>Interceptar</em> demasiado al filo de la cornisa... y la roca se acabó bajo sus botas.
         </p>
 
         <figure class="wr-novel-fig">
@@ -557,7 +599,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          Camino del sagrario de <strong>Mayordomo Executus</strong> la picaresca terminó por desbordarse. Ante ellos, <span class="c-paladin">Esvelan</span> caminaba armada con normalidad en sus recias placas doradas y carmesíes; mas preguntando primero en broma a <span class="c-warrior">Tussera</span> si de verdad pensaba quedarse la pieza, abrió en el aire la ventana luminosa del <strong>espejo del DissCordo</strong> para que tanto <span class="c-shaman">Morgo</span> en la distancia como sus compañeros junto a la lava contemplaran el reflejo exacto de lo que sus propios ojos hechizados veían.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrMcGold6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrMcGold6)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrMcGold6)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrMcGold6)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrMcGold6)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrMcGold6)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrMcGold6)"/><circle cx="50" cy="92" r="3" fill="url(#wrMcGold6)"/><circle cx="8" cy="50" r="3" fill="url(#wrMcGold6)"/><circle cx="92" cy="50" r="3" fill="url(#wrMcGold6)"/></svg><span class="wr-novel-cap-ch">C</span></span>amino del sagrario de <strong>Mayordomo Executus</strong> la picaresca terminó por desbordarse. Ante ellos, <span class="c-paladin">Esvelan</span> caminaba armada con normalidad en sus recias placas doradas y carmesíes; mas preguntando primero en broma a <span class="c-warrior">Tussera</span> si de verdad pensaba quedarse la pieza, abrió en el aire la ventana luminosa del <strong>espejo del DissCordo</strong> para que tanto <span class="c-shaman">Morgo</span> en la distancia como sus compañeros junto a la lava contemplaran el reflejo exacto de lo que sus propios ojos hechizados veían.
         </p>
 
         <figure class="wr-novel-fig">
@@ -596,7 +638,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          El propio <span class="c-warrior">Sbash</span> dio el paso adelante frente a <strong>Mayordomo Executus</strong> sobre la lengua de basalto rodeada de lava hirviente. A las <time datetime="2026-12-20T02:12:44Z" data-tz-lore="1">02:12 (hora de Azeroth)</time> retumbó la invocación hacia el remolino ardiente: <em>«¡Contemplad a Ragnaros, el Señor del Fuego! ¡El que ya era anciano cuando el mundo aún era joven!»</em>. Del centro del lago brotó una columna colosal de llamas vivas coronada por placas negras y el temible martillo <strong>Sulfuras</strong>. El gigante rugió haciendo temblar toda la bóveda: <em>«¡DEMASIADO PRONTO! ¡ME HAS DESPERTADO DEMASIADO PRONTO, EXECUTUS! ¡TENDRÉ QUE IMPARTIR JUSTICIA!»</em>, y de un golpe pulverizó a su propio siervo antes de volverse hacia los cinco mortales.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrMcGold7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrMcGold7)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrMcGold7)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrMcGold7)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrMcGold7)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrMcGold7)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrMcGold7)"/><circle cx="50" cy="92" r="3" fill="url(#wrMcGold7)"/><circle cx="8" cy="50" r="3" fill="url(#wrMcGold7)"/><circle cx="92" cy="50" r="3" fill="url(#wrMcGold7)"/></svg><span class="wr-novel-cap-ch">E</span></span>l propio <span class="c-warrior">Sbash</span> dio el paso adelante frente a <strong>Mayordomo Executus</strong> sobre la lengua de basalto rodeada de lava hirviente. A las <time datetime="2026-12-20T02:12:44Z" data-tz-lore="1">02:12 (hora de Azeroth)</time> retumbó la invocación hacia el remolino ardiente: <em>«¡Contemplad a Ragnaros, el Señor del Fuego! ¡El que ya era anciano cuando el mundo aún era joven!»</em>. Del centro del lago brotó una columna colosal de llamas vivas coronada por placas negras y el temible martillo <strong>Sulfuras</strong>. El gigante rugió haciendo temblar toda la bóveda: <em>«¡DEMASIADO PRONTO! ¡ME HAS DESPERTADO DEMASIADO PRONTO, EXECUTUS! ¡TENDRÉ QUE IMPARTIR JUSTICIA!»</em>, y de un golpe pulverizó a su propio siervo antes de volverse hacia los cinco mortales.
         </p>
 
         <figure class="wr-novel-fig">
@@ -631,7 +673,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          Con el lago de lava al fin quieto, el reparto de los despojos desató nuevas carcajadas en el <em>DissCordo</em>. <span class="c-shaman">Morgo</span> fingía escandalizarse oyendo cómo <span class="c-warrior">Sbash</span> iba adjudicando trofeos —<em>«Este para mí, este para los míos... ¡pero quién se cree este señor feudal!»</em>—, mientras <span class="c-hunter">Perforaojo</span> lo amenazaba en broma con arrebatarle la siguiente expedición. El guerrero orco recogió por derecho su reserva pactada, los codiciados <strong>Pantalones Colmillo de Sangre</strong>, junto a la hacha <strong>Segadora espinal</strong> tras una picardía de <span class="c-warrior">Tussera</span> marcando un uno simbólico sobre uno en el juego del azar; la guerrera recibió la <strong>Corona de Destrucción</strong> —aunque confesó que aquel yelmo le parecía francamente feo—; y <span class="c-paladin">Esvelan</span> guardó los <strong>Pantalones viento abisal</strong> junto al valioso <strong>Patrón: guantes de maestría en hechizos</strong> tras repartirse trece fulgurantes <em>Cristales nexo</em> a lo largo de la travesía.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrMcGold8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrMcGold8)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrMcGold8)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrMcGold8)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrMcGold8)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrMcGold8)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrMcGold8)"/><circle cx="50" cy="92" r="3" fill="url(#wrMcGold8)"/><circle cx="8" cy="50" r="3" fill="url(#wrMcGold8)"/><circle cx="92" cy="50" r="3" fill="url(#wrMcGold8)"/></svg><span class="wr-novel-cap-ch">C</span></span>on el lago de lava al fin quieto, el reparto de los despojos desató nuevas carcajadas en el <em>DissCordo</em>. <span class="c-shaman">Morgo</span> fingía escandalizarse oyendo cómo <span class="c-warrior">Sbash</span> iba adjudicando trofeos —<em>«Este para mí, este para los míos... ¡pero quién se cree este señor feudal!»</em>—, mientras <span class="c-hunter">Perforaojo</span> lo amenazaba en broma con arrebatarle la siguiente expedición. El guerrero orco recogió por derecho su reserva pactada, los codiciados <strong>Pantalones Colmillo de Sangre</strong>, junto a la hacha <strong>Segadora espinal</strong> tras una picardía de <span class="c-warrior">Tussera</span> marcando un uno simbólico sobre uno en el juego del azar; la guerrera recibió la <strong>Corona de Destrucción</strong> —aunque confesó que aquel yelmo le parecía francamente feo—; y <span class="c-paladin">Esvelan</span> guardó los <strong>Pantalones viento abisal</strong> junto al valioso <strong>Patrón: guantes de maestría en hechizos</strong> tras repartirse trece fulgurantes <em>Cristales nexo</em> a lo largo de la travesía.
         </p>
 
         <p>

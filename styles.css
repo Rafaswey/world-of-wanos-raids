@@ -2,6 +2,15 @@
    WORLD OF WANOS - PORTAL DE RAIDEOS (WotLK 3.3.5a · Corona de Hielo)
    ========================================================================== */
 
+@font-face {
+  font-family: 'MediciText';
+  src: url('assets/fonts/MediciText.woff2') format('woff2'),
+       url('assets/fonts/MediciText.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --bg-main: #07090f;

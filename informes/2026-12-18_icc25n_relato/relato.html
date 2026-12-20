@@ -6,19 +6,28 @@
   <title>La Larga Vigilia de Corona de Hielo · Relato Novelado — World of Wanos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Milonga&display=swap" rel="stylesheet" />
   <style>
     /* ==========================================================================
        RELATO NOVELADO — WORLD OF WANOS (ICC 25N · 2026-12-18)
        Compatible tanto en despliegue independiente (Discord) como incrustado
        en su propio desplegable de Web Raideos (.wr-novel-* sin bloques anidados)
        ========================================================================== */
+    @font-face {
+      font-family: 'MediciText';
+      src: url('../../assets/fonts/MediciText.woff2') format('woff2'),
+           url('../../assets/fonts/MediciText.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
     body {
       margin: 0;
       padding: 10px 4px 36px;
       background: #06080e;
       color: #e2e8f2;
-      font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+      font-family: 'Milonga', 'Crimson Pro', Georgia, 'Times New Roman', serif;
       line-height: 1.84;
       -webkit-font-smoothing: antialiased;
     }
@@ -72,12 +81,15 @@
 
     .wr-novel-title {
       margin: 0;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(1.7rem, 3vw, 2.45rem);
-      font-weight: 800;
+      font-family: 'Milonga', 'Cinzel', Georgia, serif;
+      font-size: clamp(1.9rem, 3.3vw, 2.75rem);
+      font-weight: 400;
       color: #ffd100;
+      -webkit-text-stroke: 0.7px #ffd100;
+      paint-order: stroke fill;
+      text-shadow: 0 2px 14px rgba(255, 209, 0, 0.22);
       line-height: 1.22;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
     }
 
     .wr-novel-epigraph {
@@ -185,10 +197,13 @@
 
     .wr-novel-chap-title {
       margin: 0;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(1.28rem, 2.2vw, 1.7rem);
-      font-weight: 800;
+      font-family: 'Milonga', 'Cinzel', Georgia, serif;
+      font-size: clamp(1.42rem, 2.45vw, 1.92rem);
+      font-weight: 400;
       color: #ffd100;
+      -webkit-text-stroke: 0.55px #ffd100;
+      paint-order: stroke fill;
+      text-shadow: 0 2px 10px rgba(255, 209, 0, 0.16);
       line-height: 1.25;
     }
 
@@ -202,7 +217,8 @@
     .wr-novel-prose p {
       margin: 0 auto 20px;
       max-width: 96ch;
-      font-size: 19.5px;
+      font-family: 'Milonga', 'Crimson Pro', Georgia, serif;
+      font-size: 18.5px;
       color: #dde6f3;
       text-align: left;
     }
@@ -211,14 +227,39 @@
       margin-bottom: 0;
     }
 
-    .wr-novel-dropcap::first-letter {
+    .wr-novel-cap-box {
+      position: relative;
       float: left;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 3.45rem;
-      line-height: 0.85;
-      padding: 4px 12px 0 0;
+      width: 78px;
+      height: 78px;
+      margin: 7px 14px 0 0;
+      background: radial-gradient(circle at 30% 25%, #193b7a 0%, #0d204a 65%, #060f26 100%);
+      border: 2px solid #ffd100;
+      border-radius: 9px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75), 0 0 16px rgba(56, 189, 248, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .wr-novel-cap-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .wr-novel-cap-ch {
+      position: relative;
+      z-index: 1;
+      font-family: 'MediciText', 'Milonga', Georgia, serif;
+      font-size: 44px;
+      line-height: 1;
+      padding-bottom: 3px;
       color: #ffd100;
-      font-weight: 800;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
     }
 
     .wr-novel-quote {
@@ -494,7 +535,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          En el Norte nunca oscurece de verdad del mismo modo que en las tierras templadas del sur: allí la noche no llega como un descanso, sino como un manto de hierro frío que aprieta los pulmones y obliga a comprobar dos veces la tensión del arco y la firmeza de las correas. Antes de que los veinticinco estandartes se reunieran ante la gran puerta de Corona de Hielo, algunos ya llevaban horas probando el temple de sus armas en escaramuzas solitarias.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrIccGold1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrIccGold1)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrIccGold1)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrIccGold1)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrIccGold1)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrIccGold1)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrIccGold1)"/><circle cx="50" cy="92" r="3" fill="url(#wrIccGold1)"/><circle cx="8" cy="50" r="3" fill="url(#wrIccGold1)"/><circle cx="92" cy="50" r="3" fill="url(#wrIccGold1)"/></svg><span class="wr-novel-cap-ch">E</span></span>n el Norte nunca oscurece de verdad del mismo modo que en las tierras templadas del sur: allí la noche no llega como un descanso, sino como un manto de hierro frío que aprieta los pulmones y obliga a comprobar dos veces la tensión del arco y la firmeza de las correas. Antes de que los veinticinco estandartes se reunieran ante la gran puerta de Corona de Hielo, algunos ya llevaban horas probando el temple de sus armas en escaramuzas solitarias.
         </p>
 
         <p>
@@ -544,7 +585,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          El vestíbulo principal de Corona de Hielo —donde el Alto Señor Tirion Vadín y el Rey Exánime habían cruzado juramentos de acero apenas momentos atrás— hervía de patrullas interminables. Antes siquiera de que los veinticinco lugares estuvieran ocupados, los primeros en entrar ya abrían camino a sangre y acero entre treinta espectros de <em>El maldito</em>, casi cuarenta gárgolas pétreas descolgadas de las cornisas, <em>Vigilantes nerub'ar</em> y gigantescos <em>Depositarios vinculados a la muerte</em>. La guerrera draenei <span class="c-warrior">Evelynns</span>, antes de marchar un instante a llenar su odre de agua fresca mientras acababan de llegar los rezagados, dedicó un alegre beso en la frente a la diminuta maga gnoma <span class="c-mage">Melaxcula</span>, encomendándole vigilar los acuerdos y los cofres de la campaña.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrIccGold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrIccGold2)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrIccGold2)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrIccGold2)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrIccGold2)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrIccGold2)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrIccGold2)"/><circle cx="50" cy="92" r="3" fill="url(#wrIccGold2)"/><circle cx="8" cy="50" r="3" fill="url(#wrIccGold2)"/><circle cx="92" cy="50" r="3" fill="url(#wrIccGold2)"/></svg><span class="wr-novel-cap-ch">E</span></span>l vestíbulo principal de Corona de Hielo —donde el Alto Señor Tirion Vadín y el Rey Exánime habían cruzado juramentos de acero apenas momentos atrás— hervía de patrullas interminables. Antes siquiera de que los veinticinco lugares estuvieran ocupados, los primeros en entrar ya abrían camino a sangre y acero entre treinta espectros de <em>El maldito</em>, casi cuarenta gárgolas pétreas descolgadas de las cornisas, <em>Vigilantes nerub'ar</em> y gigantescos <em>Depositarios vinculados a la muerte</em>. La guerrera draenei <span class="c-warrior">Evelynns</span>, antes de marchar un instante a llenar su odre de agua fresca mientras acababan de llegar los rezagados, dedicó un alegre beso en la frente a la diminuta maga gnoma <span class="c-mage">Melaxcula</span>, encomendándole vigilar los acuerdos y los cofres de la campaña.
         </p>
 
         <p>
@@ -578,7 +619,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          El orco <span class="c-dk">Cigarielle</span> avanzó solo hasta el centro de la nave catedralicia para despertar a <strong>Lord Tuétano</strong>, una mole imposible formada por centenares de osamentas unidas por runas azules que blandía una colosal gran hacha rúnica de hueso y hielo. Siete latidos después, el chamán trol <span class="c-shaman">Dealerweed</span> clavó sus tótems y desató el bramido ancestral de <em>Ansia de sangre</em>.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrIccGold3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrIccGold3)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrIccGold3)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrIccGold3)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrIccGold3)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrIccGold3)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrIccGold3)"/><circle cx="50" cy="92" r="3" fill="url(#wrIccGold3)"/><circle cx="8" cy="50" r="3" fill="url(#wrIccGold3)"/><circle cx="92" cy="50" r="3" fill="url(#wrIccGold3)"/></svg><span class="wr-novel-cap-ch">E</span></span>l orco <span class="c-dk">Cigarielle</span> avanzó solo hasta el centro de la nave catedralicia para despertar a <strong>Lord Tuétano</strong>, una mole imposible formada por centenares de osamentas unidas por runas azules que blandía una colosal gran hacha rúnica de hueso y hielo. Siete latidos después, el chamán trol <span class="c-shaman">Dealerweed</span> clavó sus tótems y desató el bramido ancestral de <em>Ansia de sangre</em>.
         </p>
 
         <p>
@@ -617,7 +658,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          Subieron a las cubiertas exteriores donde esperaba amarrado el coloso acorazado de hierro y colmillos, <em>El Martillo de Orgrim</em>. Justo antes de soltar amarras trepó por la pasarela la guerrera orco <span class="c-warrior">Franchewarr</span> —luciente con las hojas gemelas <em>Agonía de sombras</em> y <em>Glorenzelg</em> a la espalda—, saludando jovial con un <em>«¡hola, mis amigos!»</em> antes de ajustarse, como el resto del pelotón de abordaje, una pesada <strong>mochila propulsora goblin</strong> a los hombros.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrIccGold4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrIccGold4)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrIccGold4)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrIccGold4)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrIccGold4)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrIccGold4)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrIccGold4)"/><circle cx="50" cy="92" r="3" fill="url(#wrIccGold4)"/><circle cx="8" cy="50" r="3" fill="url(#wrIccGold4)"/><circle cx="92" cy="50" r="3" fill="url(#wrIccGold4)"/></svg><span class="wr-novel-cap-ch">S</span></span>ubieron a las cubiertas exteriores donde esperaba amarrado el coloso acorazado de hierro y colmillos, <em>El Martillo de Orgrim</em>. Justo antes de soltar amarras trepó por la pasarela la guerrera orco <span class="c-warrior">Franchewarr</span> —luciente con las hojas gemelas <em>Agonía de sombras</em> y <em>Glorenzelg</em> a la espalda—, saludando jovial con un <em>«¡hola, mis amigos!»</em> antes de ajustarse, como el resto del pelotón de abordaje, una pesada <strong>mochila propulsora goblin</strong> a los hombros.
         </p>
 
         <figure class="wr-novel-fig">
@@ -665,7 +706,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          Al cruzar los arcos purpúreos del <strong>Consejo de Príncipes de Sangre</strong>, apenas <span class="c-paladin">Praiser</span> había dado el primer paso cuando la impetuosa <span class="c-warrior">Franchewarr</span> se abalanzó sobre la plataforma antes de cerrarse las líneas y cayó fulminada a los seis segundos por los golpes simultáneos de Valanar y Taldaram. Sin descomponerse, la compañía repartió su atención según saltaba el orbe de poder entre los tres señores: controlando bombas cinéticas en el aire, separándose de las bolas de llamas y esquivando los vórtices de choque. <span class="c-paladin">Barbamarfil</span> protegió al chamán <span class="c-shaman">Dealerweed</span> con su mano dorada, <span class="c-mage">Melaxcula</span> incendió a Taldaram, <span class="c-hunter">Franfranco</span> perforó a Valanar y el caballero <span class="c-dk">Nirvea</span> selló el combate con su <em>Espiral de la muerte</em>.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrIccGold5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrIccGold5)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrIccGold5)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrIccGold5)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrIccGold5)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrIccGold5)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrIccGold5)"/><circle cx="50" cy="92" r="3" fill="url(#wrIccGold5)"/><circle cx="8" cy="50" r="3" fill="url(#wrIccGold5)"/><circle cx="92" cy="50" r="3" fill="url(#wrIccGold5)"/></svg><span class="wr-novel-cap-ch">A</span></span>l cruzar los arcos purpúreos del <strong>Consejo de Príncipes de Sangre</strong>, apenas <span class="c-paladin">Praiser</span> había dado el primer paso cuando la impetuosa <span class="c-warrior">Franchewarr</span> se abalanzó sobre la plataforma antes de cerrarse las líneas y cayó fulminada a los seis segundos por los golpes simultáneos de Valanar y Taldaram. Sin descomponerse, la compañía repartió su atención según saltaba el orbe de poder entre los tres señores: controlando bombas cinéticas en el aire, separándose de las bolas de llamas y esquivando los vórtices de choque. <span class="c-paladin">Barbamarfil</span> protegió al chamán <span class="c-shaman">Dealerweed</span> con su mano dorada, <span class="c-mage">Melaxcula</span> incendió a Taldaram, <span class="c-hunter">Franfranco</span> perforó a Valanar y el caballero <span class="c-dk">Nirvea</span> selló el combate con su <em>Espiral de la muerte</em>.
         </p>
 
         <p>
@@ -700,7 +741,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          El aire se tornó acre y verdoso al penetrar en los Talleres de la Peste. Allí acudió puntualmente la caballera de la muerte humana <span class="c-dk">Rosio</span> —llamada para recoger las <em>Sangres ácidas</em> que exigía su forja—, desatando al instante la chanza de <span class="c-dk">Cigarielle</span> y la réplica divertida de <span class="c-paladin">Praiser</span> sobre quién deseaba tanquear al frente solo para lucirse. Antes de los dos gigantes hubieron de abrirse paso por las perreras: un <em>Siegacarne vengativo</em> sorprendió y derribó a <span class="c-hunter">Thekingpene</span>, <span class="c-mage">Jhera</span> calcinó un <em>Coloso putrefacto</em> con dobles piroexplosiones y, en rápida sucesión, <span class="c-hunter">Franfranco</span> abatió de un disparo mortal a la bestia <strong>Precioso</strong> mientras el fuego estelar de <span class="c-druid">Akilesbailom</span> hacía estallar a <strong>Apestoso</strong> entre nubes de gas.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrIccGold6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrIccGold6)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrIccGold6)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrIccGold6)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrIccGold6)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrIccGold6)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrIccGold6)"/><circle cx="50" cy="92" r="3" fill="url(#wrIccGold6)"/><circle cx="8" cy="50" r="3" fill="url(#wrIccGold6)"/><circle cx="92" cy="50" r="3" fill="url(#wrIccGold6)"/></svg><span class="wr-novel-cap-ch">E</span></span>l aire se tornó acre y verdoso al penetrar en los Talleres de la Peste. Allí acudió puntualmente la caballera de la muerte humana <span class="c-dk">Rosio</span> —llamada para recoger las <em>Sangres ácidas</em> que exigía su forja—, desatando al instante la chanza de <span class="c-dk">Cigarielle</span> y la réplica divertida de <span class="c-paladin">Praiser</span> sobre quién deseaba tanquear al frente solo para lucirse. Antes de los dos gigantes hubieron de abrirse paso por las perreras: un <em>Siegacarne vengativo</em> sorprendió y derribó a <span class="c-hunter">Thekingpene</span>, <span class="c-mage">Jhera</span> calcinó un <em>Coloso putrefacto</em> con dobles piroexplosiones y, en rápida sucesión, <span class="c-hunter">Franfranco</span> abatió de un disparo mortal a la bestia <strong>Precioso</strong> mientras el fuego estelar de <span class="c-druid">Akilesbailom</span> hacía estallar a <strong>Apestoso</strong> entre nubes de gas.
         </p>
 
         <p>
@@ -735,7 +776,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          Pasadas las <time datetime="2026-12-18T02:53:00Z" data-tz-lore="1">02:53 (hora de Azeroth)</time> llegó el primer gran muro de la expedición. Ante el santuario de la dragona verde <strong>Valithria Caminasueños</strong>, la bruja <span class="c-warlock">Fuatoven</span> corrió a trocar sus hábitos de aflicción por los demonológicos temiendo las burlas si su guardia sucumbía entre portales, mientras <span class="c-hunter">Thekingpene</span> pedía cinco minutos de respiro tras un breve amago fallido. Tres veces seguidas la sala esmeralda puso de rodillas a los atacantes: las <em>Abominaciones glotonas</em> sembraban gusanos y soltaban la furia sobre los sanadores antes de que los tanques las ataran —<em>«¡Dos veces me ha tumbado el gordo!»</em>, clamó desesperado el trol <span class="c-shaman">Dealerweed</span> al verse derribado cuando intentaba cruzar un portal—, y los <em>Esqueletos llameantes</em> ardían con residuos letales mientras <span class="c-paladin">Ttriss</span> volvía a notar el vértigo espeso nublando sus reflejos.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrIccGold7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrIccGold7)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrIccGold7)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrIccGold7)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrIccGold7)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrIccGold7)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrIccGold7)"/><circle cx="50" cy="92" r="3" fill="url(#wrIccGold7)"/><circle cx="8" cy="50" r="3" fill="url(#wrIccGold7)"/><circle cx="92" cy="50" r="3" fill="url(#wrIccGold7)"/></svg><span class="wr-novel-cap-ch">P</span></span>asadas las <time datetime="2026-12-18T02:53:00Z" data-tz-lore="1">02:53 (hora de Azeroth)</time> llegó el primer gran muro de la expedición. Ante el santuario de la dragona verde <strong>Valithria Caminasueños</strong>, la bruja <span class="c-warlock">Fuatoven</span> corrió a trocar sus hábitos de aflicción por los demonológicos temiendo las burlas si su guardia sucumbía entre portales, mientras <span class="c-hunter">Thekingpene</span> pedía cinco minutos de respiro tras un breve amago fallido. Tres veces seguidas la sala esmeralda puso de rodillas a los atacantes: las <em>Abominaciones glotonas</em> sembraban gusanos y soltaban la furia sobre los sanadores antes de que los tanques las ataran —<em>«¡Dos veces me ha tumbado el gordo!»</em>, clamó desesperado el trol <span class="c-shaman">Dealerweed</span> al verse derribado cuando intentaba cruzar un portal—, y los <em>Esqueletos llameantes</em> ardían con residuos letales mientras <span class="c-paladin">Ttriss</span> volvía a notar el vértigo espeso nublando sus reflejos.
         </p>
 
         <p>
@@ -770,7 +811,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          Al descender por las dos grandes escalinatas curvas hacia la amplia terraza circular de <strong>Sindragosa</strong>, abierta al abismo níveo de Corona de Hielo, la fatiga de casi tres horas empezó a cobrarse su tributo. El orco <span class="c-dk">Nirvea</span> hubo de marcharse antes del primer envite; poco a poco acudirían desde el exterior los refuerzos de guardia: la cazadora enana <span class="c-hunter">Ginter</span>, el paladín <span class="c-paladin">Modeclean</span>, el caballero trol <span class="c-dk">Givenchi</span>, y más tarde los magos <span class="c-mage">Skydx</span> y <span class="c-mage">Mayestiks</span> junto a la druida <span class="c-druid">Elanonimo</span>.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrIccGold8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrIccGold8)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrIccGold8)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrIccGold8)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrIccGold8)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrIccGold8)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrIccGold8)"/><circle cx="50" cy="92" r="3" fill="url(#wrIccGold8)"/><circle cx="8" cy="50" r="3" fill="url(#wrIccGold8)"/><circle cx="92" cy="50" r="3" fill="url(#wrIccGold8)"/></svg><span class="wr-novel-cap-ch">A</span></span>l descender por las dos grandes escalinatas curvas hacia la amplia terraza circular de <strong>Sindragosa</strong>, abierta al abismo níveo de Corona de Hielo, la fatiga de casi tres horas empezó a cobrarse su tributo. El orco <span class="c-dk">Nirvea</span> hubo de marcharse antes del primer envite; poco a poco acudirían desde el exterior los refuerzos de guardia: la cazadora enana <span class="c-hunter">Ginter</span>, el paladín <span class="c-paladin">Modeclean</span>, el caballero trol <span class="c-dk">Givenchi</span>, y más tarde los magos <span class="c-mage">Skydx</span> y <span class="c-mage">Mayestiks</span> junto a la druida <span class="c-druid">Elanonimo</span>.
         </p>
 
         <figure class="wr-novel-fig">
@@ -817,7 +858,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          Tras el quinto tropiezo hubo relevo de guardia: <span class="c-paladin">Fernoodle</span>, <span class="c-shaman">Dealerweed</span>, <span class="c-mage">Jhera</span>, <span class="c-warrior">Franchewarr</span>, <span class="c-druid">Akilesbailom</span> y finalmente <span class="c-mage">Arcablack</span> bajaron el estandarte rendidos por el cansancio, no sin que antes <span class="c-mage">Frannx</span> (imponiéndose por sesenta y siete a sesenta y seis sobre <span class="c-rogue">Micali</span> en el juego del azar por su marca de vencedor, además de sus guanteletes con noventa y nueve) y <span class="c-warlock">Fuatoven</span> (con ochenta y dos por unas botas de la Peste) hubieran asegurado los trofeos pendientes de salas anteriores. Mas los huecos vacíos nunca quedaron desiertos: al pie de las escalinatas acudieron la paladina sagrada <span class="c-paladin">Begginqt</span>, la sacerdotisa disciplina <span class="c-priest">Roochita</span> y la druida <span class="c-druid">Akemidruid</span>. La enana <span class="c-hunter">Ginter</span> reía por lo bajo pidiendo al grupo que no revelara a su compañera <span class="c-warrior">Franchewarr</span> antes de su partida que ella también sabía artes de chamán sanador, <em>«no sea que me exprima curando hasta secarme el alma»</em>.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrIccGold9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrIccGold9)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrIccGold9)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrIccGold9)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrIccGold9)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrIccGold9)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrIccGold9)"/><circle cx="50" cy="92" r="3" fill="url(#wrIccGold9)"/><circle cx="8" cy="50" r="3" fill="url(#wrIccGold9)"/><circle cx="92" cy="50" r="3" fill="url(#wrIccGold9)"/></svg><span class="wr-novel-cap-ch">T</span></span>ras el quinto tropiezo hubo relevo de guardia: <span class="c-paladin">Fernoodle</span>, <span class="c-shaman">Dealerweed</span>, <span class="c-mage">Jhera</span>, <span class="c-warrior">Franchewarr</span>, <span class="c-druid">Akilesbailom</span> y finalmente <span class="c-mage">Arcablack</span> bajaron el estandarte rendidos por el cansancio, no sin que antes <span class="c-mage">Frannx</span> (imponiéndose por sesenta y siete a sesenta y seis sobre <span class="c-rogue">Micali</span> en el juego del azar por su marca de vencedor, además de sus guanteletes con noventa y nueve) y <span class="c-warlock">Fuatoven</span> (con ochenta y dos por unas botas de la Peste) hubieran asegurado los trofeos pendientes de salas anteriores. Mas los huecos vacíos nunca quedaron desiertos: al pie de las escalinatas acudieron la paladina sagrada <span class="c-paladin">Begginqt</span>, la sacerdotisa disciplina <span class="c-priest">Roochita</span> y la druida <span class="c-druid">Akemidruid</span>. La enana <span class="c-hunter">Ginter</span> reía por lo bajo pidiendo al grupo que no revelara a su compañera <span class="c-warrior">Franchewarr</span> antes de su partida que ella también sabía artes de chamán sanador, <em>«no sea que me exprima curando hasta secarme el alma»</em>.
         </p>
 
         <p>
@@ -843,7 +884,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          En la cúspide abierta al cielo polar, bajo auroras verdes y azules que danzaban sobre el abismo de Rasganorte, esperaba sentado en su escalinata de hielo negro el propio <strong>Rey Exánime</strong>. A las <time datetime="2026-12-18T04:27:00Z" data-tz-lore="1">04:27 (hora de Azeroth)</time> dio el primer paso <span class="c-paladin">Begginqt</span>, y durante doce minutos continuos la amplia plataforma circular se convirtió en el escenario más duro de toda la noche.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrIccGold10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrIccGold10)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrIccGold10)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrIccGold10)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrIccGold10)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrIccGold10)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrIccGold10)"/><circle cx="50" cy="92" r="3" fill="url(#wrIccGold10)"/><circle cx="8" cy="50" r="3" fill="url(#wrIccGold10)"/><circle cx="92" cy="50" r="3" fill="url(#wrIccGold10)"/></svg><span class="wr-novel-cap-ch">E</span></span>n la cúspide abierta al cielo polar, bajo auroras verdes y azules que danzaban sobre el abismo de Rasganorte, esperaba sentado en su escalinata de hielo negro el propio <strong>Rey Exánime</strong>. A las <time datetime="2026-12-18T04:27:00Z" data-tz-lore="1">04:27 (hora de Azeroth)</time> dio el primer paso <span class="c-paladin">Begginqt</span>, y durante doce minutos continuos la amplia plataforma circular se convirtió en el escenario más duro de toda la noche.
         </p>
 
         <figure class="wr-novel-fig">
@@ -886,7 +927,7 @@
 
       <div class="wr-novel-prose">
         <p class="wr-novel-dropcap">
-          Con el silencio al fin ganado tras las agujas heladas, los veinte vencedores contemplaron el tesoro del Trono Helado mientras <span class="c-paladin">Modeclean</span> abría ya un portal de regreso hacia Dalaran y <span class="c-shaman">Yamuzza</span> preguntaba pícara si por fortuna habría caído montura alguna entre los despojos. <span class="c-priest">Padreamorth</span> completó su lote de cuatro <em>Saronitas primordiales</em> recogidas por custodia de la hermandad a lo largo de toda la ascensión; <span class="c-warlock">Fuatoven</span> obtuvo noventa y seis en el juego del azar para alzarse con la <em>Marca del conquistador</em> y enseñar orgullosa su caperuza sombría; y <span class="c-rogue">Micali</span> —que ya sumaba en su alforja la sortija del coloso, la daga <em>Perforacorazones</em> y el cetro <em>Rigor mortis</em>— se llevó también en el juego del azar la <em>Marca del vencedor</em> junto a la codiciada hacha <strong>Llamada del caos, hoja de los Reyes de Lordaeron</strong>.
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrIccGold11" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrIccGold11)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrIccGold11)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrIccGold11)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrIccGold11)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrIccGold11)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrIccGold11)"/><circle cx="50" cy="92" r="3" fill="url(#wrIccGold11)"/><circle cx="8" cy="50" r="3" fill="url(#wrIccGold11)"/><circle cx="92" cy="50" r="3" fill="url(#wrIccGold11)"/></svg><span class="wr-novel-cap-ch">C</span></span>on el silencio al fin ganado tras las agujas heladas, los veinte vencedores contemplaron el tesoro del Trono Helado mientras <span class="c-paladin">Modeclean</span> abría ya un portal de regreso hacia Dalaran y <span class="c-shaman">Yamuzza</span> preguntaba pícara si por fortuna habría caído montura alguna entre los despojos. <span class="c-priest">Padreamorth</span> completó su lote de cuatro <em>Saronitas primordiales</em> recogidas por custodia de la hermandad a lo largo de toda la ascensión; <span class="c-warlock">Fuatoven</span> obtuvo noventa y seis en el juego del azar para alzarse con la <em>Marca del conquistador</em> y enseñar orgullosa su caperuza sombría; y <span class="c-rogue">Micali</span> —que ya sumaba en su alforja la sortija del coloso, la daga <em>Perforacorazones</em> y el cetro <em>Rigor mortis</em>— se llevó también en el juego del azar la <em>Marca del vencedor</em> junto a la codiciada hacha <strong>Llamada del caos, hoja de los Reyes de Lordaeron</strong>.
         </p>
 
         <p>
