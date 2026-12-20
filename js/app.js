@@ -31,7 +31,10 @@ const state = {
   attShowZero: false,
   tzPref: localStorage.getItem(TZ_STORAGE_KEY) || "auto",
   soundMuted: localStorage.getItem(SOUND_MUTED_KEY) === "1",
-  particlesOff: localStorage.getItem(PARTICLES_OFF_KEY) === "1"
+  particlesOff: localStorage.getItem(PARTICLES_OFF_KEY) === "1",
+  addonManifest: null,
+  addonManifestPromise: null,
+  addonManifestFetchedAt: 0
 };
 
 let audioCtx = null;
@@ -544,6 +547,9 @@ function switchTab(tabId) {
   );
   if (safeTabId === "visits" && store.isMaintainer()) {
     store.loadSiteVisits().catch(() => {});
+  }
+  if (safeTabId === "addons") {
+    loadAddonManifest(true).catch(() => {});
   }
   renderActiveView();
 }
@@ -6687,14 +6693,59 @@ const WANILITE_RELEASE = {
   wowInterface: "3.3.5a (Interface 30300)",
   sizeLabel: "167 KB",
   updatedLabel: "20 dic 2026",
+  notes: "Ready Check Extendido, CDs de Banda en vivo y avisos automaticos de actualizacion.",
   zipRelativeUrl: "addons/WaniLite.zip",
   zipPublicUrl: "https://rafaswey.github.io/world-of-wanos-raids/addons/WaniLite.zip",
-  tabPublicUrl: "https://rafaswey.github.io/world-of-wanos-raids/?tab=addons"
+  tabPublicUrl: "https://rafaswey.github.io/world-of-wanos-raids/?tab=addons",
+  history: []
 };
+
+async function loadAddonManifest(force = false) {
+  const isFresh =
+    state.addonManifest && Date.now() - state.addonManifestFetchedAt < 15000;
+  if (!force && isFresh) return state.addonManifest;
+  if (state.addonManifestPromise) return state.addonManifestPromise;
+
+  state.addonManifestPromise = (async () => {
+    try {
+      const res = await fetch(`addons/manifest.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const parsed = await res.json();
+      if (parsed && typeof parsed === "object") {
+        state.addonManifest = parsed;
+        state.addonManifestFetchedAt = Date.now();
+        const navBadge = document.getElementById("nav-badge-addons");
+        if (navBadge && parsed.version) {
+          navBadge.textContent = `v${parsed.version}`;
+        }
+        if (state.activeTab === "addons") {
+          renderAddonsView();
+        }
+      }
+      return state.addonManifest;
+    } catch {
+      return state.addonManifest || WANILITE_RELEASE;
+    } finally {
+      state.addonManifestPromise = null;
+    }
+  })();
+
+  return state.addonManifestPromise;
+}
 
 function renderAddonsView() {
   const container = document.getElementById("addons-container");
   if (!container) return;
+
+  if (!state.addonManifest) {
+    loadAddonManifest(false).catch(() => {});
+  }
+
+  const rel = { ...WANILITE_RELEASE, ...(state.addonManifest || {}) };
+  const navBadge = document.getElementById("nav-badge-addons");
+  if (navBadge && rel.version) {
+    navBadge.textContent = `v${rel.version}`;
+  }
 
   const features = [
     {
@@ -6776,6 +6827,41 @@ function renderAddonsView() {
     )
     .join("");
 
+  const historyList = Array.isArray(rel.history) && rel.history.length
+    ? rel.history
+    : [
+        {
+          version: rel.version,
+          build: rel.build,
+          date: rel.updatedLabel,
+          sizeLabel: rel.sizeLabel,
+          notes: rel.notes
+        }
+      ];
+
+  const changelogHtml = historyList
+    .map((h, idx) => {
+      const isCurrent = idx === 0;
+      const dateText = h.date || rel.updatedLabel || "";
+      const sizeText = h.sizeLabel ? ` · ${h.sizeLabel}` : "";
+      return `
+        <div class="addon-changelog-item ${isCurrent ? "is-current" : "is-old"}">
+          <div class="addon-changelog-head">
+            <strong>Versión ${escapeHtml(h.version || rel.version)}${h.build ? ` (Build ${escapeHtml(h.build)})` : ""}</strong>
+            <span class="addon-badge ${isCurrent ? "version" : "size"}">${
+              isCurrent ? "Actual · " : ""
+            }${escapeHtml(dateText)}${escapeHtml(sizeText)}</span>
+          </div>
+          ${
+            h.notes
+              ? `<p class="addon-changelog-notes">${escapeHtml(h.notes)}</p>`
+              : `<p class="addon-changelog-notes">Actualización de mantenimiento y mejoras.</p>`
+          }
+        </div>
+      `;
+    })
+    .join("");
+
   container.innerHTML = `
     <div class="section-toolbar">
       <div class="toolbar-left">
@@ -6794,28 +6880,33 @@ function renderAddonsView() {
         </div>
         <div>
           <div class="addon-badges-row">
-            <span class="addon-badge version">v${escapeHtml(WANILITE_RELEASE.version)} · Build ${escapeHtml(WANILITE_RELEASE.build)}</span>
-            <span class="addon-badge wow">WoW ${escapeHtml(WANILITE_RELEASE.wowInterface)}</span>
-            <span class="addon-badge size">${escapeHtml(WANILITE_RELEASE.sizeLabel)} · .zip</span>
+            <span class="addon-badge version">v${escapeHtml(rel.version)} · Build ${escapeHtml(rel.build)}</span>
+            <span class="addon-badge wow">WoW ${escapeHtml(rel.wowInterface)}</span>
+            <span class="addon-badge size">${escapeHtml(rel.sizeLabel)} · .zip</span>
             <span class="addon-badge guild">Exclusivo &lt;World of Wanos&gt;</span>
           </div>
-          <h3 class="addon-hero-title">${escapeHtml(WANILITE_RELEASE.name)}</h3>
+          <h3 class="addon-hero-title">${escapeHtml(rel.name)}</h3>
           <p class="addon-hero-desc">
             Addon propio desarrollado para la hermandad: acelera el reclutamiento por canales, audita equipo/gemas/enchants y DBM en segundos, controla Ready Checks con inventario de bufos/consumibles y monitoriza en vivo CDs de banda y Battle Res durante el combate.
           </p>
+          ${
+            rel.notes
+              ? `<div class="addon-latest-notes"><strong>✨ Últimas novedades (v${escapeHtml(rel.version)}):</strong> ${escapeHtml(rel.notes)}</div>`
+              : ""
+          }
         </div>
       </div>
 
       <div class="addon-hero-actions">
         <a
-          href="${escapeHtml(WANILITE_RELEASE.zipRelativeUrl)}?v=${escapeHtml(WANILITE_RELEASE.version)}-b${escapeHtml(WANILITE_RELEASE.build)}"
+          href="${escapeHtml(rel.zipRelativeUrl)}?v=${escapeHtml(rel.version)}-b${escapeHtml(rel.build)}"
           download="WaniLite.zip"
           class="btn btn-gold addon-download-btn"
         >
           ⬇️ Descargar WaniLite.zip
         </a>
         <div class="addon-download-meta">
-          Actualizado: <strong>${escapeHtml(WANILITE_RELEASE.updatedLabel)}</strong> · Carpeta final: <code>Interface\\AddOns\\WaniLite\\</code>
+          Actualizado: <strong>${escapeHtml(rel.updatedLabel)}</strong> · Carpeta final: <code>Interface\\AddOns\\WaniLite\\</code>
         </div>
       </div>
     </section>
@@ -6827,7 +6918,7 @@ function renderAddonsView() {
           <span class="addon-step-num">1</span>
           <div>
             <strong>Descarga el paquete</strong>
-            <p>Pulsa en <em>Descargar WaniLite.zip</em> (o entra en <code>${escapeHtml(WANILITE_RELEASE.zipPublicUrl)}</code>).</p>
+            <p>Pulsa en <em>Descargar WaniLite.zip</em> (o entra en <code>${escapeHtml(rel.zipPublicUrl)}</code>).</p>
           </div>
         </div>
         <div class="addon-step">
@@ -6859,36 +6950,25 @@ function renderAddonsView() {
 
     <section class="addon-changelog-panel">
       <h3 class="addon-block-title">📝 Historial de versiones</h3>
-      <div class="addon-changelog-item">
-        <div class="addon-changelog-head">
-          <strong>Versión ${escapeHtml(WANILITE_RELEASE.version)} (Build ${escapeHtml(WANILITE_RELEASE.build)})</strong>
-          <span class="addon-badge version">Actual · ${escapeHtml(WANILITE_RELEASE.updatedLabel)}</span>
-        </div>
-        <ul>
-          <li>Reclutamiento LFM + sincronización bidireccional en vivo entre oficiales (WaniLite ↔ WaniCoach).</li>
-          <li>Inspector táctico para grupos 1–8 con GS, enchants, gemas, piezas PvP, DBM/BigWigs y Sinergias.</li>
-          <li>Ready Check Extendido con auditoría de 9 bufos/consumibles y Monitor flotante de CDs + Battle Res en combate.</li>
-          <li>Pestaña Hermandad (GM y Coroneles) y sistema P2P automático de aviso de nuevas versiones en <code>WCRecruit</code>.</li>
-        </ul>
-      </div>
+      <div class="addon-changelog-list">${changelogHtml}</div>
     </section>
   `;
 
   document.getElementById("btn-copy-addons-tab-url")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(WANILITE_RELEASE.tabPublicUrl);
+      await navigator.clipboard.writeText(rel.tabPublicUrl);
       showToast("🔗 Enlace de la pestaña Addons copiado.");
     } catch {
-      showToast(WANILITE_RELEASE.tabPublicUrl);
+      showToast(rel.tabPublicUrl);
     }
   });
 
   document.getElementById("btn-copy-wanilite-url")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(WANILITE_RELEASE.zipPublicUrl);
+      await navigator.clipboard.writeText(rel.zipPublicUrl);
       showToast("📋 Enlace directo de WaniLite.zip copiado.");
     } catch {
-      showToast(WANILITE_RELEASE.zipPublicUrl);
+      showToast(rel.zipPublicUrl);
     }
   });
 }
