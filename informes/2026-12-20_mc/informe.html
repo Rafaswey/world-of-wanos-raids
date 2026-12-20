@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informe para Hermandad · Núcleo de Magma (10/10) · World of Wanos — 2026-12-20</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       INFORME PARA HERMANDAD — WORLD OF WANOS (WotLK 3.3.5a)
+       Diseño espaciado ("que respire"), compatible con inyección nativa en Web Raideos.
+       Sin scripts, sin iframes, sin bloques CSS anidados, prefijo estricto .wr-
+       ========================================================================== */
+    body {
+      margin: 0;
+      padding: 28px 20px 56px;
+      background: #07090f;
+      color: #e6edf7;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wr-report {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+
+    /* HERO PRINCIPAL */
+    .wr-hero-shell {
+      background: linear-gradient(160deg, #10182b 0%, #090e1a 100%);
+      border: 1px solid #263654;
+      border-top: 3px solid #ffd100;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+    }
+
+    .wr-hero-media {
+      position: relative;
+      background: #05080f;
+      border-bottom: 1px solid rgba(255, 209, 0, 0.22);
+    }
+
+    .wr-hero-media img {
+      width: 100%;
+      max-height: 500px;
+      object-fit: cover;
+      object-position: center 45%;
+      display: block;
+    }
+
+    .wr-hero-body {
+      padding: 28px 32px 30px;
+    }
+
+    .wr-kicker {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+    }
+
+    .wr-title {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffd100;
+      line-height: 1.2;
+    }
+
+    .wr-subtitle {
+      margin: 12px 0 0;
+      font-size: 15px;
+      color: #b6c5d9;
+      max-width: 78ch;
+    }
+
+    .wr-tz-pill {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 999px;
+      padding: 3px 12px;
+    }
+
+    /* TARJETAS KPI */
+    .wr-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+    }
+
+    .wr-kpi {
+      background: linear-gradient(160deg, #101829 0%, #0b111e 100%);
+      border: 1px solid #24334f;
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+
+    .wr-kpi-label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8ea3be;
+      font-weight: 700;
+    }
+
+    .wr-kpi-value {
+      display: block;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #f1f5f9;
+      margin-top: 8px;
+      line-height: 1.15;
+    }
+
+    .wr-kpi-sub {
+      display: block;
+      font-size: 12.5px;
+      color: #7c92af;
+      margin-top: 6px;
+    }
+
+    /* BLOQUES DE SECCIÓN */
+    .wr-section {
+      background: linear-gradient(170deg, #0f1626 0%, #0b101c 100%);
+      border: 1px solid #23314d;
+      border-radius: 16px;
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .wr-section-head {
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+      padding-bottom: 14px;
+    }
+
+    .wr-section-tag {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffd100;
+      margin-bottom: 4px;
+    }
+
+    .wr-section-title {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #8be0ff;
+    }
+
+    .wr-lead {
+      margin: 0;
+      font-size: 14.5px;
+      color: #cbd5e1;
+      max-width: 82ch;
+    }
+
+    /* GRIDS INTERNOS */
+    .wr-two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+    }
+
+    .wr-three-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    /* CALLOUTS */
+    .wr-callout {
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-size: 14px;
+      border: 1px solid #24324d;
+      background: #0a101d;
+    }
+
+    .wr-callout.good {
+      border-left: 4px solid #10b981;
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .wr-callout.warn {
+      border-left: 4px solid #f59e0b;
+      background: rgba(245, 158, 11, 0.07);
+    }
+
+    .wr-callout.ice {
+      border-left: 4px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.07);
+    }
+
+    .wr-callout.bad {
+      border-left: 4px solid #f43f5e;
+      background: rgba(244, 63, 94, 0.07);
+    }
+
+    .wr-callout h4 {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .wr-callout p {
+      margin: 0 0 8px;
+    }
+
+    .wr-callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    .wr-callout ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .wr-callout li {
+      margin-bottom: 7px;
+    }
+
+    .wr-callout li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* FIGURAS E ILUSTRACIONES INTERIORES (ENTERAS SIN RECORTES) */
+    .wr-figure {
+      margin: 0 auto;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      background: #080d17;
+      border: 1px solid #253452;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .wr-figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .wr-figure figcaption {
+      margin-top: 12px;
+      padding: 0 4px;
+      font-size: 13px;
+      color: #93a7c2;
+    }
+
+    /* CONTENEDOR DE GRÁFICAS SVG */
+    .wr-chart-box {
+      background: #080d18;
+      border: 1px solid #253553;
+      border-radius: 14px;
+      padding: 20px 22px 16px;
+    }
+
+    .wr-chart-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .wr-chart-sub {
+      margin: 0 0 16px;
+      font-size: 12.5px;
+      color: #8ea3be;
+    }
+
+    .wr-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .wr-svg-wrap svg {
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+      display: block;
+    }
+
+    /* FICHAS DE JUGADORES */
+    .wr-card {
+      background: #0a101d;
+      border: 1px solid #253451;
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wr-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding-bottom: 10px;
+    }
+
+    .wr-card-name {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .wr-card-meta {
+      font-size: 12.5px;
+      color: #8ea3be;
+      margin-top: 2px;
+    }
+
+    .wr-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      white-space: nowrap;
+    }
+
+    .wr-badge.gold {
+      background: rgba(255, 209, 0, 0.14);
+      color: #ffd100;
+      border-color: rgba(255, 209, 0, 0.36);
+    }
+
+    .wr-badge.good {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.34);
+    }
+
+    .wr-badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.34);
+    }
+
+    .wr-badge.bad {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.34);
+    }
+
+    .wr-stat-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .wr-stat-row strong {
+      color: #f8fafc;
+    }
+
+    /* TABLAS */
+    .wr-table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid #1f2d47;
+      background: #080d17;
+    }
+
+    .wr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .wr-table th,
+    .wr-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .wr-table th {
+      background: rgba(56, 189, 248, 0.09);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .wr-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .wr-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .wr-bar-bg {
+      width: 100%;
+      min-width: 90px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .wr-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #ffd100);
+    }
+
+    /* DESPLEGABLES */
+    .wr-details {
+      background: #090f1b;
+      border: 1px solid #24334f;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .wr-details summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wr-details summary:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .wr-details-body {
+      padding: 16px 18px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* CHIPS DE ROSTER */
+    .wr-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .wr-chip {
+      font-size: 12.5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #0e1626;
+      border: 1px solid #293a5a;
+    }
+
+    /* COLORES OFICIALES WOTLK 3.3.5a */
+    .c-dk { color: #c41f3b; font-weight: 700; }
+    .c-druid { color: #ff7d0a; font-weight: 700; }
+    .c-hunter { color: #abd473; font-weight: 700; }
+    .c-mage { color: #69ccf0; font-weight: 700; }
+    .c-paladin { color: #f58cba; font-weight: 700; }
+    .c-priest { color: #ffffff; font-weight: 700; }
+    .c-rogue { color: #fff569; font-weight: 700; }
+    .c-shaman { color: #0070de; font-weight: 700; }
+    .c-warlock { color: #9482c9; font-weight: 700; }
+    .c-warrior { color: #c79c6e; font-weight: 700; }
+
+    .wr-foot {
+      text-align: center;
+      font-size: 12.5px;
+      color: #6f84a1;
+      padding-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wr-report">
+
+    <!-- 1. HERO -->
+    <header class="wr-hero-shell">
+      <div class="wr-hero-media">
+        <img src="img/hero_mc.webp" alt="World of Wanos entrando en el Núcleo de Magma" />
+      </div>
+      <div class="wr-hero-body">
+        <span class="wr-kicker">Informe para Hermandad · World of Wanos (UltimoWoW 3.3.5a)</span>
+        <h1 class="wr-title">Núcleo de Magma (Molten Core) — Expedición 10/10 en 5 Jugadores</h1>
+        <p class="wr-subtitle">
+          Sesión del <strong>20 de diciembre de 2026</strong> (<time datetime="2026-12-20T01:38:00Z" data-end="2026-12-20T02:16:00Z" data-tz-show="both">01:38 – 02:16 SV</time>). Expedición exprés de hermandad para transfiguración, logros y reputación: una banda clásica de 40 jugadores barrida al completo por un grupo sólido de <strong>5 compañeros de World of Wanos</strong> en apenas 38 minutos.
+          <br /><span class="wr-tz-pill" data-tz-badge="1">🕒 Horario en Hora Server (UTC)</span>
+        </p>
+      </div>
+    </header>
+
+    <!-- 2. KPI PRINCIPALES -->
+    <section class="wr-kpi-grid">
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Resultado Final</span>
+        <span class="wr-kpi-value" style="color:#6ee7b7;">10 / 10</span>
+        <span class="wr-kpi-sub">Ragnaros cayó a las <time datetime="2026-12-20T02:14:00Z">02:14 SV</time></span>
+      </article>
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Wipes en Jefes</span>
+        <span class="wr-kpi-value" style="color:#ffd100;">0 Wipes</span>
+        <span class="wr-kpi-sub">Solo 1 wipe en trash de Canes del Núcleo</span>
+      </article>
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Duración Total</span>
+        <span class="wr-kpi-value">38 min</span>
+        <span class="wr-kpi-sub">10 jefes entre 18s y 75s por combate</span>
+      </article>
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Asistencia Hermandad</span>
+        <span class="wr-kpi-value" style="color:#7dd3fc;">5 / 5 Wanos</span>
+        <span class="wr-kpi-sub">100% grupo interno, sin refuerzos externos</span>
+      </article>
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Líderes de la Noche</span>
+        <span class="wr-kpi-value" style="font-size:1.15rem;">Sbash &amp; Mtherfucckk</span>
+        <span class="wr-kpi-sub">5.69M daño total · 1.21M curación efectiva</span>
+      </article>
+    </section>
+
+    <!-- 3. CRÓNICA Y RITMO -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">01 · Ritmo de la Expedición</span>
+        <h2 class="wr-section-title">Diez Señores del Fuego Barridos en Media Hora</h2>
+      </div>
+
+      <p class="wr-lead">
+        Convocada por <span class="c-warrior">Sbash</span> para transfiguración (con reserva previa de pantalones Tier), la escuadra de 5 miembros abrió paso sin frenos desde <strong>Lucifron</strong> hasta <strong>Ragnaros</strong>. El único susto llegó en los pasillos tras el primer jefe, cuando una acumulación de <em>Canes del Núcleo</em> provocó el único wipe colectivo; a partir de <strong>Magmadar</strong>, todos los jefes cayeron al primer intento.
+      </p>
+
+      <div class="wr-chart-box">
+        <h3 class="wr-chart-title">Velocidad por Jefe y Pico de DPS de la Noche</h3>
+        <p class="wr-chart-sub">Duración de cada encuentro (en segundos) y máximo DPS individual registrado por combate (de <time datetime="2026-12-20T01:42:00Z">01:42 SV</time> a <time datetime="2026-12-20T02:14:00Z">02:14 SV</time>).</p>
+        <div class="wr-svg-wrap">
+          <svg viewBox="0 0 880 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Duración y DPS pico por jefe en Núcleo de Magma">
+            <defs>
+              <linearGradient id="mcBarGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffd100" />
+                <stop offset="100%" stop-color="#f97316" />
+              </linearGradient>
+            </defs>
+            <!-- Grid lines -->
+            <line x1="56" y1="40" x2="852" y2="40" stroke="#1e2b45" stroke-dasharray="4 4" />
+            <line x1="56" y1="88" x2="852" y2="88" stroke="#1e2b45" stroke-dasharray="4 4" />
+            <line x1="56" y1="136" x2="852" y2="136" stroke="#1e2b45" stroke-dasharray="4 4" />
+            <line x1="56" y1="184" x2="852" y2="184" stroke="#2d3e5e" />
+
+            <!-- Y Axis labels (max 20k DPS) -->
+            <text x="48" y="44" fill="#8ea3be" font-size="11" text-anchor="end">20k</text>
+            <text x="48" y="92" fill="#8ea3be" font-size="11" text-anchor="end">13.3k</text>
+            <text x="48" y="140" fill="#8ea3be" font-size="11" text-anchor="end">6.6k</text>
+            <text x="48" y="188" fill="#8ea3be" font-size="11" text-anchor="end">0</text>
+
+            <!-- 10 bosses: Lucifron(9.2k,24s), Magmadar(10.9k,31s), Gehennas(10.0k,18s), Garr(17.8k,31s), Shazzrah(19.9k,18s), Geddon(13.0k,26s), Golemagg(8.6k,75s), Sulfuron(10.0k,50s), Mayordomo(11.7k,33s), Ragnaros(9.4k,33s) -->
+            <!-- Bar width=42, step=78, start=72, height scale: 144px = 20000 DPS -->
+            <rect x="72"  y="118" width="42" height="66"  rx="5" fill="url(#mcBarGrad)" />
+            <rect x="150" y="105" width="42" height="79"  rx="5" fill="url(#mcBarGrad)" />
+            <rect x="228" y="112" width="42" height="72"  rx="5" fill="url(#mcBarGrad)" />
+            <rect x="306" y="56"  width="42" height="128" rx="5" fill="url(#mcBarGrad)" />
+            <rect x="384" y="41"  width="42" height="143" rx="5" fill="url(#mcBarGrad)" />
+            <rect x="462" y="90"  width="42" height="94"  rx="5" fill="url(#mcBarGrad)" />
+            <rect x="540" y="122" width="42" height="62"  rx="5" fill="#38bdf8" />
+            <rect x="618" y="112" width="42" height="72"  rx="5" fill="#38bdf8" />
+            <rect x="696" y="100" width="42" height="84"  rx="5" fill="#38bdf8" />
+            <rect x="774" y="116" width="42" height="68"  rx="5" fill="url(#mcBarGrad)" />
+
+            <!-- Top DPS labels -->
+            <text x="93"  y="112" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">9.2k</text>
+            <text x="171" y="99"  fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">10.9k</text>
+            <text x="249" y="106" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">10.0k</text>
+            <text x="327" y="50"  fill="#ffd100" font-size="11" font-weight="700" text-anchor="middle">17.8k</text>
+            <text x="405" y="35"  fill="#ffd100" font-size="11" font-weight="700" text-anchor="middle">19.9k</text>
+            <text x="483" y="84"  fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">13.0k</text>
+            <text x="561" y="116" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">8.6k</text>
+            <text x="639" y="106" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">10.0k</text>
+            <text x="717" y="94"  fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">11.7k</text>
+            <text x="795" y="110" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">9.4k</text>
+
+            <!-- Boss names + durations -->
+            <text x="93"  y="204" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">Lucifron</text>
+            <text x="171" y="204" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">Magmadar</text>
+            <text x="249" y="204" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">Gehennas</text>
+            <text x="327" y="204" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">Garr</text>
+            <text x="405" y="204" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">Shazzrah</text>
+            <text x="483" y="204" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">Geddon</text>
+            <text x="561" y="204" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">Golemagg</text>
+            <text x="639" y="204" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">Sulfuron</text>
+            <text x="717" y="204" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">Mayordomo</text>
+            <text x="795" y="204" fill="#ffd100" font-size="11" font-weight="700" text-anchor="middle">Ragnaros</text>
+
+            <text x="93"  y="220" fill="#7c92af" font-size="10.5" text-anchor="middle">24s</text>
+            <text x="171" y="220" fill="#7c92af" font-size="10.5" text-anchor="middle">31s</text>
+            <text x="249" y="220" fill="#7c92af" font-size="10.5" text-anchor="middle">18s</text>
+            <text x="327" y="220" fill="#7c92af" font-size="10.5" text-anchor="middle">31s</text>
+            <text x="405" y="220" fill="#7c92af" font-size="10.5" text-anchor="middle">18s</text>
+            <text x="483" y="220" fill="#7c92af" font-size="10.5" text-anchor="middle">26s</text>
+            <text x="561" y="220" fill="#7c92af" font-size="10.5" text-anchor="middle">75s</text>
+            <text x="639" y="220" fill="#7c92af" font-size="10.5" text-anchor="middle">50s</text>
+            <text x="717" y="220" fill="#7c92af" font-size="10.5" text-anchor="middle">33s</text>
+            <text x="795" y="220" fill="#7c92af" font-size="10.5" text-anchor="middle">33s</text>
+
+            <!-- Legend -->
+            <rect x="64" y="242" width="12" height="10" rx="2" fill="#ffd100" />
+            <text x="82" y="251" fill="#93a7c2" font-size="11">Grupo completo (5 PJs)</text>
+            <rect x="240" y="242" width="12" height="10" rx="2" fill="#38bdf8" />
+            <text x="258" y="251" fill="#93a7c2" font-size="11">Tramo con 4 activos (Golemagg a Mayordomo)</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="wr-two-col">
+        <div class="wr-callout good">
+          <h4>Ritmo imparable de los jefes</h4>
+          <p><strong>Gehennas</strong> y <strong>Shazzrah</strong> cayeron en apenas <strong>18 segundos</strong>, <strong>Geddon</strong> en <strong>26s</strong> y <strong>Ragnaros</strong> en <strong>33s</strong>, antes incluso de dar tiempo a fases largas de inmersión.</p>
+        </div>
+        <div class="wr-callout bad">
+          <h4>El único susto: Canes del Núcleo (<time datetime="2026-12-20T01:44:00Z">01:44 SV</time>)</h4>
+          <p>Justo después de tumbar a <strong>Lucifron</strong>, un pull numeroso en el pasillo juntó demasiados canes aplicando <em>Mordedura serrada</em> y provocó la única caída del grupo. Limpiado tras reponer, el resto de la banda fue coser y cantar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROTAGONISTAS Y RENDIMIENTO -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">02 · Escuadra de World of Wanos</span>
+        <h2 class="wr-section-title">Aporte Colectivo: Daño, Sostén y Utilidad Táctica</h2>
+      </div>
+
+      <div class="wr-chart-box">
+        <h3 class="wr-chart-title">Daño Acumulado de Toda la Raid (Jefes + Limpiezas)</h3>
+        <p class="wr-chart-sub">Total de daño infligido durante los 38 minutos completos dentro de Núcleo de Magma.</p>
+        <div class="wr-svg-wrap">
+          <svg viewBox="0 0 860 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Daño total acumulado por jugador en Núcleo de Magma">
+            <!-- Sbash: 5.688M -->
+            <text x="12" y="34" fill="#c79c6e" font-size="13" font-weight="700">Sbash (2.751 GS)</text>
+            <rect x="175" y="18" width="540" height="22" rx="6" fill="#c79c6e" fill-opacity="0.88" />
+            <text x="725" y="34" fill="#f8fafc" font-size="12.5" font-weight="700">5.688.267 (#1)</text>
+
+            <!-- Tussera: 5.268M -->
+            <text x="12" y="74" fill="#c79c6e" font-size="13" font-weight="700">Tussera (6.372 GS)</text>
+            <rect x="175" y="58" width="500" height="22" rx="6" fill="#eab308" fill-opacity="0.88" />
+            <text x="685" y="74" fill="#f8fafc" font-size="12.5" font-weight="700">5.268.404 (Pico 19.9k)</text>
+
+            <!-- Esvelan: 4.153M -->
+            <text x="12" y="114" fill="#f58cba" font-size="13" font-weight="700">Esvelan (6.055 GS)</text>
+            <rect x="175" y="98" width="394" height="22" rx="6" fill="#f58cba" fill-opacity="0.85" />
+            <text x="579" y="114" fill="#f8fafc" font-size="12.5" font-weight="700">4.153.670 (+202k Heal)</text>
+
+            <!-- Perforaojo: 3.848M -->
+            <text x="12" y="154" fill="#abd473" font-size="13" font-weight="700">Perforaojo (5.840 GS)</text>
+            <rect x="175" y="138" width="365" height="22" rx="6" fill="#abd473" fill-opacity="0.88" />
+            <text x="550" y="154" fill="#f8fafc" font-size="12.5" font-weight="700">3.848.436 (13 Redir.)</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="wr-three-col">
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name"><span class="c-warrior">Sbash</span></h3>
+              <div class="wr-card-meta">Guerrero Furia · 2.751 GS</div>
+            </div>
+            <span class="wr-badge gold">#1 Total · Constancia</span>
+          </div>
+          <div class="wr-stat-row">
+            <span>Daño: <strong>5.688.267</strong></span>
+            <span>Picos: <strong>11.727 DPS</strong></span>
+          </div>
+          <p class="wr-lead">Lideró el daño total acumulado de la noche a pesar de entrar con 2.751 GS, firmando el top en <strong>Presagista Sulfuron</strong> (10.038 DPS) y <strong>Mayordomo</strong> (11.727 DPS).</p>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name"><span class="c-warrior">Tussera</span></h3>
+              <div class="wr-card-meta">Guerrera Furia · 6.372 GS</div>
+            </div>
+            <span class="wr-badge good">Rey del Burst · 19.9k</span>
+          </div>
+          <div class="wr-stat-row">
+            <span>Daño: <strong>5.268.404</strong></span>
+            <span>Pico: <strong>19.899 DPS</strong></span>
+          </div>
+          <p class="wr-lead">Aplastó los primeros 6 jefes con picos brutales en <strong>Shazzrah</strong> (19.899) y <strong>Garr</strong> (17.836). Tras una pausa de ~11 min entre <em>Golemagg</em> y <em>Mayordomo</em>, regresó para cerrar <strong>Ragnaros</strong> con 9.429 DPS.</p>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name"><span class="c-paladin">Esvelan</span></h3>
+              <div class="wr-card-meta">Paladín Reprensión · 6.055 GS</div>
+            </div>
+            <span class="wr-badge">#1 Lucifron &amp; Golemagg</span>
+          </div>
+          <div class="wr-stat-row">
+            <span>Daño: <strong>4.153.670</strong></span>
+            <span>Sanación: <strong>201.613</strong></span>
+          </div>
+          <p class="wr-lead">Encabezó el daño en <strong>Lucifron</strong> (9.232 DPS) y <strong>Golemagg</strong> (8.609 DPS), manteniendo <em>Bendición de reyes superior</em> y aportando 201k de apoyo curativo sin bajas en ningún jefe.</p>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name"><span class="c-hunter">Perforaojo</span></h3>
+              <div class="wr-card-meta">Cazador Puntería · 5.840 GS</div>
+            </div>
+            <span class="wr-badge good">Utilidad · 13 Redir.</span>
+          </div>
+          <div class="wr-stat-row">
+            <span>Daño: <strong>3.848.436</strong></span>
+            <span>Cortes: <strong>40 Silenc.</strong></span>
+          </div>
+          <p class="wr-lead">Impecable en control de amenaza y movilidad: <strong>13 Redirecciones</strong> (pasando al instante de <em>Tussera</em> a <em>Sbash</em> cuando hizo falta), 9 veces <em>Aspecto de la manada</em> entre pulls y cero daño recibido en Geddon y Ragnaros.</p>
+        </article>
+
+        <article class="wr-card">
+          <div class="wr-card-top">
+            <div>
+              <h3 class="wr-card-name"><span class="c-druid">Mtherfucckk</span></h3>
+              <div class="wr-card-meta">Druida Restauración · 5.663 GS</div>
+            </div>
+            <span class="wr-badge gold">Solo Healer · 1.21M</span>
+          </div>
+          <div class="wr-stat-row">
+            <span>Curación efectiva: <strong>1.214.768</strong></span>
+            <span>Muertes en jefes: <strong>0</strong></span>
+          </div>
+          <p class="wr-lead">Sostuvo en solitario a toda la escuadra de 5 en una banda de 40 sin ninguna muerte en boss, alcanzando picos de <strong>2.473 HPS</strong> en Golemagg, <strong>2.405 HPS</strong> en Sulfuron y <strong>2.321 HPS</strong> en Ragnaros.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. CLÍMAX EN RAGNAROS -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">03 · Desenlace y Logros</span>
+        <h2 class="wr-section-title">Ragnaros Extinguido en 33 Segundos y Triple Logro</h2>
+      </div>
+
+      <figure class="wr-figure">
+        <img src="img/ragnaros_mc.webp" alt="Los 5 héroes de World of Wanos enfrentándose a Ragnaros en Núcleo de Magma" />
+        <figcaption>Asalto final sobre la cámara de Ragnaros a las <time datetime="2026-12-20T02:14:00Z">02:14 SV</time>: el Señor del Fuego cayó en 33 segundos bajo el empuje combinado del grupo completo.</figcaption>
+      </figure>
+
+      <div class="wr-two-col">
+        <div class="wr-callout good">
+          <h4>Logros desbloqueados en la expedición</h4>
+          <ul>
+            <li><strong>Núcleo de Magma</strong> (<time datetime="2026-12-20T02:14:00Z">02:14 SV</time>): <span class="c-paladin">Esvelan</span>, <span class="c-warrior">Tussera</span> y <span class="c-druid">Mtherfucckk</span>.</li>
+            <li><strong>Srs. del Agua de Hydraxis</strong>: <span class="c-warrior">Sbash</span> (en Geddon, <time datetime="2026-12-20T01:59:00Z">01:59 SV</time>) y <span class="c-hunter">Perforaojo</span> (en Golemagg, <time datetime="2026-12-20T02:01:00Z">02:01 SV</time>).</li>
+            <li><strong>10 reputaciones Exaltado</strong>: <span class="c-hunter">Perforaojo</span> (<time datetime="2026-12-20T02:01:00Z">02:01 SV</time>).</li>
+          </ul>
+        </div>
+        <div class="wr-callout ice">
+          <h4>Asistencia final (5/5 World of Wanos)</h4>
+          <p>Todos los integrantes pertenecen al núcleo de hermandad:</p>
+          <div class="wr-chip-list">
+            <span class="wr-chip c-paladin">Esvelan</span>
+            <span class="wr-chip c-warrior">Tussera</span>
+            <span class="wr-chip c-warrior">Sbash</span>
+            <span class="wr-chip c-hunter">Perforaojo</span>
+            <span class="wr-chip c-druid">Mtherfucckk</span>
+          </div>
+        </div>
+      </div>
+
+      <details class="wr-details">
+        <summary>
+          <span>Desplegar cronología detallada por jefe y encuentro clave (11 registros)</span>
+          <span class="wr-badge">Ver tabla completa</span>
+        </summary>
+        <div class="wr-details-body">
+          <div class="wr-table-wrap">
+            <table class="wr-table">
+              <thead>
+                <tr>
+                  <th>Hora (SV)</th>
+                  <th>Encuentro</th>
+                  <th>Estado</th>
+                  <th class="wr-num">Duración</th>
+                  <th>Top DPS (DPS)</th>
+                  <th>Sanación (HPS)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><time datetime="2026-12-20T01:42:00Z">01:42</time></td><td><strong>Lucifron</strong></td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">24s</td><td><span class="c-paladin">Esvelan</span> (9.232)</td><td><span class="c-druid">Mtherfucckk</span> (1.099)</td></tr>
+                <tr><td><time datetime="2026-12-20T01:44:00Z">01:44</time></td><td>Pack Canes del Núcleo</td><td><span class="wr-badge bad">WIPE</span></td><td class="wr-num">116s</td><td><span class="c-warrior">Tussera</span> (8.941)</td><td><span class="c-druid">Mtherfucckk</span> (2.636)</td></tr>
+                <tr><td><time datetime="2026-12-20T01:52:00Z">01:52</time></td><td><strong>Magmadar</strong></td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">31s</td><td><span class="c-warrior">Tussera</span> (10.943)</td><td><span class="c-druid">Mtherfucckk</span> (989)</td></tr>
+                <tr><td><time datetime="2026-12-20T01:54:00Z">01:54</time></td><td><strong>Gehennas</strong></td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">18s</td><td><span class="c-warrior">Tussera</span> (10.038)</td><td><span class="c-druid">Mtherfucckk</span> (447)</td></tr>
+                <tr><td><time datetime="2026-12-20T01:56:00Z">01:56</time></td><td><strong>Garr</strong></td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">31s</td><td><span class="c-warrior">Tussera</span> (17.836)</td><td><span class="c-druid">Mtherfucckk</span> (932)</td></tr>
+                <tr><td><time datetime="2026-12-20T01:58:00Z">01:58</time></td><td><strong>Shazzrah</strong></td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">18s</td><td><span class="c-warrior">Tussera</span> (19.899)</td><td><span class="c-druid">Mtherfucckk</span> (584)</td></tr>
+                <tr><td><time datetime="2026-12-20T01:59:00Z">01:59</time></td><td><strong>Barón Geddon</strong></td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">26s</td><td><span class="c-warrior">Tussera</span> (13.026)</td><td><span class="c-druid">Mtherfucckk</span> (663)</td></tr>
+                <tr><td><time datetime="2026-12-20T02:00:00Z">02:00</time></td><td><strong>Golemagg el Incinerador</strong></td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">75s</td><td><span class="c-paladin">Esvelan</span> (8.609)</td><td><span class="c-druid">Mtherfucckk</span> (2.473)</td></tr>
+                <tr><td><time datetime="2026-12-20T02:05:00Z">02:05</time></td><td><strong>Presagista Sulfuron</strong></td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">50s</td><td><span class="c-warrior">Sbash</span> (10.038)</td><td><span class="c-druid">Mtherfucckk</span> (2.405)</td></tr>
+                <tr><td><time datetime="2026-12-20T02:08:00Z">02:08</time></td><td><strong>Mayordomo Executus</strong></td><td><span class="wr-badge good">KILL</span></td><td class="wr-num">33s</td><td><span class="c-warrior">Sbash</span> (11.727)</td><td><span class="c-druid">Mtherfucckk</span> (1.122)</td></tr>
+                <tr><td><time datetime="2026-12-20T02:14:00Z">02:14</time></td><td><strong>Ragnaros</strong></td><td><span class="wr-badge gold">KILL FINAL</span></td><td class="wr-num">33s</td><td><span class="c-warrior">Tussera</span> (9.429)</td><td><span class="c-druid">Mtherfucckk</span> (2.321)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 6. BOTÍN POR JEFE -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">04 · Registro Completo de Botín</span>
+        <h2 class="wr-section-title">Objetos Caídos por Jefe y Destinatarios</h2>
+      </div>
+      <p class="wr-lead">Cruce exacto de <code>RaidTracker</code> y los mensajes de entrega en chat (transfiguración, piezas Tier 1/Tier 2, fórmulas y materiales clásicos).</p>
+
+      <div class="wr-table-wrap">
+        <table class="wr-table">
+          <thead>
+            <tr>
+              <th>Jefe / Origen</th>
+              <th>Objeto</th>
+              <th>Destinatario</th>
+              <th>Notas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Trash inicial</strong></td><td>Hoja afilada de obsidiana · Brazales corazón vil</td><td><span class="c-warrior">Tussera</span></td><td><span class="wr-badge">BoE / Transmo</span></td></tr>
+            <tr><td><strong>Lucifron</strong></td><td>Fórmula: encantar arma: poder de sanación</td><td><span class="c-druid">Mtherfucckk</span></td><td><span class="wr-badge gold">Receta rara</span></td></tr>
+            <tr><td>Lucifron</td><td>Pulseras de Destripador Nocturno · Brazales corazón vil</td><td><span class="c-druid">Mtherfucckk</span></td><td><span class="wr-badge">Transmo T1/BoE</span></td></tr>
+            <tr><td><strong>Magmadar</strong></td><td>Botas templadas de magma</td><td><span class="c-hunter">Perforaojo</span></td><td><span class="wr-badge">Transmo / Desenc.</span></td></tr>
+            <tr><td><strong>Gehennas</strong></td><td>Escarpes de poderío · Guantes de profecía</td><td><span class="c-warrior">Tussera</span></td><td><span class="wr-badge">Tier 1 Guerrero / Sacer</span></td></tr>
+            <tr><td><strong>Garr</strong></td><td>Yelmo de poderío</td><td><span class="c-warrior">Sbash</span></td><td><span class="wr-badge good">Tier 1 Guerrero</span></td></tr>
+            <tr><td>Garr</td><td>Brazales de Justiciero</td><td><span class="c-warrior">Tussera</span></td><td><span class="wr-badge">Tier 1 Paladín</span></td></tr>
+            <tr><td>Garr</td><td>Guanteletes de guardia de llamas</td><td><span class="c-hunter">Perforaojo</span></td><td><span class="wr-badge">Guantes</span></td></tr>
+            <tr><td>Garr</td><td>Yelmo Cenarion · Arcón de eternio</td><td><span class="c-druid">Mtherfucckk</span></td><td><span class="wr-badge good">Tier 1 Druida</span></td></tr>
+            <tr><td><strong>Shazzrah</strong></td><td>Núcleo ígneo</td><td><span class="c-warrior">Tussera</span></td><td><span class="wr-badge">Material MC</span></td></tr>
+            <tr><td><strong>Barón Geddon</strong></td><td>Guantes arcanistas</td><td><span class="c-druid">Mtherfucckk</span></td><td><span class="wr-badge">Tier 1 Mago</span></td></tr>
+            <tr><td>Barón Geddon</td><td>Botas de Destripador Nocturno · Esencia de Fuego</td><td><span class="c-warrior">Tussera</span></td><td><span class="wr-badge">Tier 1 Pícaro + Mat.</span></td></tr>
+            <tr><td><strong>Golemagg</strong></td><td>Coraza de poderío</td><td><span class="c-warrior">Tussera</span></td><td><span class="wr-badge">Tier 1 Guerrero</span></td></tr>
+            <tr><td>Golemagg</td><td>Togas de profecía · Bastón de dominancia</td><td><span class="c-druid">Mtherfucckk</span></td><td><span class="wr-badge gold">Transmo Bastón</span></td></tr>
+            <tr><td>Golemagg</td><td>Lingote de sulfuron</td><td><span class="c-warrior">Sbash</span></td><td><span class="wr-badge gold">Material Legendaria</span></td></tr>
+            <tr><td><strong>Presagista Sulfuron</strong></td><td>Espaldares de poderío</td><td><span class="c-hunter">Perforaojo</span></td><td><span class="wr-badge">Tier 1 Guerrero</span></td></tr>
+            <tr><td><strong>Mayordomo Executus</strong></td><td>Sobrehombros de guardia de fuego</td><td><span class="c-hunter">Perforaojo</span></td><td><span class="wr-badge">Transmo Malla</span></td></tr>
+            <tr><td>Mayordomo Executus</td><td>Núcleo de lava</td><td><span class="c-warrior">Tussera</span></td><td><span class="wr-badge">Material MC</span></td></tr>
+            <tr><td><strong>Ragnaros</strong></td><td>Pantalones Colmillo de Sangre · Segadora espinal</td><td><span class="c-warrior">Sbash</span></td><td><span class="wr-badge gold">Reserva Legs T2 + Hacha</span></td></tr>
+            <tr><td>Ragnaros</td><td>Corona de Destrucción</td><td><span class="c-warrior">Tussera</span></td><td><span class="wr-badge gold">Transmo Malla</span></td></tr>
+            <tr><td>Ragnaros</td><td>Pantalones viento abisal · Patrón: guantes maestría en hechizos</td><td><span class="c-paladin">Esvelan</span></td><td><span class="wr-badge good">Tier 2 Mago + Patrón</span></td></tr>
+            <tr><td><strong>Cristales Nexo (Trash y Jefes)</strong></td><td>Cristal nexo (×13 repartidos)</td><td><span class="c-paladin">Esvelan</span> / <span class="c-druid">Mtherfucckk</span> / <span class="c-warrior">Tussera</span></td><td><span class="wr-badge">Desencantamiento</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. CIERRE -->
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">05 · Próximas Expediciones Clásicas / Transmo</span>
+        <h2 class="wr-section-title">Notas para Repetir Limpiezas Exprés</h2>
+      </div>
+      <div class="wr-three-col">
+        <div class="wr-callout good">
+          <h4>1. Grupo de 5 más que sobrado</h4>
+          <p>Con un tanque/furia con buen equipo y un healer dedicado, <strong>Núcleo de Magma</strong> cae entero en menos de 40 minutos. Ya tenéis además la plantilla <code>Molten Core</code> disponible en WaniLite/WaniCoach.</p>
+        </div>
+        <div class="wr-callout ice">
+          <h4>2. Ojo con los Canes del Núcleo</h4>
+          <p>Al pullear paquetes grandes de canes tras Lucifron, conviene agruparlos y rematarlos a la vez para evitar que se revivan entre sí o acumulen demasiadas cargas de <em>Mordedura serrada</em>.</p>
+        </div>
+        <div class="wr-callout warn">
+          <h4>3. Próxima parada: Guarida de Alanegra / Zul'Gurub / Ahn'Qiraj</h4>
+          <p>Con este ritmo podéis rotar raids de transmo semanales (Alanegra para completar sets T2 o por el <em>Lingote de sulfuron</em> de Ragnaros).</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="wr-foot">
+      World of Wanos · Informe para Hermandad Núcleo de Magma (2026-12-20) · Generado desde datos reales de WaniCoach &amp; RaidTracker
+    </footer>
+
+  </div>
+</body>
+</html>
