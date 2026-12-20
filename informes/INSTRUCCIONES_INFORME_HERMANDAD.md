@@ -36,8 +36,9 @@ Este documento define el formato vivo **"informe para hermandad"**, pensado para
 ## 3. Ilustraciones y Gráficas
 
 1. **Ilustraciones temáticas (`img/*.webp`):**
+   - **Antes de generar cada imagen**, consultar obligatoriamente `WaniCoach/data/fleet_snapshot.json` para describir en el prompt las razas, conjuntos de armadura, peinado y **armas reales exactas** equipadas por los protagonistas (p. ej. hacha *Filo de las Sombras*, rifle *Lanzaestacas*, mandoble/maza, placas *Cólera*, etc.) y evitar así reajustes posteriores.
    - Generar imágenes estilo fantasía Warcraft WotLK semi-realista coherente con `world_of_wanos_escudo.png` / `assets/banner_hermandad.jpg` (acero oscuro de Corona de Hielo, magia azul hielo `#38bdf8`, oro bruñido `#ffd100`, **cero texto ni marcas de agua dentro de la imagen**).
-   - Guardar optimizadas en `.webp` (`ancho máx. 1200px`, `<200 KB` idealmente) dentro de `informes/<fecha>_<raid>/img/` y enlazar con ruta relativa `img/...` (nunca `base64`).
+   - Guardar optimizadas en `.webp` (`ancho máx. 1200px`, `<200 KB` idealmente) dentro de `informes/<fecha>_<raid>/img/` y enlazar con ruta relativa `img/...` (nunca `base64`), y **archivar siempre los originales de alta resolución** (`.jpg`/`.png` sin comprimir) en `WaniCoach/backups/art_originals/<fecha>_<raid>/`.
    - Las **ilustraciones interiores** (`.wr-figure img`) se muestran **enteras (`height: auto`, sin `max-height` ni `object-fit: cover`)** y alineadas al bloque de contenido para no recortar detalles; solo la portada (`.wr-hero-media img`) usa recorte panorámico.
 2. **Gráficas de datos comprensibles:**
    - Priorizar gráficas visuales claras que expliquen la historia de la raid (ej.: evolución de asistencia Wanos vs refuerzos + wipes por jefe, barras Top DPS por clase, comparativa GS vs DPS real en focos de clase).

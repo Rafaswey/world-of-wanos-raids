@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crónica Novelada · Las Brasas del Núcleo de Magma (World of Wanos)</title>
+  <style>
+    :root {
+      --novel-bg: #0b0e17;
+      --novel-card: #121827;
+      --novel-card-soft: #161f33;
+      --novel-ink: #e5e7eb;
+      --novel-muted: #9ca3af;
+      --novel-gold: #ffd100;
+      --novel-ember: #f97316;
+      --novel-crimson: #ef4444;
+      --novel-border: rgba(255, 209, 0, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 48px;
+      background: radial-gradient(circle at top, #1b1116 0%, #0b0e17 55%, #06080f 100%);
+      color: var(--novel-ink);
+      font-family: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
+      line-height: 1.82;
+    }
+
+    .wr-novel-book {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .wr-novel-cover {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--novel-border);
+      background: #0d121f;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .wr-novel-cover img {
+      width: 100%;
+      max-height: 460px;
+      object-fit: cover;
+      object-position: center 24%;
+      display: block;
+      filter: contrast(1.04) saturate(1.06);
+    }
+
+    .wr-novel-cover-body {
+      padding: 26px 32px 30px;
+      background: linear-gradient(180deg, rgba(13, 18, 31, 0.92) 0%, #0f1524 100%);
+      border-top: 1px solid rgba(255, 209, 0, 0.18);
+      text-align: center;
+    }
+
+    .wr-novel-kicker {
+      display: inline-block;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fdba74;
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      padding: 4px 13px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .wr-novel-title {
+      margin: 0 0 12px;
+      font-family: 'Cinzel', 'Georgia', serif;
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1.15;
+      color: var(--novel-gold);
+      text-shadow: 0 2px 18px rgba(249, 115, 22, 0.25);
+    }
+
+    .wr-novel-epigraph {
+      max-width: 72ch;
+      margin: 0 auto;
+      font-style: italic;
+      font-size: 16.5px;
+      color: #d1d5db;
+    }
+
+    .wr-tz-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fde68a;
+      background: rgba(255, 209, 0, 0.1);
+      border: 1px solid rgba(255, 209, 0, 0.28);
+    }
+
+    .wr-novel-toc {
+      background: var(--novel-card);
+      border: 1px solid var(--novel-border);
+      border-radius: 16px;
+      padding: 22px 26px;
+    }
+
+    .wr-novel-toc-title {
+      margin: 0 0 14px;
+      font-family: 'Cinzel', 'Georgia', serif;
+      font-size: 18px;
+      color: var(--novel-gold);
+      letter-spacing: 0.03em;
+    }
+
+    .wr-novel-toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .wr-novel-toc-grid a {
+      display: block;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 209, 0, 0.14);
+      color: #e2e8f0;
+      text-decoration: none;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .wr-novel-toc-grid a:hover {
+      background: rgba(249, 115, 22, 0.14);
+      border-color: rgba(255, 209, 0, 0.45);
+      color: var(--novel-gold);
+    }
+
+    .wr-novel-cast {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .wr-novel-cast-card {
+      background: var(--novel-card-soft);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .wr-novel-cast-name {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .wr-novel-cast-role {
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .wr-novel-chapter {
+      background: linear-gradient(180deg, #121827 0%, #0e1320 100%);
+      border: 1px solid var(--novel-border);
+      border-radius: 18px;
+      padding: 28px 30px 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .wr-novel-chap-head {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 209, 0, 0.16);
+    }
+
+    .wr-novel-chap-num {
+      display: inline-block;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fb923c;
+      margin-bottom: 6px;
+    }
+
+    .wr-novel-chap-title {
+      margin: 4px 0 8px;
+      font-family: 'Cinzel', 'Georgia', serif;
+      font-size: clamp(22px, 3vw, 30px);
+      color: var(--novel-gold);
+    }
+
+    .wr-novel-chap-sub {
+      margin: 0;
+      font-style: italic;
+      font-size: 15px;
+      color: #9ca3af;
+    }
+
+    .wr-novel-prose {
+      max-width: 96ch;
+      margin: 0 auto;
+      font-size: 17px;
+      color: #e5e7eb;
+    }
+
+    .wr-novel-prose p {
+      margin: 0 0 18px;
+      text-align: justify;
+    }
+
+    .wr-novel-dropcap::first-letter {
+      float: left;
+      font-family: 'Cinzel', 'Georgia', serif;
+      font-size: 54px;
+      line-height: 0.85;
+      padding: 6px 12px 2px 0;
+      color: var(--novel-gold);
+      font-weight: 700;
+    }
+
+    .wr-novel-quote {
+      margin: 22px auto;
+      padding: 16px 22px;
+      border-left: 3px solid var(--novel-ember);
+      background: rgba(249, 115, 22, 0.08);
+      border-radius: 0 12px 12px 0;
+      font-style: italic;
+      color: #fed7aa;
+    }
+
+    .wr-novel-fig {
+      max-width: 96ch;
+      margin: 26px auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 209, 0, 0.25);
+      background: #090d16;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .wr-novel-fig img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .wr-novel-fig figcaption {
+      padding: 11px 16px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.9);
+      border-top: 1px solid rgba(255, 209, 0, 0.14);
+    }
+
+    .wr-novel-chap-foot {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: right;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px;
+    }
+
+    .wr-novel-chap-foot a {
+      color: #fbbf24;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .wr-novel-chap-foot a:hover {
+      color: #fde68a;
+      text-decoration: underline;
+    }
+
+    .wr-novel-rune {
+      text-align: center;
+      color: rgba(255, 209, 0, 0.48);
+      letter-spacing: 0.6em;
+      font-size: 15px;
+      margin: -4px 0;
+    }
+
+    .wr-novel-book .c-dk { color: #f87171; font-weight: 600; }
+    .wr-novel-book .c-druid { color: #ff8c37; font-weight: 600; }
+    .wr-novel-book .c-hunter { color: #aed881; font-weight: 600; }
+    .wr-novel-book .c-mage { color: #54cef2; font-weight: 600; }
+    .wr-novel-book .c-paladin { color: #f594be; font-weight: 600; }
+    .wr-novel-book .c-priest { color: #f1f5f9; font-weight: 600; }
+    .wr-novel-book .c-rogue { color: #fff685; font-weight: 600; }
+    .wr-novel-book .c-shaman { color: #4ba3f7; font-weight: 600; }
+    .wr-novel-book .c-warlock { color: #a99ad8; font-weight: 600; }
+    .wr-novel-book .c-warrior { color: #d6af85; font-weight: 600; }
+
+    @media (max-width: 720px) {
+      body { padding: 12px 10px 36px; }
+      .wr-novel-chapter { padding: 20px 16px 18px; }
+      .wr-novel-cover-body { padding: 20px 18px 22px; }
+      .wr-novel-prose { font-size: 15.8px; }
+      .wr-novel-prose p { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <article class="wr-novel-book">
+
+    <header class="wr-novel-cover">
+      <img src="img/cover_mc_relato.webp" alt="Los cinco campeones de World of Wanos al umbral del Núcleo de Magma" />
+      <div class="wr-novel-cover-body">
+        <span class="wr-novel-kicker">Relato Novelado · Crónicas de World of Wanos</span>
+        <h1 class="wr-novel-title">Cinco Sombras en las Entrañas del Fuego</h1>
+        <p class="wr-novel-epigraph">
+          «Donde cuarenta estandartes hubieran debido marchar en formación cerrada, bastaron cinco corazones unidos por el DissCordo, dispuestos a reír ante el abismo, probar espejismos atrevidos y regresar de la lava para mirar cara a cara al Señor del Fuego.»
+        </p>
+        <div style="margin-top:14px;"><span class="wr-tz-pill" data-tz-badge="lore">🕰️ Crónica según la hora de Azeroth</span></div>
+      </div>
+    </header>
+
+    <nav class="wr-novel-toc" id="indice-cronica" aria-label="Índice de capítulos">
+      <h2 class="wr-novel-toc-title">Índice de la Crónica (Prólogo, 6 Capítulos y Epílogo)</h2>
+      <div class="wr-novel-toc-grid">
+        <a href="#cap-prologo">Prólogo · El Cierzo, el DissCordo y el Pregón</a>
+        <a href="#cap-1">Cap. I · La Brecha de Roca Negra y Lucifron</a>
+        <a href="#cap-2">Cap. II · El Festín Rojo de los Canes del Núcleo</a>
+        <a href="#cap-3">Cap. III · Cinco Señores de Ceniza</a>
+        <a href="#cap-4">Cap. IV · El Abismo de Golemagg y los Cuatro Valientes</a>
+        <a href="#cap-5">Cap. V · El Espejo del DissCordo y el Ejecutor</a>
+        <a href="#cap-6">Cap. VI · La Cólera de Ragnaros</a>
+        <a href="#cap-epilogo">Epílogo · Trofeos, Curvas Esculpidas y Brasas</a>
+      </div>
+
+      <div class="wr-novel-cast" aria-label="Protagonistas de la incursión">
+        <div class="wr-novel-cast-card">
+          <span class="wr-novel-cast-name c-paladin">Esvelan</span>
+          <span class="wr-novel-cast-role">Draenei Paladina · Concubina de Franfranco</span>
+          De coleta platinada, <em>Filo de las Sombras</em> al hombro y autohechizo pícaro para alegrar la vista; deslumbró con su ilusión de cadenas y sus alas de Luz final.
+        </div>
+        <div class="wr-novel-cast-card">
+          <span class="wr-novel-cast-name c-warrior">Sbash</span>
+          <span class="wr-novel-cast-role">Orco Guerrero · Furia y Caudillo</span>
+          De placas de <em>Cólera</em> y empuje incansable con su <em>Vengador dracónico</em>; convocó la comitiva persiguiendo grebas antiguas y el sueño ardiente de Sulfuron.
+        </div>
+        <div class="wr-novel-cast-card">
+          <span class="wr-novel-cast-name c-warrior">Tussera</span>
+          <span class="wr-novel-cast-role">Orco Guerrera · Furia Desatada</span>
+          Huracán de acero blandiendo a <em>Glorenzelg</em> y <em>Creadora de criptas</em> bajo placas Ymirjar; protagonista del traspié sobre la cornisa de Golemagg.
+        </div>
+        <div class="wr-novel-cast-card">
+          <span class="wr-novel-cast-name c-hunter">Perforaojo</span>
+          <span class="wr-novel-cast-role">Orco Cazador · Puntería y Guía</span>
+          Brújula viva de la banda con su arma de fuego <em>Lanzaestacas</em>, maestro de redirecciones, disparos silenciadores y risotadas frente al espejo de Esvelan.
+        </div>
+        <div class="wr-novel-cast-card">
+          <span class="wr-novel-cast-name c-druid">Mtherfucckk</span>
+          <span class="wr-novel-cast-role">Tauren Druida · Restauración</span>
+          Empuñando la maza <em>Trauma</em> como único custodio de la vida de sus compañeros; sostuvo brotes esmeralda entre mareas de fuego hasta el final.
+        </div>
+        <div class="wr-novel-cast-card">
+          <span class="wr-novel-cast-name c-shaman">Morgo</span>
+          <span class="wr-novel-cast-role">Gran Maestre · Presente por DissCordo</span>
+          Aunque no pisó la caverna en carne propia, compartió toda la gesta por la cuerda mental entre chanzas, calor y confidencias.
+        </div>
+      </div>
+    </nav>
+
+    <!-- PRÓLOGO -->
+    <section class="wr-novel-chapter" id="cap-prologo">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Prólogo · <time datetime="2026-12-20T01:04:00Z" data-end="2026-12-20T01:38:00Z" data-tz-show="both" data-tz-lore="1">01:04 – 01:38 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">El Cierzo, el DissCordo y el Pregón</h2>
+        <p class="wr-novel-chap-sub">El conjuro de voces en la distancia, el autohechizo alegre de Esvelan y la partida improvisada desde Dalaran</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          Había noches en Dalaran en que las campanas de los salones parecían tañer sobre plazas medio vacías. Pasada la medianoche, tras un vano intento por reunir veinticinco espadas para marchar hacia Corona de Hielo, el joven guerrero orco <span class="c-warrior">Sbash</span> inclinó la cabeza en el patio y pidió disculpas a los presentes: la gran empresa quedaba aplazada hasta la jornada venidera. Mas ningún hermano de <strong>World of Wanos</strong> quería aún envainar el acero ni entregar aquella vigilia al silencio.
+        </p>
+
+        <p>
+          Por fortuna, incluso dispersos por los cuatro confines del mundo, los aventureros contaban con <strong>el DissCordo</strong>: una cuerda invisible tejida en la distancia mediante un poderoso sortilegio de comunión que mantenía entrelazadas sus mentes, sus carcajadas y hasta sus visiones mientras combatían. Gracias al <em>DissCordo</em>, aquel mismo rato permanecía unido a la charla el propio Gran Maestre de la hermandad, <span class="c-shaman">Morgo</span>, quien no iba a entrar en combate en carne propia pero acompañaba la velada desde tierras tórridas de poniente —donde juraba sudar la gota gorda levantando pesas improvisadas con un cántaro de agua de diez medidas mientras devoraba un festín asado de ave y arroz especiado—. Al otro extremo del mar, en cambio, la paladina draenei <span class="c-paladin">Esvelan</span> soplaba sobre sus nudillos ateridos por el cierzo norteño.
+        </p>
+
+        <p>
+          Quienes conocían bien la intimidad de la casa sabían que <span class="c-paladin">Esvelan</span> —lo mismo que la hechicera <span class="c-mage">Velicer</span>— era fiel compañera y concubina del pícaro cazador <span class="c-hunter">Franfranco</span>, célebre en toda la hermandad por su ojo travieso y su afición a alegrarse la vista. Para complacer ese espíritu burlón, la paladina mantenía lanzado sobre sus propios ojos un curioso <strong>autohechizo de ilusión estética</strong>: allá donde los demás veían frías armaduras recias, ella percibía siluetas más curvilíneas y atrevidas —con bustos y caderas realzados como por cincel de escultor—, mudando corazas enteras en corsés encadenados y atavíos tan reveladores como descarados, visión secreta que de tarde en tarde gustaba de mostrar a sus compañeros proyectándola a través del <em>DissCordo</em>.
+        </p>
+
+        <p>
+          Entre chanzas sobre juramentos sureños salió también a relucir la historia grotesca de cierto trepa adulador —al que entre risas evocaban como <strong>Pelotilla</strong>—: un mozuelo que llegó a portar rango de Coronel antes de traicionar a los suyos para irse tras un sujeto déspota, ofensivo y desquiciado al que la hermandad puso coto en cuanto intentó mandar como un tirano. Al tal Pelotilla poco le importó tragar humillaciones y malos tratos con tal de que lo llevaran a hombros hacia pertrechos brillantes cuanto antes, incapaz de comprender jamás el alma de estas tierras. Aquella evocación arrancó risotadas a <span class="c-warrior">Sbash</span> —que bromeó por el <em>DissCordo</em> reclamando para sí el grado vacante de Coronel—, mientras <span class="c-shaman">Morgo</span> rememoraba con añoranza antiguas escaramuzas en busca de la legendaria hoja <em>Trueno Furioso</em>. Entonces, a las <time datetime="2026-12-20T01:11:00Z" data-tz-lore="1">01:11 (hora de Azeroth)</time>, <span class="c-paladin">Esvelan</span> lanzó el grito en el salón: <em>«¡Comitiva al Núcleo de Magma!»</em>. El rostro de <span class="c-warrior">Sbash</span> se iluminó al instante: <em>«Se busca atavío clásico —anunció franco—, ¡pero las perneras quedan reservadas para mi armería!»</em>. Acudieron al conjuro <span class="c-druid">Mtherfucckk</span> y <span class="c-hunter">Perforaojo</span>; <span class="c-warrior">Flacarikiti</span> preguntó intrigado por aquella caverna de épocas pasadas mientras <span class="c-warlock">Moraneitor</span> se la describía; <span class="c-mage">Abaz</span> y <span class="c-dk">Ekrizdis</span> dudaron un instante; y a las <time datetime="2026-12-20T01:34:00Z" data-tz-lore="1">01:34 (hora de Azeroth)</time> apareció <span class="c-warrior">Tussera</span> lista para la brega. Solo eran cinco para una cámara pensada para cuarenta, pero bastó la proclama festiva de <span class="c-paladin">Esvelan</span> —<em>«¡A partir de sesenta inviernos de temple!»</em>—, su guiño por el <em>DissCordo</em> invitando a <span class="c-shaman">Morgo</span> a tomar un trago en la taberna oculta bajo la montaña, y la advertencia profética de <span class="c-warrior">Sbash</span> antes de cruzar el umbral: <em>«Recordad, a esos canes de dos cabezas no hay que llamarlos a lo loco; deben caer juntos»</em>.
+        </p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <!-- CAPÍTULO I -->
+    <section class="wr-novel-chapter" id="cap-1">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Capítulo I · <time datetime="2026-12-20T01:38:00Z" data-end="2026-12-20T01:43:00Z" data-tz-show="both" data-tz-lore="1">01:38 – 01:43 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">La Brecha de Roca Negra y Lucifron</h2>
+        <p class="wr-novel-chap-sub">El salto por el ventanal oculto, el batacazo del cazador y la caída fulgurante del primer heraldo</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          El aire de la Montaña Roca Negra golpeó sus rostros como el vaho de una fragua abierta. Atrás quedaban el hielo boreal y los dedos dormidos: allí abajo hervían ríos de magma bajo arcos monumentales de basalto y cadenas colosales de hierro negro colgadas sobre el abismo. En lugar de abrirse paso durante horas por la Ciudadela enana, los cinco aventureros escogieron el atajo temerario de siempre: colarse por una brecha oculta en la roca y arrojarse al vacío hacia los salientes inferiores del cráter.
+        </p>
+
+        <p>
+          La caída tuvo más estrépito que donaire. A las <time datetime="2026-12-20T01:39:00Z" data-tz-lore="1">01:39 (hora de Azeroth)</time>, <span class="c-warrior">Sbash</span>, <span class="c-druid">Mtherfucckk</span>, <span class="c-hunter">Perforaojo</span> y <span class="c-paladin">Esvelan</span> aterrizaron entre cenizas con sonoro crujido de placas y pezuñas —<em>«¡Que me he ido abajo sin ver el borde!»</em>, chilló por el <em>DissCordo</em> el cazador orco entre carcajadas generales—. Antes del primer embate, la paladina sacó de sus alforjas un <strong>autómata de chatarra</strong> para recomponer armaduras y, una vez cubiertos por la <em>Marca de lo Salvaje</em> y la <em>Bendición de reyes superior</em>, comenzaron la limpieza inicial entre risas y discusiones amables en el <em>DissCordo</em> sobre viejos relatos animados de combates épicos.
+        </p>
+
+        <p>
+          Los primeros <em>Gigantes fundidos</em>, <em>Aniquiladores de lava</em> y <em>Señores de magma</em> cayeron con presteza ante las acometidas combinadas, dejando entre las cenizas una <em>Hoja afilada de obsidiana</em> y unos <em>Brazales corazón vil</em> —ganados por <span class="c-warrior">Tussera</span> con un ochenta en el juego del azar frente a <span class="c-druid">Mtherfucckk</span>, <span class="c-hunter">Perforaojo</span> y <span class="c-paladin">Esvelan</span>—, además de una <em>Esencia de tierra</em> que el cazador orco conquistó con un ochenta y uno frente al veinte de la guerrera.
+        </p>
+
+        <p>
+          En la primera gran galería esperaba <strong>Lucifron</strong> escoltado por dos <em>Protectores despiertallamas</em>. A las <time datetime="2026-12-20T01:41:00Z" data-tz-lore="1">01:41 (hora de Azeroth)</time> rugió <span class="c-hunter">Perforaojo</span> desviando la amenaza hacia <span class="c-warrior">Tussera</span>. Fue un vendaval de Luz y acero: <span class="c-paladin">Esvelan</span> aceleró sus guanteletes ingeniosos y desató su <em>Sello de orden</em> y sucesivas <em>Tormentas divinas</em> encabezando aquel primer choque; <span class="c-druid">Mtherfucckk</span>, mudado en <em>Árbol de vida</em>, sostuvo la salud intacta bajo sus raíces verdes; y en veinticuatro latidos (<time datetime="2026-12-20T01:42:00Z" data-tz-lore="1">01:42 (hora de Azeroth)</time>) el heraldo yacía inerte. Del botín extrajo el druida tauren la <em>Fórmula: encantar arma: poder de sanación</em> pese a obtener un modesto doce en el juego del azar, además de hacerse con las <em>Pulseras de Destripador Nocturno</em> y unos segundos <em>Brazales corazón vil</em> que transformó en <em>Cristales nexo</em>; en tanto, tras un empate exacto a cuarenta y ocho en el juego del azar entre <span class="c-warrior">Tussera</span> y el druida, la fortuna concedió la <em>Esencia de Fuego</em> a la guerrera.
+        </p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <!-- CAPÍTULO II -->
+    <section class="wr-novel-chapter" id="cap-2">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Capítulo II · <time datetime="2026-12-20T01:43:00Z" data-end="2026-12-20T01:52:00Z" data-tz-show="both" data-tz-lore="1">01:43 – 01:52 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">El Festín Rojo de los Canes del Núcleo</h2>
+        <p class="wr-novel-chap-sub">Las bestias bicéfalas que renacen de la ceniza, la única derrota de la noche y el chiste del calor tras los portones</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          Poco duró la prudencia cuando la confianza empezó a hervir más alto que la lava. Desoyendo la propia advertencia que <span class="c-warrior">Sbash</span> había formulado minutos atrás antes de entrar, los cinco campeones se lanzaron por el corredor estrecho hacia el cubil de <strong>Magmadar</strong>, territorio de las manadas de <strong>Canes del Núcleo</strong>: sabuesos monstruosos de doble testa que vuelven a alzarse entre chispas segundos después de morir si queda un solo hermano respirando cerca.
+        </p>
+
+        <figure class="wr-novel-fig">
+          <img src="img/canes_wipe_mc.webp" alt="Los cinco héroes cercados por los Canes del Núcleo en el puente de basalto sobre la lava" />
+          <figcaption>A las 01:44 (hora de Azeroth), Esvelan alzó su Escudo divino mientras Sbash, Tussera, Perforaojo y Mtherfucckk resistían espalda con espalda el asedio interminable de los Canes del Núcleo.</figcaption>
+        </figure>
+
+        <p>
+          A las <time datetime="2026-12-20T01:43:00Z" data-tz-lore="1">01:43 (hora de Azeroth)</time> dos patrullas enteras convergieron sobre el puente estrecho. Aunque los aceros llegaban a tumbar docenas de veces a las fieras sobre el suelo abrasado, mientras detrás seguían ladrando los demás canes los caídos se incorporaban una y otra vez multiplicando los zarpazos de <em>Mordedura serrada</em>. A las <time datetime="2026-12-20T01:44:00Z" data-tz-lore="1">01:44 (hora de Azeroth)</time> <span class="c-hunter">Perforaojo</span> fingió caer exánime en la ceniza tratando de engañar a la jauría y <span class="c-paladin">Esvelan</span> encendió la cúpula inviolable del <em>Escudo divino</em> a las <time datetime="2026-12-20T01:44:17Z" data-tz-lore="1">01:44 (hora de Azeroth)</time> para intentar salvar al grupo. Pero las mordeduras terminaron venciendo la resistencia: a las <time datetime="2026-12-20T01:44:45Z" data-tz-lore="1">01:44 (hora de Azeroth)</time> cayó <span class="c-warrior">Tussera</span>, seguida por <span class="c-warrior">Sbash</span>, luego por <span class="c-paladin">Esvelan</span> al disiparse su burbuja sagrada, después por el cazador orco y finalmente por <span class="c-druid">Mtherfucckk</span> al filo de las <time datetime="2026-12-20T01:45:11Z" data-tz-lore="1">01:45 (hora de Azeroth)</time>.
+        </p>
+
+        <div class="wr-novel-quote">
+          «¡Han revivido otra vez todos juntos! ¡Y yo que os avisé antes de entrar!» — resonaban las carcajadas por el DissCordo mientras Morgo y Tussera confesaban sudar bajo un bochorno sofocante al otro lado del mundo.
+        </div>
+
+        <p>
+          Lejos de amargarse, la marcha espectral de regreso hacia Roca Negra se convirtió en una de las escenas más jocosas de la velada a través del <em>DissCordo</em>. Mientras <span class="c-druid">Mtherfucckk</span> y <span class="c-paladin">Esvelan</span> volvían a darse sendos batacazos saltando la brecha pasada las <time datetime="2026-12-20T01:48:00Z" data-tz-lore="1">01:48 (hora de Azeroth)</time>, <span class="c-shaman">Morgo</span> y <span class="c-warrior">Tussera</span> envidiaban a voces el frío norteño de la paladina —la guerrera aseguraba tener fuelles de aire frescos incluso junto a sus perros, y el maestre recordaba su opíparo asado con patatas tiernas— mientras <span class="c-hunter">Perforaojo</span> celebraba viejos cantares sobre una maga elfa inmortal y <span class="c-paladin">Esvelan</span> bromeaba pidiéndoles cerrar bien las puertas de sus moradas para no desperdiciar ni frío ni calor. Ya con tiento, limpiaron jauría tras jauría junto a gigantes y destructores antes de encarar al señor de las bestias.
+        </p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <!-- CAPÍTULO III -->
+    <section class="wr-novel-chapter" id="cap-3">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Capítulo III · <time datetime="2026-12-20T01:52:00Z" data-end="2026-12-20T02:00:00Z" data-tz-show="both" data-tz-lore="1">01:52 – 02:00 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">Cinco Señores de Ceniza</h2>
+        <p class="wr-novel-chap-sub">De Magmadar al Barón Geddon: la cabalgata imparable de Tussera, la astucia en el reparto y la danza ilesa</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          Con el orgullo herido bien convertido en ímpetu, escucharon al otro lado del <em>DissCordo</em> los consejos veteranos de <span class="c-shaman">Morgo</span> —<em>«¡Escúchame, compañero! Si los atas juntos los tumbáis en un suspiro»</em>— y desataron una racha implacable. A las <time datetime="2026-12-20T01:52:00Z" data-tz-lore="1">01:52 (hora de Azeroth)</time> cayó <strong>Magmadar</strong> en apenas treinta y un segundos bajo el vendaval de <span class="c-warrior">Tussera</span>, <span class="c-warrior">Sbash</span> y <span class="c-paladin">Esvelan</span>, rindiendo las <em>Botas templadas de magma</em> para <span class="c-hunter">Perforaojo</span>.
+        </p>
+
+        <p>
+          Dos minutos después (<time datetime="2026-12-20T01:54:00Z" data-tz-lore="1">01:54 (hora de Azeroth)</time>) fulminaron a <strong>Gehennas</strong> en dieciocho latidos —sumando <span class="c-warrior">Tussera</span> unas <em>Escarpes de poderío</em> y unos <em>Guantes de profecía</em>— y a las <time datetime="2026-12-20T01:56:00Z" data-tz-lore="1">01:56 (hora de Azeroth)</time> trituraron entre escombros a <strong>Garr</strong> y sus ocho <em>Juraelementales</em> en treinta y un segundos feroces. <span class="c-warrior">Sbash</span> ciñó al fin su ansiado <em>Yelmo de poderío</em>, <span class="c-warrior">Tussera</span> guardó los <em>Brazales de Justiciero</em>, <span class="c-hunter">Perforaojo</span> reclamó los <em>Guanteletes de guardia de llamas</em> y <span class="c-druid">Mtherfucckk</span> recibió el <em>Yelmo Cenarion</em> junto a un <em>Arcón de eternio</em>, aunque <span class="c-warrior">Sbash</span> y <span class="c-shaman">Morgo</span> torcieron el gesto al no ver asomar la primera mitad del <em>Trueno Furioso</em>.
+        </p>
+
+        <p>
+          A las <time datetime="2026-12-20T01:58:00Z" data-tz-lore="1">01:58 (hora de Azeroth)</time> despedazaron a <strong>Shazzrah</strong> en otros dieciocho latidos —donde <span class="c-warrior">Tussera</span> marcó el golpe más salvaje de toda la expedición y ganó un <em>Núcleo ígneo</em> con noventa y tres en el juego del azar— y, un minuto más tarde (<time datetime="2026-12-20T01:59:00Z" data-tz-lore="1">01:59 (hora de Azeroth)</time>), cayeron sobre el <strong>Barón Geddon</strong>. Veintiséis latidos bastaron para extinguirlo sin que <span class="c-hunter">Perforaojo</span> recibiera ni un arañazo —si bien el cazador alzó la voz entre risas por el <em>DissCordo</em> cuando notó que <span class="c-warrior">Sbash</span> había cambiado de golpe el derecho de botín para vigilar las reliquias: <em>«¡Mirad al pícaro de Sbash haciéndose amo del tesoro a última hora!»</em>—. El guerrero orco alcanzó allí el favor exaltado de los <em>Señores del Agua de Hydraxis</em>, <span class="c-druid">Mtherfucckk</span> se llevó los <em>Guantes arcanistas</em> y <span class="c-warrior">Tussera</span> recogió las <em>Botas de Destripador Nocturno</em> junto a otra <em>Esencia de Fuego</em>.
+        </p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <!-- CAPÍTULO IV -->
+    <section class="wr-novel-chapter" id="cap-4">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Capítulo IV · <time datetime="2026-12-20T02:00:00Z" data-end="2026-12-20T02:06:00Z" data-tz-show="both" data-tz-lore="1">02:00 – 02:06 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">El Abismo de Golemagg y los Cuatro Valientes</h2>
+        <p class="wr-novel-chap-sub">El resbalón de Tussera al abismo de lava, el primer atisbo de las cadenas plateadas y la proeza ante Sulfuron</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          El balcón pétreo de <strong>Golemagg el Incinerador</strong> pende sobre una sima ardiente sin barandas ni compasión para quienes cargan cegados por la furia. A las <time datetime="2026-12-20T02:00:20Z" data-tz-lore="1">02:00 (hora de Azeroth)</time> arremetieron los cinco contra el coloso de magma y sus dos <em>Furiacan del Núcleo</em>. Apenas dieciséis latidos después, <span class="c-warrior">Tussera</span> lanzó un <em>Interceptar</em> demasiado al filo de la cornisa... y la roca se acabó bajo sus botas.
+        </p>
+
+        <figure class="wr-novel-fig">
+          <img src="img/golemagg_abismo_mc.webp" alt="La batalla frente a Golemagg el Incinerador y la caída de Tussera por el borde del precipicio" />
+          <figcaption>Dieciséis segundos después de iniciar la carga ante Golemagg (02:00 hora de Azeroth), Tussera perdió pie en el borde del abismo mientras Esvelan, Sbash, Perforaojo y Mtherfucckk sostenían la cornisa.</figcaption>
+        </figure>
+
+        <div class="wr-novel-quote">
+          «¡Me he ido para abajo! Qué desastre, me he despeñado hasta el suelo de la caverna...» — exclamó atónita la guerrera orco por el DissCordo mientras arriba retumbaban los puños de Golemagg.
+        </div>
+
+        <p>
+          La carga entera quedó sobre cuatro espaldas. <span class="c-paladin">Esvelan</span> cubrió sin vacilar el frente descargando su <em>Filo de las Sombras</em> durante setenta y cinco segundos extenuantes encabezando el asalto entero de aquel duelo, apoyada por la garra irrenunciable de <span class="c-warrior">Sbash</span>, los disparos continuos del <em>Lanzaestacas</em> de <span class="c-hunter">Perforaojo</span> y la serenidad de <span class="c-druid">Mtherfucckk</span> alzando su maza <em>Trauma</em> para mantener intactos los cuatro alientos. Al derribarse Golemagg (<time datetime="2026-12-20T02:01:34Z" data-tz-lore="1">02:01 (hora de Azeroth)</time>), el cazador orco selló su pacto venerado con los <em>Señores del Agua de Hydraxis</em> (su décima orden exaltada), <span class="c-warrior">Sbash</span> pidió y recibió el ansiado <em>Lingote de sulfuron</em> para su forja venidera, y <span class="c-druid">Mtherfucckk</span> obtuvo el <em>Bastón de dominancia</em>. Y mientras <span class="c-shaman">Morgo</span> recomendaba por el <em>DissCordo</em> responder con calma a cualquier hermano que llamara desde el salón común —<em>«no los mandéis a paseo como suelo hacer yo»</em>—, <span class="c-warrior">Tussera</span> ganó la imponente <strong>Coraza de poderío</strong> con noventa y seis en el juego del azar frente al treinta y dos de <span class="c-warrior">Sbash</span> y el trece de <span class="c-paladin">Esvelan</span> justo cuando liberaba su espíritu para remontar toda la montaña a pie.
+        </p>
+
+        <p>
+          Mas antes de que aquella prenda volara a la mochila de la guerrera, <span class="c-paladin">Esvelan</span> se la probó un instante ante sus propios ojos encantados. Para cualquiera que la mirase desde la caverna seguía envuelta en su sólida armadura habitual de paladina; pero bajo su travieso <strong>autohechizo de alegría visual</strong>, la recia <em>Coraza de poderío</em> dejaba todo su generoso pecho draenei al descubierto de cintura para arriba, reducido apenas a <strong>un ceñido corselete inferior y dos pícaras pezoneras metálicas unidas por una cadena curva</strong>. <em>«¡Mirad, Morgo, mirad! ¿Me la puedo pedir? ¡Mirad qué pezoneras más vistosas me deja!»</em>, rió alborozada por el <em>DissCordo</em>, mientras <span class="c-warrior">Sbash</span> soltaba entre carcajadas un atragantado <em>«¡Habla bien!»</em> y saltaban por la rampa siguiente (<time datetime="2026-12-20T02:03:00Z" data-tz-lore="1">02:03 (hora de Azeroth)</time>) directo hacia el <strong>Presagista Sulfuron</strong>. Con <span class="c-hunter">Perforaojo</span> redirigiendo toda amenaza hacia el guerrero orco de coraza modesta, sembrando la piedra de trampas de culebras y hielo y silenciando los cánticos de los cuatro <em>Sacerdotes despiertallamas</em>, los cuatro valientes tumbaron al presagista en cincuenta segundos (<time datetime="2026-12-20T02:05:14Z" data-tz-lore="1">02:05 (hora de Azeroth)</time>), ganando el cazador los <em>Espaldares de poderío</em> entre vistosos ropajes sacerdotales.
+        </p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <!-- CAPÍTULO V -->
+    <section class="wr-novel-chapter" id="cap-5">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Capítulo V · <time datetime="2026-12-20T02:06:00Z" data-end="2026-12-20T02:13:00Z" data-tz-show="both" data-tz-lore="1">02:06 – 02:13 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">El Espejo del DissCordo y el Ejecutor</h2>
+        <p class="wr-novel-chap-sub">Esvelan proyecta su visión prohibida en el espejo mágico, la riña jocosa ante Mayordomo Executus y el regreso de Tussera</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          Camino del sagrario de <strong>Mayordomo Executus</strong> la picaresca terminó por desbordarse. Ante ellos, <span class="c-paladin">Esvelan</span> caminaba armada con normalidad en sus recias placas doradas y carmesíes; mas preguntando primero en broma a <span class="c-warrior">Tussera</span> si de verdad pensaba quedarse la pieza, abrió en el aire la ventana luminosa del <strong>espejo del DissCordo</strong> para que tanto <span class="c-shaman">Morgo</span> en la distancia como sus compañeros junto a la lava contemplaran el reflejo exacto de lo que sus propios ojos hechizados veían.
+        </p>
+
+        <figure class="wr-novel-fig">
+          <img src="img/espejismo_disscordo_mc.webp" alt="Mientras Esvelan permanece con su armadura normal, el espejo del DissCordo muestra su visión especial con las pezoneras encadenadas ante las risas de sus compañeros" />
+          <figcaption>Aunque en la caverna vestía placas normales, dentro del espejo del DissCordo (02:07 hora de Azeroth) Esvelan compartió cómo su visión especial transformaba la Coraza de poderío en unas pícaras pezoneras con cadena sobre su pecho descubierto.</figcaption>
+        </figure>
+
+        <p>
+          El contraste dejó boquiabierta a media caverna. Mientras fuera del marco mágico la paladina empuñaba tranquila su imponente <em>Filo de las Sombras</em> vestida con placas Juraluz de pies a cabeza, dentro del reflejo cristalino del <em>DissCordo</em> su silueta draenei —coleta platinada, cuernos claros y curvas voluptuosas esculpidas a capricho en pecho y caderas— lucía la <em>Coraza de poderío</em> completamente abierta sobre el torso azulado descubierto, mostrando sin pudor un pecho grande y precioso adornado solo por dos pezoneras metálicas unidas por su cadena curva y el corsé ceñido abajo. <em>«¡Mirad qué conjunto más lucido para salir de gala por Ventormenta o Dalaran!»</em>, presumía <span class="c-paladin">Esvelan</span> haciendo girar su reflejo encantado mientras probaba otras combinaciones atrevidas.
+        </p>
+
+        <p>
+          La reacción no se hizo esperar ni un suspiro. <span class="c-hunter">Perforaojo</span> se dejó caer sentado sobre una roca volcánica partiéndose de risa y apuntando al reflejo con el índice —<em>«¡Menudas hechuras te has puesto, paladina! ¡Se lo voy a contar a todos mis amigos!»</em>—; <span class="c-druid">Mtherfucckk</span> ocultaba una carcajada inmensa tras su enorme mano tauren entre brasas esmeralda; <span class="c-shaman">Morgo</span> resonaba desde la distancia a través del <em>DissCordo</em> alzando su jarra incrédulo al contemplar también la visión; y <span class="c-warrior">Sbash</span>, mitad asombrado mitad impaciente con sus hachas listas hacia el arco en llamas, insistía entre risas: <em>«¡Vamos, vamos, habla bien que falta el combate!»</em>.
+        </p>
+
+        <p>
+          Mas no se quedó en un mero reflejo de probador: entusiasmada por las risas de los suyos, <span class="c-paladin">Esvelan</span> dejó aparte el espejo mágico y empezó a rebuscar en sus propias alforjas atiborradas —<em>«¡No me cabe ya nada para desvestirme! Aguardad... ¡que ya tengo ropajes de cortesana traviesa y vais a ver qué combinación me pongo!»</em>— hasta despojarse de las recias placas de batalla para vestirse de verdad aquellas prendas diminutas y atrevidas ante sus compañeros. Justo en el preciso instante en que lograba mudarse y presumía ante el <em>DissCordo</em> de las curvas de pecho y caderas esculpidas en su draenei, <span class="c-warrior">Sbash</span> y <span class="c-hunter">Perforaojo</span> dieron el paso adelante y desencadenaron la batalla contra <strong>Mayordomo Executus</strong> a las <time datetime="2026-12-20T02:08:57Z" data-tz-lore="1">02:08 (hora de Azeroth)</time>.
+        </p>
+
+        <p>
+          El cuerno del combate la pilló literalmente medio desnuda, con el peto de guerra guardado en la mochila e incapaz de ceñirse las armas completas bajo el fragor repentino. Lejos de esconderse detrás de una columna, la paladina draenei apretó el mango de su hacha y se lanzó de cabeza contra los <em>Élite</em> y <em>Sanadores despiertallamas</em> rugiendo muerta de risa: <em>«¡Huy, que ya estoy en combate! ¡Voy a pelear en pelotas! ¡Tomad, granujas, que os reviento igualmente hasta sin bragas!»</em>. Entre llamas abrasando las botas y carcajadas que ahogaban el estruendo del acero, el guerrero orco y el cazador barrieron a toda la guardia en treinta y tres latidos, recogiendo <span class="c-hunter">Perforaojo</span> los <em>Sobrehombros de guardia de fuego</em> y <span class="c-warrior">Tussera</span> un <em>Núcleo de lava</em> —<em>«¡Huy, qué feo queda esto puesto, no me gusta... y ese núcleo de lava para qué sirve?»</em>, refunfuñaba ya la draenei al volver a abrocharse piezas reales—. Luego marcharon bajo el <em>Aspecto de la manada</em> mientras <span class="c-warrior">Sbash</span> recordaba la antigua gesta del <em>Agua de Quintessencia</em> para apagar las runas de los ancestros, hasta que a las <time datetime="2026-12-20T02:11:21Z" data-tz-lore="1">02:11 (hora de Azeroth)</time> reapareció <span class="c-warrior">Tussera</span> al borde de la caldera lista para el último asalto.
+        </p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <!-- CAPÍTULO VI -->
+    <section class="wr-novel-chapter" id="cap-6">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Capítulo VI · <time datetime="2026-12-20T02:13:00Z" data-end="2026-12-20T02:15:00Z" data-tz-show="both" data-tz-lore="1">02:13 – 02:15 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">La Cólera de Ragnaros</h2>
+        <p class="wr-novel-chap-sub">El despertar furioso del Señor del Fuego, las alas doradas de Esvelan y treinta y tres segundos para la historia</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          El propio <span class="c-warrior">Sbash</span> dio el paso adelante frente a <strong>Mayordomo Executus</strong> sobre la lengua de basalto rodeada de lava hirviente. A las <time datetime="2026-12-20T02:12:44Z" data-tz-lore="1">02:12 (hora de Azeroth)</time> retumbó la invocación hacia el remolino ardiente: <em>«¡Contemplad a Ragnaros, el Señor del Fuego! ¡El que ya era anciano cuando el mundo aún era joven!»</em>. Del centro del lago brotó una columna colosal de llamas vivas coronada por placas negras y el temible martillo <strong>Sulfuras</strong>. El gigante rugió haciendo temblar toda la bóveda: <em>«¡DEMASIADO PRONTO! ¡ME HAS DESPERTADO DEMASIADO PRONTO, EXECUTUS! ¡TENDRÉ QUE IMPARTIR JUSTICIA!»</em>, y de un golpe pulverizó a su propio siervo antes de volverse hacia los cinco mortales.
+        </p>
+
+        <figure class="wr-novel-fig">
+          <img src="img/ragnaros_mc.webp" alt="Los cinco aventureros enfrentando al Señor del Fuego Ragnaros alzado sobre su lago de magma" />
+          <figcaption>A las 02:14 (hora de Azeroth), Esvelan desplegó sus alas doradas de Cólera vengativa junto a Sbash, Tussera, Perforaojo y Mtherfucckk para derribar al Señor del Fuego en treinta y tres segundos.</figcaption>
+        </figure>
+
+        <p>
+          A las <time datetime="2026-12-20T02:13:51Z" data-tz-lore="1">02:13 (hora de Azeroth)</time> voló la última descarga de redirección de <span class="c-hunter">Perforaojo</span> hacia la recién regresada <span class="c-warrior">Tussera</span>, y trece latidos más tarde (<time datetime="2026-12-20T02:14:04Z" data-tz-lore="1">02:14 (hora de Azeroth)</time>) chocaron acero y magma. Por primera y única vez en toda la expedición, la paladina <span class="c-paladin">Esvelan</span> abrió sobre sus hombros las alas radiantes de la <em>Cólera vengativa</em>, aceleró sus guanteletes arcanos y descargó un juicio implacable junto a <span class="c-warrior">Tussera</span>, que volvió del abismo empuñando a <em>Glorenzelg</em> y <em>Creadora de criptas</em> decidida a encabezar la estocada final.
+        </p>
+
+        <p>
+          Aunque la lava mordía las botas de <span class="c-warrior">Tussera</span>, <span class="c-warrior">Sbash</span> y <span class="c-paladin">Esvelan</span>, <span class="c-druid">Mtherfucckk</span> mantuvo vivo el aliento de todos sin respiro y <span class="c-hunter">Perforaojo</span> disparó salva tras salva con su <em>Lanzaestacas</em> desde la roca firme sin recibir ni un solo rasguño. Al otro lado del <em>DissCordo</em>, <span class="c-shaman">Morgo</span> juraba asfixiarse bajo el calor de su tierra ni abanicado por las mayores aspas de la comarca, desternillándose al escuchar a <span class="c-warrior">Sbash</span> clamar al cielo durante la batalla: <em>«¡Muere ya! ¡Dime que ha salido el ojo ardiente!»</em>.
+        </p>
+
+        <p>
+          <em>«¡QUE EL FUEGO TE PURIFIQUE! ¡PROBAD LAS LLAMAS DE SULFURON!»</em>, tronó aún el titán. Pero en apenas treinta y tres segundos de furia concertada —sin darle tiempo siquiera a sumergirse en las llamas (<time datetime="2026-12-20T02:14:36Z" data-tz-lore="1">02:14:36 (hora de Azeroth)</time>)— <strong>Ragnaros</strong> se desplomó extinto en su propio lago ardiente, iluminando al instante el sello de <strong>Núcleo de Magma</strong> sobre <span class="c-paladin">Esvelan</span>, <span class="c-warrior">Tussera</span> y <span class="c-druid">Mtherfucckk</span>.
+        </p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <!-- EPÍLOGO -->
+    <section class="wr-novel-chapter" id="cap-epilogo">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Epílogo · <time datetime="2026-12-20T02:15:00Z" data-end="2026-12-20T02:30:00Z" data-tz-show="both" data-tz-lore="1">02:15 – 02:30 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">Trofeos, Curvas Esculpidas y Brasas</h2>
+        <p class="wr-novel-chap-sub">El segundo pase de modelos ante Morgo, la admiración por el oráculo cronista y dos confesiones junto al fuego</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          Con el lago de lava al fin quieto, el reparto de los despojos desató nuevas carcajadas en el <em>DissCordo</em>. <span class="c-shaman">Morgo</span> fingía escandalizarse oyendo cómo <span class="c-warrior">Sbash</span> iba adjudicando trofeos —<em>«Este para mí, este para los míos... ¡pero quién se cree este señor feudal!»</em>—, mientras <span class="c-hunter">Perforaojo</span> lo amenazaba en broma con arrebatarle la siguiente expedición. El guerrero orco recogió por derecho su reserva pactada, los codiciados <strong>Pantalones Colmillo de Sangre</strong>, junto a la hacha <strong>Segadora espinal</strong> tras una picardía de <span class="c-warrior">Tussera</span> marcando un uno simbólico sobre uno en el juego del azar; la guerrera recibió la <strong>Corona de Destrucción</strong> —aunque confesó que aquel yelmo le parecía francamente feo—; y <span class="c-paladin">Esvelan</span> guardó los <strong>Pantalones viento abisal</strong> junto al valioso <strong>Patrón: guantes de maestría en hechizos</strong> tras repartirse trece fulgurantes <em>Cristales nexo</em> a lo largo de la travesía.
+        </p>
+
+        <p>
+          Mas antes de abrir las piedras de hogar rumbo a Dalaran, <span class="c-hunter">Perforaojo</span> reclamó justicia festiva por el <em>DissCordo</em>: <em>«¡Esvelan, enséñale otra vez a Morgo las hechuras de ahorita!»</em>. La paladina volvió a desplegar ante el espejo mágico el fulgor completo de su <strong>autohechizo</strong>, girando despacio entre piezas reveladoras, el corselete ajustado y la silueta modelada con generosidad de arriba abajo. El Gran Maestre soltó una exclamación incrédula que hizo vibrar el encantamiento: <em>«¡Madre mía, hasta abajo! ¡Lleva un corsé entero! ¿Tú mismo has esculpido ese busto y ese trasero a tu gusto?!»</em>. Y <span class="c-paladin">Esvelan</span> rió confesa explicando cómo había moldeado en tres dimensiones arcanas cada línea de su cuerpo para alegrar la vista de <span class="c-hunter">Franfranco</span> y de quienes asomaran al espejo. Fue también entonces cuando <span class="c-shaman">Morgo</span> comprendió maravillado que la paladina custodiaba un silencioso <strong>oráculo cronista</strong> capaz de recordar cada gesto, chiste y voz de la hermandad: <em>«¿Qué ritual místico teje nuestra compañera para que no se pierda nada de lo vivido?»</em>.
+        </p>
+
+        <p>
+          Ya dispersos en sus aposentos —cuando <span class="c-warrior">Sbash</span> acababa de enviarle en susurros los planos de la armadura de <em>Sentencia</em>, de <em>Sulfuras</em> y del gigante <em>Trueno Furioso</em> y <span class="c-hunter">Perforaojo</span> se retiraba vencido por el sueño—, quedaron el maestre, la paladina y el guerrero orco hablando en voz queda por el <em>DissCordo</em>. Allí nacieron dos verdades serenas que explicaban el alma de <strong>World of Wanos</strong>: <span class="c-shaman">Morgo</span> confesó que seis años atrás había sufrido una grave caída desde un tercer adarve alto que le dejó la espalda marcada de por vida —obligándole a tomar tónicos vigorizantes y permanecer tendido—, y que no seguía allí por batallas ni paisajes, sino por la <strong>hermandad viva, las risas y las historias compartidas entre amigos de verdad</strong>.
+        </p>
+
+        <p>
+          <span class="c-warrior">Sbash</span> guardó silencio un instante, conmovido, antes de responder con el recuerdo más limpio de la velada: él tampoco cabalgaba Azeroth solo por acero nuevo, sino por la nostalgia luminosa de su infancia, de aquel día lejano en que <strong>su propio padre le dio su primer nombre en estas tierras y aventuró a su lado entre monstruos y fogatas</strong>. Y con esa lumbre tibia brillando más alto que la caldera de Ragnaros, cerraron los ojos sobre la última brasa de la noche.
+        </p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+  </article>
+</body>
+</html>
