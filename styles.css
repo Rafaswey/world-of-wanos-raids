@@ -3220,3 +3220,304 @@ select.select,
   border: 1px solid rgba(148, 163, 184, 0.3);
   color: #cbd5e1;
 }
+
+/* ==========================================================================
+   VISTA ADDONS DE HERMANDAD (WANILITE)
+   ========================================================================== */
+.addon-hero-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(16, 26, 46, 0.96), rgba(10, 15, 28, 0.96));
+  border: 1px solid rgba(212, 169, 74, 0.45);
+  border-top: 3px solid var(--gold);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+}
+
+.addon-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: 1;
+  min-width: 280px;
+}
+
+.addon-hero-logo-wrap {
+  width: 112px;
+  padding: 10px 8px;
+  border-radius: var(--radius-md);
+  background: rgba(8, 13, 24, 0.85);
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.addon-hero-logo {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.addon-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.addon-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.addon-badge.version {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  color: #6ee7b7;
+}
+
+.addon-badge.wow {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  color: #bae6fd;
+}
+
+.addon-badge.size {
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  color: #e2e8f0;
+}
+
+.addon-badge.guild {
+  background: rgba(245, 198, 102, 0.16);
+  border: 1px solid rgba(245, 198, 102, 0.4);
+  color: var(--gold-light);
+}
+
+.addon-hero-title {
+  margin: 0 0 6px;
+  font-family: "Cinzel", serif;
+  font-size: 1.28rem;
+  color: #f8fafc;
+}
+
+.addon-hero-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: #cbd5e1;
+  line-height: 1.55;
+  max-width: 780px;
+}
+
+.addon-hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.addon-download-btn {
+  padding: 12px 22px;
+  font-size: 14.5px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: var(--shadow-gold);
+}
+
+.addon-download-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.addon-block-title {
+  margin: 0 0 12px;
+  font-family: "Cinzel", serif;
+  font-size: 1rem;
+  color: var(--gold-light);
+}
+
+.addon-install-panel,
+.addon-commands-panel,
+.addon-changelog-panel {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 18, 32, 0.88);
+  border: 1px solid var(--border-color);
+}
+
+.addon-install-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.addon-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.addon-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), #a16207);
+  color: #090d16;
+  font-weight: 800;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.addon-step strong {
+  display: block;
+  font-size: 13.5px;
+  color: #f8fafc;
+  margin-bottom: 4px;
+}
+
+.addon-step p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.48;
+  word-break: break-word;
+}
+
+.addon-features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.addon-feature-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 18, 32, 0.88);
+  border: 1px solid var(--border-color);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.addon-feature-card:hover {
+  border-color: rgba(125, 211, 252, 0.42);
+  transform: translateY(-2px);
+}
+
+.addon-feature-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.addon-feature-icon {
+  font-size: 22px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.addon-feature-head h3 {
+  margin: 0 0 3px;
+  font-size: 14px;
+  color: #f8fafc;
+}
+
+.addon-feature-card p {
+  margin: 0;
+  font-size: 12.8px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.addon-cmd-chip {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #6ee7b7;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.addon-commands-list {
+  display: grid;
+  gap: 8px;
+}
+
+.addon-command-row {
+  display: grid;
+  grid-template-columns: minmax(210px, auto) 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.addon-changelog-item {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.addon-changelog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  color: #f8fafc;
+}
+
+.addon-changelog-item ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #cbd5e1;
+  font-size: 12.8px;
+  line-height: 1.55;
+}
+
+@media (max-width: 720px) {
+  .addon-hero-actions {
+    width: 100%;
+    align-items: stretch;
+  }
+  .addon-download-meta {
+    text-align: left;
+  }
+  .addon-command-row {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+}

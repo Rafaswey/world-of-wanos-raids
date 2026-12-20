@@ -319,7 +319,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const deepRaidId = urlParams.get("raid");
   const deepReportKey = urlParams.get("report");
+  const deepTab = (urlParams.get("tab") || "").trim().toLowerCase();
+  const allowedDeepTabs = new Set([
+    "calendar",
+    "raid-room",
+    "roster",
+    "attendance",
+    "addons",
+    "permissions"
+  ]);
   const hasDeepRaid = Boolean(deepRaidId && store.raids.some((r) => r.id === deepRaidId));
+  const hasDeepTab = Boolean(!hasDeepRaid && allowedDeepTabs.has(deepTab));
   if (hasDeepRaid) {
     state.selectedRaidId = deepRaidId;
     if (deepReportKey && RAID_REPORT_SLOTS[deepReportKey]) {
@@ -328,12 +338,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       state.scrollToReportKey = deepReportKey;
     }
     switchTab("raid-room");
+  } else if (hasDeepTab) {
+    switchTab(deepTab);
   }
 
   const isOAuthCallback =
     window.location.hash.includes("access_token=") ||
     window.location.search.includes("code=");
-  if (!isOAuthCallback && !hasDeepRaid && !localStorage.getItem(TUTORIAL_SEEN_KEY)) {
+  if (!isOAuthCallback && !hasDeepRaid && !hasDeepTab && !localStorage.getItem(TUTORIAL_SEEN_KEY)) {
     setTimeout(() => {
       startTutorial();
     }, 650);
@@ -563,6 +575,7 @@ function renderActiveView() {
   else if (state.activeTab === "raid-room") renderRaidRoomView();
   else if (state.activeTab === "roster") renderRosterView();
   else if (state.activeTab === "attendance") renderAttendanceView();
+  else if (state.activeTab === "addons") renderAddonsView();
   else if (state.activeTab === "permissions") renderPermissionsView();
   else if (state.activeTab === "visits") {
     if (store.isMaintainer()) renderVisitsView();
@@ -6660,6 +6673,222 @@ function renderVisitsView() {
       showToast("Historial de visitas limpiado.");
     } catch (err) {
       showToast(`Error: ${err.message}`, true);
+    }
+  });
+}
+
+// ============================================================================
+// VISTA 5: ADDONS DE HERMANDAD (WANILITE)
+// ============================================================================
+const WANILITE_RELEASE = {
+  name: "WaniLite — Reclutamiento & Banda Oficiales",
+  version: "1.1.0",
+  build: "2",
+  wowInterface: "3.3.5a (Interface 30300)",
+  sizeLabel: "167 KB",
+  updatedLabel: "20 dic 2026",
+  zipRelativeUrl: "addons/WaniLite.zip",
+  zipPublicUrl: "https://rafaswey.github.io/world-of-wanos-raids/addons/WaniLite.zip",
+  tabPublicUrl: "https://rafaswey.github.io/world-of-wanos-raids/?tab=addons"
+};
+
+function renderAddonsView() {
+  const container = document.getElementById("addons-container");
+  if (!container) return;
+
+  const features = [
+    {
+      icon: "📣",
+      title: "Reclutamiento de Banda",
+      cmd: "/wl reclutar",
+      desc: "Generador rápido de anuncios LFM por plantilla de banda, spam configurable por canales, cola inteligente de susurros entrantes y sincronización bidireccional en vivo entre oficiales (WaniLite ↔ WaniCoach)."
+    },
+    {
+      icon: "🛡️",
+      title: "Inspector Táctico de Banda",
+      cmd: "/wl raid",
+      desc: "Tablero por grupos (1–8) con roles [T]/[H]/[D], distinción Wanos vs externos, auditoría de GearScore, encantamientos, gemas faltantes, piezas PvP, escaneo de DBM/BigWigs y Comprobador de Sinergias según plantilla (ICC/ToC/SR/Ulduar/Naxx 10/25)."
+    },
+    {
+      icon: "✅",
+      title: "Ready Check Extendido",
+      cmd: "/wl ready",
+      desc: "Se abre al lanzar Ready Check mostrando en tiempo real Offline / No listo / AFK / Muerto / En otra zona y auditando en barra inferior 9 bufos y consumibles WotLK (Entereza, Intelecto, Espíritu, Salvaje, Reyes, Poderío/Sabiduría, Prot. Sombras, Comida, Frasco/Elixir y Piedra de alma), con aviso compacto a banda."
+    },
+    {
+      icon: "⏱️",
+      title: "Monitor en Vivo de CDs y Battle Res",
+      cmd: "/wl cds",
+      desc: "Ventana flotante segura en combate para vigilar Renacer, Piedra de alma, Alzar aliado, Sacrificio divino, Maestría en auras, Himnos, Tranquilidad, Marea de maná, Heroísmo/Ansia, Zona antimagia y CDs externos/tanques, con filtros por categoría y petición rápida por Shift+Clic."
+    },
+    {
+      icon: "🏰",
+      title: "Pestaña Hermandad (GM y Coroneles)",
+      cmd: "/wl hermandad",
+      desc: "Filtro de miembros sin nota pública, radar de PJs sin hermandad + /who, flujo guiado de 4 plantillas por susurro y actualización de nota pública en 1 clic."
+    },
+    {
+      icon: "🔄",
+      title: "Aviso Automático P2P de Actualizaciones",
+      cmd: "/wl version",
+      desc: "Cuando haya una versión nueva, cualquier compañero actualizado avisa en silencio por WCRecruit y al jugador le salta en chat, en banner superior de /wl y en popup con novedades y casillas Ctrl+C apuntando a esta web y WaniLite.zip."
+    }
+  ];
+
+  const commands = [
+    ["/wl", "Abre, minimiza o despliega la ventana principal (también desde el botón del minimapa)."],
+    ["/wl reclutar", "Abre directamente la pestaña Reclutar."],
+    ["/wl raid  o  /wl banda", "Abre directamente la pestaña Banda."],
+    ["/wl hermandad", "Abre la pestaña Hermandad (solo GM y Coroneles)."],
+    ["/wl inspect  o  /wl sel", "Inspecciona al objetivo actual (equipo, gemas, enchants, talentos y GS)."],
+    ["/wl scan", "Escanea a toda la banda/grupo y consulta DBM/BigWigs."],
+    ["/wl ready  o  /wl rc", "Abre o cierra el Ready Check Extendido."],
+    ["/wl cds  o  /wl bres", "Abre o cierra el monitor flotante de CDs de Banda y Battle Res."],
+    ["/wl version  o  /wl ver", "Muestra tu versión instalada y consulta versiones a compañeros online."],
+    ["/wl rctest / updatetest / testwhisper / testradar", "Comandos de vista previa para probar fuera de banda Ready Check/CDs, aviso de actualización, popup de susurro y radar."]
+  ];
+
+  const featuresHtml = features
+    .map(
+      (f) => `
+      <article class="addon-feature-card">
+        <div class="addon-feature-head">
+          <span class="addon-feature-icon">${f.icon}</span>
+          <div>
+            <h3>${escapeHtml(f.title)}</h3>
+            <code class="addon-cmd-chip">${escapeHtml(f.cmd)}</code>
+          </div>
+        </div>
+        <p>${escapeHtml(f.desc)}</p>
+      </article>
+    `
+    )
+    .join("");
+
+  const commandsHtml = commands
+    .map(
+      ([cmd, desc]) => `
+      <div class="addon-command-row">
+        <code class="addon-cmd-chip">${escapeHtml(cmd)}</code>
+        <span>${escapeHtml(desc)}</span>
+      </div>
+    `
+    )
+    .join("");
+
+  container.innerHTML = `
+    <div class="section-toolbar">
+      <div class="toolbar-left">
+        <h2 class="section-title">🧩 Addons Oficiales de Hermandad</h2>
+      </div>
+      <div class="toolbar-right" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" id="btn-copy-addons-tab-url" title="Copiar enlace directo a esta pestaña">🔗 Copiar enlace pestaña</button>
+        <button type="button" class="btn btn-ice btn-sm" id="btn-copy-wanilite-url" title="Copiar enlace directo de descarga">📋 Copiar enlace .zip</button>
+      </div>
+    </div>
+
+    <section class="addon-hero-card">
+      <div class="addon-hero-left">
+        <div class="addon-hero-logo-wrap">
+          <img src="world_of_wanos_titulo.png" alt="World of Wanos" class="addon-hero-logo" />
+        </div>
+        <div>
+          <div class="addon-badges-row">
+            <span class="addon-badge version">v${escapeHtml(WANILITE_RELEASE.version)} · Build ${escapeHtml(WANILITE_RELEASE.build)}</span>
+            <span class="addon-badge wow">WoW ${escapeHtml(WANILITE_RELEASE.wowInterface)}</span>
+            <span class="addon-badge size">${escapeHtml(WANILITE_RELEASE.sizeLabel)} · .zip</span>
+            <span class="addon-badge guild">Exclusivo &lt;World of Wanos&gt;</span>
+          </div>
+          <h3 class="addon-hero-title">${escapeHtml(WANILITE_RELEASE.name)}</h3>
+          <p class="addon-hero-desc">
+            Addon propio desarrollado para la hermandad: acelera el reclutamiento por canales, audita equipo/gemas/enchants y DBM en segundos, controla Ready Checks con inventario de bufos/consumibles y monitoriza en vivo CDs de banda y Battle Res durante el combate.
+          </p>
+        </div>
+      </div>
+
+      <div class="addon-hero-actions">
+        <a
+          href="${escapeHtml(WANILITE_RELEASE.zipRelativeUrl)}?v=${escapeHtml(WANILITE_RELEASE.version)}-b${escapeHtml(WANILITE_RELEASE.build)}"
+          download="WaniLite.zip"
+          class="btn btn-gold addon-download-btn"
+        >
+          ⬇️ Descargar WaniLite.zip
+        </a>
+        <div class="addon-download-meta">
+          Actualizado: <strong>${escapeHtml(WANILITE_RELEASE.updatedLabel)}</strong> · Carpeta final: <code>Interface\\AddOns\\WaniLite\\</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="addon-install-panel">
+      <h3 class="addon-block-title">🛠️ Cómo instalar en 3 pasos</h3>
+      <div class="addon-install-steps">
+        <div class="addon-step">
+          <span class="addon-step-num">1</span>
+          <div>
+            <strong>Descarga el paquete</strong>
+            <p>Pulsa en <em>Descargar WaniLite.zip</em> (o entra en <code>${escapeHtml(WANILITE_RELEASE.zipPublicUrl)}</code>).</p>
+          </div>
+        </div>
+        <div class="addon-step">
+          <span class="addon-step-num">2</span>
+          <div>
+            <strong>Descomprime en AddOns</strong>
+            <p>Extrae la carpeta <code>WaniLite</code> dentro de <code>World of Warcraft\\Interface\\AddOns\\</code>. Verifica que <code>WaniLite.toc</code> quede dentro de <code>Interface\\AddOns\\WaniLite\\WaniLite.toc</code> (sin doble carpeta).</p>
+          </div>
+        </div>
+        <div class="addon-step">
+          <span class="addon-step-num">3</span>
+          <div>
+            <strong>Abre en el juego y disfruta</strong>
+            <p>Reinicia WoW o usa <code>/reload</code> y escribe <code>/wl</code> (o pulsa el botón del minimapa). Exclusivo para miembros de <strong>&lt;World of Wanos&gt;</strong> (los externos pueden pedir permiso temporal in-game a un admin conectado).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top:18px;">
+      <h3 class="addon-block-title">⚔️ Qué incluye y qué hace WaniLite</h3>
+      <div class="addon-features-grid">${featuresHtml}</div>
+    </section>
+
+    <section class="addon-commands-panel">
+      <h3 class="addon-block-title">⌨️ Comandos dentro del juego (<code>/wl</code> o <code>/wanilite</code>)</h3>
+      <div class="addon-commands-list">${commandsHtml}</div>
+    </section>
+
+    <section class="addon-changelog-panel">
+      <h3 class="addon-block-title">📝 Historial de versiones</h3>
+      <div class="addon-changelog-item">
+        <div class="addon-changelog-head">
+          <strong>Versión ${escapeHtml(WANILITE_RELEASE.version)} (Build ${escapeHtml(WANILITE_RELEASE.build)})</strong>
+          <span class="addon-badge version">Actual · ${escapeHtml(WANILITE_RELEASE.updatedLabel)}</span>
+        </div>
+        <ul>
+          <li>Reclutamiento LFM + sincronización bidireccional en vivo entre oficiales (WaniLite ↔ WaniCoach).</li>
+          <li>Inspector táctico para grupos 1–8 con GS, enchants, gemas, piezas PvP, DBM/BigWigs y Sinergias.</li>
+          <li>Ready Check Extendido con auditoría de 9 bufos/consumibles y Monitor flotante de CDs + Battle Res en combate.</li>
+          <li>Pestaña Hermandad (GM y Coroneles) y sistema P2P automático de aviso de nuevas versiones en <code>WCRecruit</code>.</li>
+        </ul>
+      </div>
+    </section>
+  `;
+
+  document.getElementById("btn-copy-addons-tab-url")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(WANILITE_RELEASE.tabPublicUrl);
+      showToast("🔗 Enlace de la pestaña Addons copiado.");
+    } catch {
+      showToast(WANILITE_RELEASE.tabPublicUrl);
+    }
+  });
+
+  document.getElementById("btn-copy-wanilite-url")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(WANILITE_RELEASE.zipPublicUrl);
+      showToast("📋 Enlace directo de WaniLite.zip copiado.");
+    } catch {
+      showToast(WANILITE_RELEASE.zipPublicUrl);
     }
   });
 }
