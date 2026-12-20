@@ -2432,16 +2432,17 @@ function bindRaidRoomEvents(raid, core) {
     const detailsEl = document.getElementById(slot.detailsId);
     const bodyEl = detailsEl?.querySelector(".coach-report-body");
     const fileRef = detailsEl?.dataset?.reportFile || "";
+    const scopeSelector = slot.cssScope || `#${slot.detailsId} .coach-report-body`;
     if (bodyEl) {
       hydrateCoachReportTimes(bodyEl);
     }
     if (detailsEl?.open && fileRef) {
-      loadCoachReportFileInto(fileRef, bodyEl);
+      loadCoachReportFileInto(fileRef, bodyEl, scopeSelector);
     }
     detailsEl?.addEventListener("toggle", () => {
       state[slot.stateExpandedKey] = detailsEl.open;
       if (detailsEl.open && fileRef) {
-        loadCoachReportFileInto(fileRef, bodyEl);
+        loadCoachReportFileInto(fileRef, bodyEl, scopeSelector);
       } else if (detailsEl.open && bodyEl) {
         hydrateCoachReportTimes(bodyEl);
       }
@@ -5537,7 +5538,8 @@ function renderAttendanceView() {
 // ----------------------------------------------------------------------------
 // INFORME POST-RAID (MARKDOWN + HTML SANITIZADO INTEGRADO EN LA WEB)
 // ----------------------------------------------------------------------------
-function scopeCoachCss(cssText, baseHref = null) {
+function scopeCoachCss(cssText, baseHref = null, scopeSelector = ".coach-report-body") {
+  const scope = String(scopeSelector || ".coach-report-body").trim() || ".coach-report-body";
   let safeCss = String(cssText || "")
     .replace(/@import[^;]*;?/gi, "")
     .replace(/expression\s*\(/gi, "invalid(");
@@ -5554,7 +5556,7 @@ function scopeCoachCss(cssText, baseHref = null) {
     });
   }
 
-  // Encapsular selectores normales dentro de .coach-report-body sin romper @media/@keyframes/@font-face
+  // Encapsular selectores normales dentro del contenedor específico sin romper @media/@keyframes/@font-face
   return safeCss.replace(/(^|[}{\n])\s*([^{}@]+)\s*\{/g, (match, prefix, selectorList) => {
     const trimmed = selectorList.trim();
     if (!trimmed || /^(from|to|\d+%)$/i.test(trimmed)) return match;
@@ -5563,10 +5565,13 @@ function scopeCoachCss(cssText, baseHref = null) {
       .map((s) => {
         const part = s.trim();
         if (!part) return "";
-        if (/^(\.coach-report-body\b|html\b|body\b|:root\b)/i.test(part)) {
-          return part.replace(/^(html|body|:root)\b/i, ".coach-report-body");
+        if (/^(html|body|:root)\b/i.test(part)) {
+          return part.replace(/^(html|body|:root)\b/i, scope);
         }
-        return `.coach-report-body ${part}`;
+        if (/^\.coach-report-body\b/i.test(part)) {
+          return part.replace(/^\.coach-report-body\b/i, scope);
+        }
+        return `${scope} ${part}`;
       })
       .filter(Boolean)
       .join(", ");
@@ -5574,7 +5579,7 @@ function scopeCoachCss(cssText, baseHref = null) {
   });
 }
 
-function sanitizeCoachHtml(rawHtml, baseHref = null) {
+function sanitizeCoachHtml(rawHtml, baseHref = null, scopeSelector = ".coach-report-body") {
   const str = String(rawHtml || "").trim();
   if (!str) return "";
 
@@ -5601,7 +5606,7 @@ function sanitizeCoachHtml(rawHtml, baseHref = null) {
       for (const el of children) {
         const tag = el.tagName.toUpperCase();
         if (tag === "STYLE") {
-          stylesCollected.push(scopeCoachCss(el.textContent || "", baseHref));
+          stylesCollected.push(scopeCoachCss(el.textContent || "", baseHref, scopeSelector));
           el.remove();
           continue;
         }
@@ -5659,7 +5664,7 @@ function sanitizeCoachHtml(rawHtml, baseHref = null) {
 
   // Si es documento completo, recoger estilos del <head> y contenido de <body>
   const headStyles = Array.from(doc.head?.querySelectorAll("style") || [])
-    .map((st) => scopeCoachCss(st.textContent || "", baseHref))
+    .map((st) => scopeCoachCss(st.textContent || "", baseHref, scopeSelector))
     .filter(Boolean);
   const cleaned = cleanNodeTree(doc.body);
   const allStyles = [...headStyles, ...(cleaned.stylesHtml ? [cleaned.stylesHtml.replace(/^<style>|<\/style>$/g, "")] : [])]
@@ -5917,38 +5922,44 @@ function parseCoachReportFileRef(rawText) {
   return relPath;
 }
 
-async function loadCoachReportFile(filePath) {
-  if (state.coachReportCache[filePath]) {
-    return state.coachReportCache[filePath];
+function getCoachReportCacheKey(filePath, scopeSelector = ".coach-report-body") {
+  return `${scopeSelector || ".coach-report-body"}::${filePath}`;
+}
+
+async function loadCoachReportFile(filePath, scopeSelector = ".coach-report-body") {
+  const cacheKey = getCoachReportCacheKey(filePath, scopeSelector);
+  if (state.coachReportCache[cacheKey]) {
+    return state.coachReportCache[cacheKey];
   }
-  if (!coachReportInFlight[filePath]) {
+  if (!coachReportInFlight[cacheKey]) {
     const targetUrl = new URL(filePath, window.location.href).href;
-    coachReportInFlight[filePath] = fetch(targetUrl, { cache: "no-cache" })
+    coachReportInFlight[cacheKey] = fetch(targetUrl, { cache: "no-cache" })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.text();
       })
       .then((text) => {
-        const html = renderCoachReportHtml(text, targetUrl);
-        state.coachReportCache[filePath] = html;
+        const html = renderCoachReportHtml(text, targetUrl, scopeSelector);
+        state.coachReportCache[cacheKey] = html;
         return html;
       })
       .finally(() => {
-        delete coachReportInFlight[filePath];
+        delete coachReportInFlight[cacheKey];
       });
   }
-  return coachReportInFlight[filePath];
+  return coachReportInFlight[cacheKey];
 }
 
-async function loadCoachReportFileInto(filePath, targetEl) {
+async function loadCoachReportFileInto(filePath, targetEl, scopeSelector = ".coach-report-body") {
   if (!filePath || !targetEl) return;
-  if (state.coachReportCache[filePath]) {
-    targetEl.innerHTML = state.coachReportCache[filePath];
+  const cacheKey = getCoachReportCacheKey(filePath, scopeSelector);
+  if (state.coachReportCache[cacheKey]) {
+    targetEl.innerHTML = state.coachReportCache[cacheKey];
     hydrateCoachReportTimes(targetEl);
     return;
   }
   try {
-    const html = await loadCoachReportFile(filePath);
+    const html = await loadCoachReportFile(filePath, scopeSelector);
     if (!targetEl.isConnected) return;
     const ownerBox = targetEl.closest("[data-report-file]");
     if (ownerBox && ownerBox.dataset.reportFile !== filePath) return;
@@ -5962,7 +5973,7 @@ async function loadCoachReportFileInto(filePath, targetEl) {
   }
 }
 
-function renderCoachReportHtml(rawText, baseHref = null) {
+function renderCoachReportHtml(rawText, baseHref = null, scopeSelector = ".coach-report-body") {
   const src = String(rawText || "").trim();
   if (!src) return "";
 
@@ -5971,16 +5982,17 @@ function renderCoachReportHtml(rawText, baseHref = null) {
     /<(html|body|style|div|section|article|table|details|h[1-6]|ul|ol|p|blockquote)\b[^>]*>/i.test(src);
 
   if (looksLikeHtml) {
-    return sanitizeCoachHtml(src, baseHref);
+    return sanitizeCoachHtml(src, baseHref, scopeSelector);
   }
   const mdHtml = renderMarkdownBasic(src);
-  return baseHref ? sanitizeCoachHtml(mdHtml, baseHref) : mdHtml;
+  return baseHref ? sanitizeCoachHtml(mdHtml, baseHref, scopeSelector) : mdHtml;
 }
 
 const RAID_REPORT_SLOTS = {
   coach: {
     field: "coach_report",
     detailsId: "raid-coach-report-details",
+    cssScope: "#raid-coach-report-details .coach-report-body",
     editBtnId: "btn-edit-coach-report",
     shareBtnId: "btn-share-coach-report",
     stateExpandedKey: "coachReportExpanded",
@@ -6000,6 +6012,7 @@ const RAID_REPORT_SLOTS = {
   lore: {
     field: "lore_report",
     detailsId: "raid-lore-report-details",
+    cssScope: "#raid-lore-report-details .coach-report-body",
     editBtnId: "btn-edit-lore-report",
     shareBtnId: "btn-share-lore-report",
     stateExpandedKey: "loreReportExpanded",
@@ -6060,15 +6073,16 @@ function renderRaidReportSection(raid, slotKey = "coach") {
       }</button>`
     : "";
 
+  const scopeSelector = slot.cssScope || `#${slot.detailsId} .coach-report-body`;
   let bodyHtml;
   if (!rawReport) {
     bodyHtml = `<div class="coach-report-empty">${slot.emptyHint}</div>`;
   } else if (fileRef) {
     bodyHtml =
-      state.coachReportCache[fileRef] ||
+      state.coachReportCache[getCoachReportCacheKey(fileRef, scopeSelector)] ||
       `<div class="coach-report-empty">⏳ Cargando informe estático desde <code>${escapeHtml(fileRef)}</code>…</div>`;
   } else {
-    bodyHtml = renderCoachReportHtml(rawReport);
+    bodyHtml = renderCoachReportHtml(rawReport, null, scopeSelector);
   }
 
   return `
@@ -6146,20 +6160,21 @@ function openRaidReportModal(raid, slotKey = "coach") {
   const previewBtn = document.getElementById("m-coach-toggle-preview");
   const fileInput = document.getElementById("m-coach-file");
 
+  const modalScopeSelector = "#m-coach-preview-wrap";
   const renderModalPreview = () => {
     const val = textareaEl?.value || "";
     const fileRef = parseCoachReportFileRef(val);
     if (fileRef) {
       previewWrap.dataset.reportFile = fileRef;
       previewWrap.innerHTML =
-        state.coachReportCache[fileRef] ||
+        state.coachReportCache[getCoachReportCacheKey(fileRef, modalScopeSelector)] ||
         `<div class="coach-report-empty">⏳ Cargando vista previa desde <code>${escapeHtml(fileRef)}</code>…</div>`;
-      loadCoachReportFileInto(fileRef, previewWrap);
+      loadCoachReportFileInto(fileRef, previewWrap, modalScopeSelector);
       return;
     }
     delete previewWrap.dataset.reportFile;
     previewWrap.innerHTML =
-      renderCoachReportHtml(val) || "<em style='color:var(--text-dim);'>Nada que previsualizar todavía.</em>";
+      renderCoachReportHtml(val, null, modalScopeSelector) || "<em style='color:var(--text-dim);'>Nada que previsualizar todavía.</em>";
     hydrateCoachReportTimes(previewWrap);
   };
 
