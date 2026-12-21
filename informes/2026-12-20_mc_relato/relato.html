@@ -369,6 +369,75 @@
     .wr-novel-book .c-shaman { color: #4ba3f7; font-weight: 600; }
     .wr-novel-book .c-warlock { color: #a99ad8; font-weight: 600; }
     .wr-novel-book .c-warrior { color: #d6af85; font-weight: 600; }
+
+    /* REPRODUCTOR DE AUDIORELATO */
+    .wr-novel-audio-card {
+      background: linear-gradient(160deg, #10182b 0%, #090e1a 100%);
+      border: 1px solid rgba(255, 209, 0, 0.3);
+      border-left: 4px solid #ffd100;
+      border-radius: 16px;
+      padding: 20px 24px;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .wr-novel-audio-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .wr-novel-audio-title {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffd100;
+    }
+
+    .wr-novel-audio-meta {
+      font-size: 12px;
+      color: #93a7c2;
+    }
+
+    .wr-novel-audio-card audio {
+      width: 100%;
+      margin: 12px 0 10px;
+      border-radius: 999px;
+      color-scheme: dark;
+    }
+
+    .wr-novel-audio-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .wr-novel-audio-jumps a {
+      font-size: 12px;
+      font-weight: 600;
+      color: #bae6fd;
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+    }
+
+    .wr-novel-audio-jumps a:hover,
+    .wr-novel-audio-jumps a.is-active {
+      border-color: rgba(255, 209, 0, 0.55);
+      background: rgba(255, 209, 0, 0.14);
+      color: #ffd100;
+    }
+
+    .wr-novel-audio-credits {
+      margin: 10px 0 0;
+      font-size: 11px;
+      color: #7085a3;
+    }
   </style>
 </head>
 <body>
@@ -385,6 +454,31 @@
         <div style="margin-top:14px;"><span class="wr-tz-pill" data-tz-badge="lore">🕰️ Crónica según la hora de Azeroth</span></div>
       </div>
     </header>
+
+    <section class="wr-novel-audio-card" id="reproductor-cronica" aria-label="Audiorelato narrado">
+      <div class="wr-novel-audio-head">
+        <h2 class="wr-novel-audio-title">🎧 Audiorelato Narrado de la Expedición</h2>
+        <span class="wr-novel-audio-meta">Voz castellana · Reparto múltiple · Música dinámica y efectos · 31 min · Hora de Azeroth</span>
+      </div>
+      <audio controls preload="metadata">
+        <source src="https://github.com/Rafaswey/world-of-wanos-raids/releases/download/media-audio-v1/mc_2026-12-20_relato_completo.mp3" type="audio/mpeg" />
+        Tu navegador no soporta el reproductor de audio HTML5.
+      </audio>
+      <div class="wr-novel-audio-jumps" aria-label="Saltar capítulo en el audio">
+        <a href="#reproductor-cronica" data-audio-seek="2.0">00:02 · Presentación</a>
+        <a href="#reproductor-cronica" data-audio-seek="41.1">00:41 · Prólogo</a>
+        <a href="#reproductor-cronica" data-audio-seek="346.7">05:46 · Cap. I</a>
+        <a href="#reproductor-cronica" data-audio-seek="553.4">09:13 · Cap. II</a>
+        <a href="#reproductor-cronica" data-audio-seek="747.3">12:27 · Cap. III</a>
+        <a href="#reproductor-cronica" data-audio-seek="907.4">15:07 · Cap. IV</a>
+        <a href="#reproductor-cronica" data-audio-seek="1135.3">18:55 · Cap. V</a>
+        <a href="#reproductor-cronica" data-audio-seek="1444.1">24:04 · Cap. VI</a>
+        <a href="#reproductor-cronica" data-audio-seek="1614.4">26:54 · Epílogo</a>
+      </div>
+      <p class="wr-novel-audio-credits">
+        Música: Kevin MacLeod (<em>Teller of the Tales</em>, <em>Minstrel Guild</em>, <em>Suonatore di Liuto</em>, <em>The Descent</em>, <em>Clash Defiant</em>, <em>Volatile Reaction</em>, <em>Hero Down</em>, <em>Frost Waltz</em> · incompetech.com, CC BY 4.0) · SFX CC0.
+      </p>
+    </section>
 
     <nav class="wr-novel-toc" id="indice-cronica" aria-label="Índice de capítulos">
       <h2 class="wr-novel-toc-title">Índice de la Crónica (Prólogo, 6 Capítulos y Epílogo)</h2>
