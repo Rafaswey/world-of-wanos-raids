@@ -29,6 +29,9 @@ const state = {
   attPeriod: "all", // 'all' | '30' | '90'
   attInstance: "all", // 'all' | 'icc' | 'rs' | 'toc' | 'other'
   attShowZero: false,
+  reportsSearch: "",
+  reportsFilter: "all", // 'all' | 'coach' | 'lore' | 'both'
+  reportsShowPending: false,
   tzPref: localStorage.getItem(TZ_STORAGE_KEY) || "auto",
   soundMuted: localStorage.getItem(SOUND_MUTED_KEY) === "1",
   particlesOff: localStorage.getItem(PARTICLES_OFF_KEY) === "1",
@@ -322,12 +325,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const deepRaidId = urlParams.get("raid");
   const deepReportKey = urlParams.get("report");
-  const deepTab = (urlParams.get("tab") || "").trim().toLowerCase();
+  const deepTabRaw = (urlParams.get("tab") || "").trim().toLowerCase();
+  const deepTabAlias = { informes: "reports", relatos: "reports" };
+  const deepTab = deepTabAlias[deepTabRaw] || deepTabRaw;
   const allowedDeepTabs = new Set([
     "calendar",
     "raid-room",
     "roster",
     "attendance",
+    "reports",
     "addons",
     "permissions"
   ]);
@@ -581,6 +587,7 @@ function renderActiveView() {
   else if (state.activeTab === "raid-room") renderRaidRoomView();
   else if (state.activeTab === "roster") renderRosterView();
   else if (state.activeTab === "attendance") renderAttendanceView();
+  else if (state.activeTab === "reports") renderReportsView();
   else if (state.activeTab === "addons") renderAddonsView();
   else if (state.activeTab === "permissions") renderPermissionsView();
   else if (state.activeTab === "visits") {
@@ -615,6 +622,12 @@ function renderBadgesAndBanner() {
   const logsCountEl = document.getElementById("nav-count-logs");
   if (logsCountEl) {
     logsCountEl.textContent = String((store.raidLogs || []).length);
+  }
+  const reportsCountEl = document.getElementById("nav-count-reports");
+  if (reportsCountEl) {
+    reportsCountEl.textContent = String(
+      store.raids.filter((r) => Boolean((r.coach_report || "").trim() || (r.lore_report || "").trim())).length
+    );
   }
 
   const visitsTabBtn = document.getElementById("tab-btn-visits");
@@ -1567,12 +1580,7 @@ function bindRaidGridEvents(containerEl) {
   containerEl.querySelectorAll("[data-open-raid-report]").forEach((btn) => {
     btn.addEventListener("click", () => {
       playClickSound();
-      const reportKey = btn.dataset.reportKey || "coach";
-      const slot = RAID_REPORT_SLOTS[reportKey] || RAID_REPORT_SLOTS.coach;
-      state.selectedRaidId = btn.dataset.openRaidReport;
-      state[slot.stateExpandedKey] = true;
-      state.scrollToReportKey = reportKey;
-      switchTab("raid-room");
+      openRaidReportInRoom(btn.dataset.openRaidReport, btn.dataset.reportKey || "coach");
     });
   });
 
@@ -5511,12 +5519,7 @@ function renderAttendanceView() {
       e.preventDefault();
       e.stopPropagation();
       playClickSound();
-      const reportKey = btn.dataset.reportKey || "coach";
-      const slot = RAID_REPORT_SLOTS[reportKey] || RAID_REPORT_SLOTS.coach;
-      state.selectedRaidId = btn.dataset.attOpenReport;
-      state[slot.stateExpandedKey] = true;
-      state.scrollToReportKey = reportKey;
-      switchTab("raid-room");
+      openRaidReportInRoom(btn.dataset.attOpenReport, btn.dataset.reportKey || "coach");
     });
   });
 
@@ -6030,6 +6033,16 @@ const RAID_REPORT_SLOTS = {
     variantClass: "lore-variant"
   }
 };
+
+function openRaidReportInRoom(raidId, reportKey = "coach") {
+  const safeKey = RAID_REPORT_SLOTS[reportKey] ? reportKey : "coach";
+  state.selectedRaidId = raidId;
+  Object.entries(RAID_REPORT_SLOTS).forEach(([k, slot]) => {
+    state[slot.stateExpandedKey] = k === safeKey;
+  });
+  state.scrollToReportKey = safeKey;
+  switchTab("raid-room");
+}
 
 function buildRaidReportShareUrl(raidId, reportKey = "coach") {
   const url = new URL(window.location.href);
@@ -6997,5 +7010,356 @@ function renderAddonsView() {
     } catch {
       showToast(rel.zipPublicUrl);
     }
+  });
+}
+
+// ============================================================================
+// VISTA 5: BIBLIOTECA DE INFORMES PARA HERMANDAD Y RELATOS NOVELADOS
+// ============================================================================
+function renderReportsView() {
+  const container = document.getElementById("reports-container");
+  if (!container) return;
+
+  const hasCoach = (r) => Boolean((r.coach_report || "").trim());
+  const hasLore = (r) => Boolean((r.lore_report || "").trim());
+  const hasAny = (r) => hasCoach(r) || hasLore(r);
+
+  const raidsWithReports = store.raids.filter(hasAny);
+  const coachCount = raidsWithReports.filter(hasCoach).length;
+  const loreCount = raidsWithReports.filter(hasLore).length;
+  const bothCount = raidsWithReports.filter((r) => hasCoach(r) && hasLore(r)).length;
+
+  const isMaintainer = store.isMaintainer();
+  const baseRaids =
+    isMaintainer && state.reportsShowPending
+      ? store.raids.filter((r) => hasAny(r) || isRaidArchived(r))
+      : raidsWithReports;
+
+  const q = (state.reportsSearch || "").trim().toLowerCase();
+  const filteredRaids = baseRaids
+    .filter((raid) => {
+      if (state.reportsFilter === "coach" && !hasCoach(raid)) return false;
+      if (state.reportsFilter === "lore" && !hasLore(raid)) return false;
+      if (state.reportsFilter === "both" && !(hasCoach(raid) && hasLore(raid))) return false;
+      if (!q) return true;
+      const tpl = INSTANCE_TEMPLATES[raid.instance_key] || {};
+      const haystack = `${raid.title || ""} ${tpl.short || ""} ${tpl.label || ""} ${raid.instance_key || ""}`.toLowerCase();
+      return haystack.includes(q);
+    })
+    .slice()
+    .sort((a, b) => new Date(b.raid_date).getTime() - new Date(a.raid_date).getTime());
+
+  const activeTz = getActiveLocalTimeZone();
+  const statusLabels = {
+    open: "Abierta",
+    locked: "Cerrada / Lista",
+    completed: "Completada",
+    cancelled: "🚫 Raid-Off"
+  };
+
+  const slotMeta = {
+    coach: {
+      title: "📋 Informe para Hermandad",
+      desc: "Análisis colectivo, rendimiento, wipes y botín real por jefe.",
+      openLabel: "📋 Ver Informe",
+      btnClass: "btn-ice",
+      cardClass: "is-coach"
+    },
+    lore: {
+      title: "📖 Relato Novelado",
+      desc: "Crónica literaria inmersiva de la incursión, anécdotas e ilustraciones.",
+      openLabel: "📖 Leer Relato",
+      btnClass: "btn-lore",
+      cardClass: "is-lore"
+    }
+  };
+
+  const cardsHtml = filteredRaids.length
+    ? filteredRaids
+        .map((raid) => {
+          const tpl = INSTANCE_TEMPLATES[raid.instance_key] || {
+            label: raid.instance_key.toUpperCase(),
+            short: raid.instance_key.toUpperCase(),
+            heroic: false
+          };
+          const tzAbbr = getShortTzAbbr(raid.raid_date, activeTz);
+          const linkedLog = (store.raidLogs || []).find((l) => l.raid_id === raid.id);
+          const coreCount = store.signups.filter(
+            (s) => s.raid_id === raid.id && s.roster_bucket === "core" && s.status !== "absent"
+          ).length;
+          const commentsCount = (store.raidComments || []).filter((c) => c.raid_id === raid.id).length;
+
+          const statsSummary = linkedLog
+            ? `<span>💀 <strong>${(linkedLog.bosses || []).length}</strong> bosses</span>
+               <span>🎁 <strong>${(linkedLog.loot_items || []).length}</strong> botín</span>`
+            : `<span>👥 <strong>${coreCount}/${raid.size}</strong> participantes</span>`;
+
+          const slotsHtml = ["coach", "lore"]
+            .map((slotKey) => {
+              const slot = RAID_REPORT_SLOTS[slotKey];
+              const meta = slotMeta[slotKey];
+              const rawVal = (raid[slot.field] || "").trim();
+              const isAvailable = Boolean(rawVal);
+              const fileRef = isAvailable ? parseCoachReportFileRef(rawVal) : null;
+              const shareUrl = buildRaidReportShareUrl(raid.id, slotKey);
+
+              if (!isAvailable) {
+                return `
+                  <div class="report-slot-card is-missing">
+                    <div>
+                      <div class="report-slot-top">
+                        <span class="report-slot-name">${meta.title}</span>
+                        <span class="coach-report-badge empty">Sin publicar</span>
+                      </div>
+                      <p class="report-slot-desc" style="margin-top:6px;">Todavía no hay publicación enlazada para esta banda.</p>
+                    </div>
+                    ${
+                      isMaintainer
+                        ? `<div class="report-slot-actions">
+                             <button type="button" class="btn btn-gold btn-sm" data-report-edit-id="${escapeHtml(
+                               raid.id
+                             )}" data-report-edit-key="${slotKey}">${escapeHtml(slot.addLabel)}</button>
+                           </div>`
+                        : ""
+                    }
+                  </div>
+                `;
+              }
+
+              return `
+                <div class="report-slot-card ${meta.cardClass}">
+                  <div>
+                    <div class="report-slot-top">
+                      <span class="report-slot-name">${meta.title}</span>
+                      <span class="coach-report-badge ready">Disponible</span>
+                    </div>
+                    <p class="report-slot-desc" style="margin-top:6px;">${meta.desc}</p>
+                    <span class="report-slot-source">${fileRef ? "📄 Archivo HTML estático" : "📝 Texto integrado"}</span>
+                  </div>
+                  <div class="report-slot-actions">
+                    <a
+                      href="${escapeHtml(shareUrl)}"
+                      class="btn ${meta.btnClass} btn-sm"
+                      data-report-open-id="${escapeHtml(raid.id)}"
+                      data-report-open-key="${slotKey}"
+                    >${meta.openLabel}</a>
+                    ${
+                      fileRef
+                        ? `<a
+                             href="${escapeHtml(fileRef)}"
+                             target="_blank"
+                             rel="noopener noreferrer"
+                             class="btn btn-sm"
+                             title="Abrir el archivo HTML original en una pestaña nueva"
+                           >↗️ Archivo</a>`
+                        : ""
+                    }
+                    <button
+                      type="button"
+                      class="btn btn-sm"
+                      data-report-copy-url="${escapeHtml(shareUrl)}"
+                      title="Copiar enlace directo para Discord"
+                    >🔗</button>
+                    ${
+                      isMaintainer
+                        ? `<button
+                             type="button"
+                             class="btn btn-sm"
+                             data-report-edit-id="${escapeHtml(raid.id)}"
+                             data-report-edit-key="${slotKey}"
+                             title="Editar enlace o contenido"
+                           >✏️</button>`
+                        : ""
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          const bothReady = hasCoach(raid) && hasLore(raid);
+
+          return `
+            <article class="report-archive-card ${bothReady ? "is-complete" : ""}">
+              <div class="report-archive-head">
+                <div class="report-archive-badges">
+                  <span class="raid-instance-badge ${tpl.heroic ? "heroic" : ""}">${escapeHtml(tpl.short)} · ${raid.size}J</span>
+                  <span class="raid-status-pill ${escapeHtml(raid.status)}">${statusLabels[raid.status] || raid.status}</span>
+                </div>
+                <h3 class="report-archive-title">${escapeHtml(raid.title)}</h3>
+                <div class="report-archive-meta">
+                  <span>🕒 <strong>${escapeHtml(formatRaidServerDate(raid.raid_date))}</strong> UTC (${escapeHtml(
+            formatRaidDate(raid.raid_date)
+          )} ${escapeHtml(tzAbbr)})</span>
+                  ${statsSummary}
+                </div>
+              </div>
+
+              <div class="report-slots-grid">
+                ${slotsHtml}
+              </div>
+
+              <div class="report-archive-footer">
+                <span>${
+                  commentsCount > 0
+                    ? `💬 ${commentsCount} comentario${commentsCount === 1 ? "" : "s"} en la sala`
+                    : "Haz clic en el informe o relato para abrirlo directamente"
+                }</span>
+                <button type="button" class="btn btn-sm" data-report-open-room="${escapeHtml(raid.id)}">
+                  ⚔️ Ver Sala de Raid
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("")
+    : `<div class="empty-state" style="grid-column: 1 / -1;">
+         <h3>📜 ${raidsWithReports.length === 0 ? "Aún no hay informes ni relatos publicados" : "Sin resultados para este filtro"}</h3>
+         <p style="margin-top:6px;">
+           ${
+             raidsWithReports.length === 0
+               ? "En cuanto se enlace el Informe de Hermandad o el Relato Novelado de una raid, aparecerán aquí organizados por fecha."
+               : "Prueba con otra búsqueda o cambia el filtro superior."
+           }
+         </p>
+       </div>`;
+
+  const filterBtn = (key, label) =>
+    `<button type="button" class="filter-pill ${state.reportsFilter === key ? "active" : ""}" data-reports-filter="${key}">${label}</button>`;
+
+  container.innerHTML = `
+    <div class="section-toolbar">
+      <div class="toolbar-left">
+        <h2 class="section-title">📜 Informes de Hermandad &amp; Relatos</h2>
+        <div class="filter-pills" id="reports-filters">
+          ${filterBtn("all", "Todos")}
+          ${filterBtn("coach", "📋 Con Informe")}
+          ${filterBtn("lore", "📖 Con Relato")}
+          ${filterBtn("both", "✨ Completos")}
+        </div>
+      </div>
+      <div class="toolbar-right" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input
+          class="input"
+          type="text"
+          id="reports-search-input"
+          placeholder="Buscar raid o instancia..."
+          value="${escapeHtml(state.reportsSearch)}"
+          style="width:210px;"
+        />
+        ${
+          isMaintainer
+            ? `<label class="reports-maintainer-toggle" title="Incluir raids finalizadas que aún no tienen informe o relato">
+                 <input type="checkbox" id="reports-show-pending" ${state.reportsShowPending ? "checked" : ""} />
+                 Sin publicar
+               </label>`
+            : ""
+        }
+        <button type="button" class="btn btn-sm" id="btn-copy-reports-tab-url" title="Copiar enlace directo a esta pestaña">🔗 Copiar enlace</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <span class="kpi-label">Raids Documentadas</span>
+        <span class="kpi-value">${raidsWithReports.length}</span>
+        <span class="kpi-sub">Con informe o relato</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">📋 Informes Hermandad</span>
+        <span class="kpi-value">${coachCount}</span>
+        <span class="kpi-sub">Análisis y botín</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">📖 Relatos Novelados</span>
+        <span class="kpi-value">${loreCount}</span>
+        <span class="kpi-sub">Crónicas literarias</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">✨ Ediciones Completas</span>
+        <span class="kpi-value">${bothCount}</span>
+        <span class="kpi-sub">Informe + Relato</span>
+      </div>
+    </div>
+
+    <div class="reports-archive-grid">
+      ${cardsHtml}
+    </div>
+  `;
+
+  container.querySelectorAll("[data-reports-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playClickSound();
+      state.reportsFilter = btn.dataset.reportsFilter || "all";
+      renderReportsView();
+    });
+  });
+
+  const searchEl = document.getElementById("reports-search-input");
+  searchEl?.addEventListener("input", (e) => {
+    const pos = e.target.selectionStart;
+    state.reportsSearch = e.target.value;
+    renderReportsView();
+    const nextEl = document.getElementById("reports-search-input");
+    if (nextEl) {
+      nextEl.focus();
+      if (typeof pos === "number") nextEl.setSelectionRange(pos, pos);
+    }
+  });
+
+  document.getElementById("reports-show-pending")?.addEventListener("change", (e) => {
+    state.reportsShowPending = e.target.checked;
+    renderReportsView();
+  });
+
+  document.getElementById("btn-copy-reports-tab-url")?.addEventListener("click", async () => {
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("tab", "reports");
+    const tabUrl = url.toString();
+    try {
+      await navigator.clipboard.writeText(tabUrl);
+      showToast("🔗 Enlace de Informes & Relatos copiado.");
+    } catch {
+      showToast(tabUrl);
+    }
+  });
+
+  container.querySelectorAll("[data-report-open-id]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      playClickSound();
+      openRaidReportInRoom(link.dataset.reportOpenId, link.dataset.reportOpenKey || "coach");
+    });
+  });
+
+  container.querySelectorAll("[data-report-copy-url]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const shareUrl = btn.dataset.reportCopyUrl;
+      if (!shareUrl) return;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("🔗 Enlace directo copiado para Discord.");
+      } catch {
+        showToast(shareUrl);
+      }
+    });
+  });
+
+  container.querySelectorAll("[data-report-edit-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const raid = store.raids.find((r) => r.id === btn.dataset.reportEditId);
+      if (raid) openRaidReportModal(raid, btn.dataset.reportEditKey || "coach");
+    });
+  });
+
+  container.querySelectorAll("[data-report-open-room]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playClickSound();
+      state.selectedRaidId = btn.dataset.reportOpenRoom;
+      switchTab("raid-room");
+    });
   });
 }

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Milonga&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261220d" />
+  <link rel="stylesheet" href="styles.css?v=20261223a" />
 </head>
 <body>
   <div class="frost-ambient" aria-hidden="true"></div>
@@ -64,6 +64,11 @@
           <span class="nav-icon">📊</span>
           <span>Asistencia & Loot</span>
           <span class="nav-pill" id="nav-count-logs">0</span>
+        </button>
+        <button class="nav-tab" data-tab="reports" id="tab-btn-reports">
+          <span class="nav-icon">📜</span>
+          <span>Informes &amp; Relatos</span>
+          <span class="nav-pill" id="nav-count-reports">0</span>
         </button>
         <button class="nav-tab" data-tab="addons" id="tab-btn-addons">
           <span class="nav-icon">🧩</span>
@@ -135,7 +140,12 @@
         <div id="attendance-container"></div>
       </section>
 
-      <!-- VISTA 5: ADDONS DE HERMANDAD -->
+      <!-- VISTA 5: INFORMES DE HERMANDAD Y RELATOS NOVELADOS -->
+      <section id="view-reports" class="view-section">
+        <div id="reports-container"></div>
+      </section>
+
+      <!-- VISTA 6: ADDONS DE HERMANDAD -->
       <section id="view-addons" class="view-section">
         <div id="addons-container"></div>
       </section>
@@ -191,9 +201,9 @@
 
   <!-- Supabase JS v2 (CDN ligero para GitHub Pages; si no hay red o claves, el modo local sigue funcionando) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=20261220d"></script>
-  <script src="js/wow-data.js?v=20261220d"></script>
-  <script src="js/auth-store.js?v=20261220d"></script>
-  <script src="js/app.js?v=20261220d"></script>
+  <script src="config.js?v=20261223a"></script>
+  <script src="js/wow-data.js?v=20261223a"></script>
+  <script src="js/auth-store.js?v=20261223a"></script>
+  <script src="js/app.js?v=20261223a"></script>
 </body>
 </html>
