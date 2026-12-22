@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Vigilia de la Agonía y el Milagro de la Luz · Relato Novelado — World of Wanos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Milonga&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'MediciText';
+      src: url('../../assets/fonts/MediciText.woff2') format('woff2'),
+           url('../../assets/fonts/MediciText.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+    body {
+      margin: 0;
+      padding: 10px 4px 36px;
+      background: #06080e;
+      color: #e2e8f2;
+    }
+    .wr-novel-book {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      font-family: 'Milonga', 'Crimson Pro', Georgia, 'Times New Roman', serif;
+      line-height: 1.84;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wr-novel-cover { background: linear-gradient(165deg, #101729 0%, #080c17 100%); border: 1px solid #2b3b5c; border-top: 3px solid #ffd100; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.65); }
+    .wr-novel-cover img { width: 100%; max-height: 460px; object-fit: cover; object-position: center 24%; display: block; border-bottom: 1px solid rgba(255,209,0,0.24); }
+    .wr-novel-cover-body { padding: 34px 36px 36px; text-align: center; }
+    .wr-novel-kicker { display: inline-block; font-family: 'Inter', system-ui, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #38bdf8; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.28); border-radius: 999px; padding: 5px 14px; margin-bottom: 14px; }
+    .wr-novel-title { margin: 0; font-family: 'Milonga', 'Cinzel', Georgia, serif; font-size: clamp(1.9rem, 3.3vw, 2.75rem); font-weight: 400; color: #ffd100; -webkit-text-stroke: 0.7px #ffd100; paint-order: stroke fill; text-shadow: 0 2px 14px rgba(255,209,0,0.22); line-height: 1.22; letter-spacing: 0.02em; }
+    .wr-novel-epigraph { margin: 16px auto 0; max-width: 82ch; font-size: 19.5px; font-style: italic; color: #b8c7dc; }
+    .wr-tz-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; border-radius: 999px; font-family: 'Inter', system-ui, sans-serif; font-size: 12px; font-weight: 600; color: #fde68a; background: rgba(255,209,0,0.1); border: 1px solid rgba(255,209,0,0.28); }
+    .wr-novel-toc { background: #0b111e; border: 1px solid #243350; border-radius: 16px; padding: 26px 30px; }
+    .wr-novel-toc-title { margin: 0 0 16px; font-family: 'Cinzel', Georgia, serif; font-size: 15px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8be0ff; }
+    .wr-novel-toc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px 18px; }
+    .wr-novel-toc-grid a { font-family: 'Inter', system-ui, sans-serif; font-size: 13.5px; font-weight: 600; color: #cbd5e1; text-decoration: none; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(56,189,248,0.12); background: rgba(15,23,42,0.55); display: block; }
+    .wr-novel-toc-grid a:hover { border-color: rgba(255,209,0,0.45); color: #ffd100; }
+    .wr-novel-cast { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 18px; font-family: 'Inter', system-ui, sans-serif; font-size: 13px; }
+    .wr-novel-cast-card { background: #090e1a; border: 1px solid #23324f; border-radius: 12px; padding: 16px 18px; color: #cbd5e1; line-height: 1.6; }
+    .wr-novel-cast-name { display: block; font-family: 'Cinzel', Georgia, serif; font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+    .wr-novel-cast-role { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #889db8; margin-bottom: 6px; }
+    .wr-novel-chap-foot { display: flex; justify-content: flex-end; margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(56,189,248,0.14); }
+    .wr-novel-chap-foot a { font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px; font-weight: 700; color: #8be0ff; text-decoration: none; padding: 6px 13px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.25); background: rgba(56,189,248,0.08); }
+    .wr-novel-chap-foot a:hover { border-color: rgba(255,209,0,0.45); color: #ffd100; }
+    .wr-novel-chapter { background: linear-gradient(175deg, #0e1525 0%, #090e1a 100%); border: 1px solid #22304b; border-radius: 16px; padding: 36px 38px 40px; display: flex; flex-direction: column; gap: 22px; }
+    .wr-novel-chap-head { text-align: center; padding-bottom: 18px; border-bottom: 1px solid rgba(255,209,0,0.2); }
+    .wr-novel-chap-num { display: block; font-family: 'Inter', system-ui, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #38bdf8; margin-bottom: 6px; }
+    .wr-novel-chap-title { margin: 0; font-family: 'Milonga', 'Cinzel', Georgia, serif; font-size: clamp(1.42rem, 2.45vw, 1.92rem); font-weight: 400; color: #ffd100; -webkit-text-stroke: 0.55px #ffd100; paint-order: stroke fill; text-shadow: 0 2px 10px rgba(255,209,0,0.16); line-height: 1.25; }
+    .wr-novel-chap-sub { margin: 8px 0 0; font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px; color: #889db8; }
+    .wr-novel-prose p { margin: 0 auto 20px; max-width: 96ch; font-family: 'Milonga', 'Crimson Pro', Georgia, serif; font-size: 18.5px; color: #dde6f3; text-align: left; }
+    .wr-novel-prose p:last-child { margin-bottom: 0; }
+    .wr-novel-cap-box { position: relative; float: left; width: 78px; height: 78px; margin: 7px 14px 0 0; background: radial-gradient(circle at 30% 25%, #193b7a 0%, #0d204a 65%, #060f26 100%); border: 2px solid #ffd100; border-radius: 9px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75), 0 0 16px rgba(56, 189, 248, 0.22); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .wr-novel-cap-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .wr-novel-cap-ch { position: relative; z-index: 1; font-family: 'MediciText', 'Milonga', Georgia, serif; font-size: 44px; line-height: 1; padding-bottom: 3px; color: #ffd100; text-shadow: 0 3px 12px rgba(0,0,0,0.9); }
+    .wr-novel-quote { margin: 8px auto 22px; max-width: 88ch; padding: 15px 22px; border-left: 3px solid #ffd100; background: rgba(255,209,0,0.05); border-radius: 0 10px 10px 0; font-size: 18.5px; font-style: italic; color: #e9d9a4; }
+    .wr-novel-fig { margin: 16px auto 20px; max-width: 96ch; width: 100%; box-sizing: border-box; background: #070b14; border: 1px solid #253452; border-radius: 14px; padding: 12px; }
+    .wr-novel-fig img { width: 100%; height: auto; border-radius: 9px; display: block; }
+    .wr-novel-fig figcaption { margin-top: 10px; font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px; color: #93a7c2; text-align: center; }
+    .wr-novel-rune { text-align: center; color: #ffd100; opacity: 0.55; letter-spacing: 0.45em; font-size: 14px; margin: 2px 0; }
+    .wr-novel-book .c-dk { color: #e05268; font-weight: 600; }
+    .wr-novel-book .c-druid { color: #ff9436; font-weight: 600; }
+    .wr-novel-book .c-hunter { color: #b8dc86; font-weight: 600; }
+    .wr-novel-book .c-mage { color: #7ad5f5; font-weight: 600; }
+    .wr-novel-book .c-paladin { color: #f6a0c7; font-weight: 600; }
+    .wr-novel-book .c-priest { color: #f8fafc; font-weight: 600; }
+    .wr-novel-book .c-rogue { color: #fff685; font-weight: 600; }
+    .wr-novel-book .c-shaman { color: #4ba3f7; font-weight: 600; }
+    .wr-novel-book .c-warlock { color: #a99ad8; font-weight: 600; }
+    .wr-novel-book .c-warrior { color: #d6af85; font-weight: 600; }
+    .wr-novel-audio-card { background: linear-gradient(160deg, #10182b 0%, #090e1a 100%); border: 1px solid rgba(255,209,0,0.3); border-left: 4px solid #ffd100; border-radius: 16px; padding: 20px 24px; font-family: 'Inter', system-ui, sans-serif; }
+    .wr-novel-audio-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .wr-novel-audio-title { margin: 0; font-family: 'Cinzel', Georgia, serif; font-size: 16px; font-weight: 800; color: #ffd100; }
+    .wr-novel-audio-meta { font-size: 12px; color: #93a7c2; }
+    .wr-novel-audio-card audio { width: 100%; margin: 12px 0 10px; border-radius: 999px; color-scheme: dark; }
+    .wr-novel-audio-jumps { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+    .wr-novel-audio-jumps a { font-size: 12px; font-weight: 600; color: #bae6fd; text-decoration: none; padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.24); }
+    .wr-novel-audio-jumps a:hover, .wr-novel-audio-jumps a.is-active { border-color: rgba(255,209,0,0.55); background: rgba(255,209,0,0.14); color: #ffd100; }
+    .wr-novel-audio-credits { margin: 10px 0 0; font-size: 11px; color: #7085a3; }
+    .wr-novel-spotify-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .wr-novel-spotify-btn { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; background: rgba(29,185,84,0.16); border: 1px solid rgba(29,185,84,0.48); color: #86efac; font-size: 12.5px; font-weight: 700; text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+    .wr-novel-spotify-btn:hover { background: rgba(29,185,84,0.28); border-color: #1db954; color: #dcfce7; }
+  </style>
+</head>
+<body>
+  <article class="wr-novel-book">
+
+    <header class="wr-novel-cover">
+      <img src="img/hero_icc25n_relato.webp" alt="La expedición de World of Wanos marchando bajo las auroras de la Ciudadela de la Corona de Hielo" />
+      <div class="wr-novel-cover-body">
+        <span class="wr-novel-kicker">Relato Novelado · Crónicas de World of Wanos</span>
+        <h1 class="wr-novel-title">La Vigilia de la Agonía y el Milagro de la Luz</h1>
+        <p class="wr-novel-epigraph">«Ni la escarcha de las puertas, ni las plagas del alquimista, ni el aliento de la dragona pudieron quebrar a veinticinco corazones unidos por el DissCordo hasta ver caer al Rey Exánime al primer embate.»</p>
+        <div style="margin-top:14px;"><span class="wr-tz-pill" data-tz-badge="lore">🕰️ Crónica según la hora de Azeroth</span></div>
+      </div>
+    </header>
+
+    <nav class="wr-novel-toc" id="indice-cronica" aria-label="Índice de capítulos">
+      <h2 class="wr-novel-toc-title">Índice de la Crónica (Prólogo, 8 Capítulos y Epílogo)</h2>
+      <div class="wr-novel-toc-grid">
+        <a href="#cap-prologo">Prólogo · Las Puertas de Corona de Hielo</a>
+        <a href="#cap-1">Cap. I · Tuétano y Lady Susurramuerte</a>
+        <a href="#cap-2">Cap. II · El Rompecielos y Libramorte</a>
+        <a href="#cap-3">Cap. III · Precioso, Panzachancro y Carapútrea</a>
+        <a href="#cap-4">Cap. IV · Príncipes de Sangre y Lana&#x27;thel</a>
+        <a href="#cap-5">Cap. V · Profesor Putricidio</a>
+        <a href="#cap-6">Cap. VI · Valithria Caminasueños y Dientefrío</a>
+        <a href="#cap-7">Cap. VII · Sindragosa</a>
+        <a href="#cap-8">Cap. VIII · El Trono Helado</a>
+        <a href="#cap-epilogo">Epílogo · El Reparto de la Victoria</a>
+      </div>
+    </nav>
+
+    <section class="wr-novel-chapter" id="cap-prologo">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Prólogo · <time datetime="2026-12-21T00:00:00Z" data-end="2026-12-21T01:07:00Z" data-tz-show="both" data-tz-lore="1">00:00 – 01:07 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">Las Puertas de Corona de Hielo</h2>
+        <p class="wr-novel-chap-sub">El Umbral de los Veinticinco y la Travesura de Escarcha</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrCapGrad1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrCapGrad1)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrCapGrad1)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrCapGrad1)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrCapGrad1)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrCapGrad1)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrCapGrad1)"/><circle cx="50" cy="92" r="3" fill="url(#wrCapGrad1)"/><circle cx="8" cy="50" r="3" fill="url(#wrCapGrad1)"/><circle cx="92" cy="50" r="3" fill="url(#wrCapGrad1)"/></svg><span class="wr-novel-cap-ch">H</span></span>abía noches en Dalaran en que las campanas de los santuarios sonaban con prisa febril, llamando a los guerreros de medio continente antes de que el hielo cerrara los pasos del norte. Al filo de la medianoche, mientras el viento azulado barría los tejados de la ciudad flotante, los pregoneros de <strong>World of Wanos</strong> —el mago no-muerto <span class="c-mage">Paolon</span> y la cazadora draenei <span class="c-hunter">Kriris</span>, ceñida ya en su armadura carmesí Ahn'Kahar con el arco <em>Buscacorazones de Brisaveloz</em> a la espalda— reunían nombres, armas y juramentos junto a la comitiva. Acudió <span class="c-mage">Velicer</span>, la hechicera elfa de sangre de fuego y arcano, empuñando el bastón <em>Halion, del amor olvidado</em> tras haber compartido hogar y sortilegios de ilusión estética con su inseparable <span class="c-hunter">Franfranco</span>; llegó también el pícaro humano <span class="c-rogue">Dachel</span> desde las sombras de su doble identidad, dudando entre desnudar los filos de combate —<em>Llamada del caos</em> y su hacha de guerra— o vestir pieles druídicas, mientras el orcino <span class="c-warrior">Sbash</span> terminaba de preparar la partida antes de ceder el relevo a su camarada.
+        </p>
+        <p>A través de <strong>el DissCordo</strong> —aquel viejo hechizo de comunión que tejía una cuerda invisible entre las mentes y las voces de los hermanos incluso a cientos de leguas de distancia— vigilaba la formación el propio Gran Maestre <span class="c-shaman">Morgo</span>. No pisaría aquella noche la piedra helada con sus propias botas, mas su voz bronca y atenta resonaba en los oídos de todos desde el primer instante:</p>
+        <blockquote class="wr-novel-quote">«No somos tontos, hermanos; somos mayores y bien sabemos distinguir quién viene con lealtad de quien busca tan solo arrimarse al fuego ajeno.»</blockquote>
+        <p>No faltó la primera travesura antes siquiera de cruzar el portón mayor. Apenas pasadas las <time datetime="2026-12-21T00:38:00Z" data-tz-lore="1">00:38 (hora de Azeroth)</time>, mientras <span class="c-dk">Piedryta</span>, el caballero de la muerte enano de sangre con su pesado <em>Filo de las Sombras</em>, contenía a los primeros centinelas malditos de la entrada, una bestia compañera escapada al descuido desató la ira de los <em>Sirvientes del Trono</em>. A las <time datetime="2026-12-21T00:47:00Z" data-tz-lore="1">00:47 (hora de Azeroth)</time>, una violenta <em>Explosión glacial</em> estalló en mitad de la antesala como un cántaro de escarcha pura, tumbando en siete latidos a dieciocho aventureros de golpe —entre ellos <span class="c-hunter">Kriris</span>, <span class="c-priest">Sinceret</span>, <span class="c-mage">Velicer</span>, <span class="c-mage">Azmara</span>, <span class="c-warlock">Phyrosblack</span>, <span class="c-warrior">Thynb</span>, <span class="c-warrior">Kaelenz</span> y <span class="c-paladin">Khazerkpally</span>—. Lejos de amilanarse, la orco <span class="c-warrior">Tussera</span> —imponente en sus placas oscuras de señor Ymirjar con el mandoble <em>Glorenzelg</em> y la maza <em>Creadora de criptas</em>— rompió en sonoras carcajadas por el <em>DissCordo</em> ante el desastre de las bestias sueltas, mientras <span class="c-hunter">Kriris</span> juraba entre risas nerviosas que su pergamino delator (<em>«el chismoso»</em>) descubriría quién había despertado primero al guardián y <span class="c-mage">Velicer</span> murmuraba con media sonrisa: <em>«Según mis crónicas de batalla, algo sospechoso hubo en la vanguardia…»</em>. Con los caídos en pie de nuevo y las bandejas de festín aún humeantes sobre la piedra, veinticinco estandartes quedaron alineados ante el primer sagrario de la Plaga.</p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <section class="wr-novel-chapter" id="cap-1">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Cap. I · <time datetime="2026-12-21T01:07:00Z" data-end="2026-12-21T01:20:00Z" data-tz-show="both" data-tz-lore="1">01:07 – 01:20 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">Tuétano y Lady Susurramuerte</h2>
+        <p class="wr-novel-chap-sub">El Gigante de Hueso y la Dama de los Susurros</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrCapGrad2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrCapGrad2)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrCapGrad2)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrCapGrad2)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrCapGrad2)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrCapGrad2)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrCapGrad2)"/><circle cx="50" cy="92" r="3" fill="url(#wrCapGrad2)"/><circle cx="8" cy="50" r="3" fill="url(#wrCapGrad2)"/><circle cx="92" cy="50" r="3" fill="url(#wrCapGrad2)"/></svg><span class="wr-novel-cap-ch">A</span></span> las <time datetime="2026-12-21T01:07:00Z" data-tz-lore="1">01:07 (hora de Azeroth)</time>, el estruendo de <em>Lord Tuétano</em> retumbó bajo la bóveda de mosaicos de calaveras. Flotando sin piernas sobre su torbellino de huesos, con cuatro cráneos ardientes coronando la armadura y llamas de fuego cian brotándole de las costillas mientras blandía su colosal hacha ósea, el guardián cargó contra <span class="c-dk">Piedryta</span>. No hubo vacilación: <span class="c-hunter">Chuchurut</span>, <span class="c-hunter">Kriris</span>, <span class="c-rogue">Asesinando</span> y <span class="c-rogue">Dachel</span> encauzaron cada flecha y cada estocada con <em>Redirección</em> y <em>Secretos del oficio</em> directamente hacia el escudo del enano; <span class="c-shaman">Campatas</span> desató el <em>Heroísmo</em> elemental y <span class="c-shaman">Herfel</span> respondió con su <em>Ansia de sangre</em>, mientras <span class="c-paladin">Palacayampa</span> sostenía las armaduras al borde del filo. Sin una sola baja, entre llamas arcanas de <span class="c-mage">Velicer</span> y <span class="c-mage">Azmara</span> y la sombra implacable de <span class="c-priest">Sinceret</span>, el paladín elfo <span class="c-paladin">Khazerkpally</span> descargó una <em>Sentencia de corrupción</em> definitiva tras ciento veintisiete segundos de combate, haciendo añicos la osamenta del gigante.
+        </p>
+        <figure class="wr-novel-fig">
+          <img src="img/relato_tuetano_antesala.webp" alt="Lord Tuétano flotando en fuego cian sobre la sala de calaveras frente a la vanguardia de World of Wanos" />
+          <figcaption>Lord Tuétano flotando en fuego cian sobre la sala de calaveras frente a la vanguardia de World of Wanos</figcaption>
+        </figure>
+        <p>Subieron sin demora las escalinatas hacia el oratorio de <em>Lady Susurramuerte</em>, donde los sumos sacerdotes portavoz de la muerte conjuraban descargas oscuras que <span class="c-dk">Piedryta</span> cortaba una y otra vez con <em>Helada mental</em>. En los preparativos, el sacerdote <span class="c-priest">Amaterassuh</span> confesaba por el <em>DissCordo</em> que la bruma de la comunión mágica se le espesaba en el yelmo y debía mantener el enlace desde un pequeño talismán de bolsillo para que sus conjuros no se entrecortaran. A las <time datetime="2026-12-21T01:16:00Z" data-tz-lore="1">01:16 (hora de Azeroth)</time> comenzó el asalto contra la dama fanática. <span class="c-mage">Velicer</span> desató su fuego abrasador para colocarse entre las primeras lanzas de la noche, mientras <span class="c-hunter">Kriris</span> pedía al druida lechúcico que envolviera en <em>Ciclón</em> a cualquier hermano poseído por los susurros. No fue incruento el choque: al filo del minuto y medio, la peste y la furia de un fanático deformado tumbaron en tres segundos a <span class="c-rogue">Dachel</span>, al guerrero orco <span class="c-warrior">Thynb</span>, a <span class="c-paladin">Khazerkpally</span> y al brujo <span class="c-warlock">Phyrosblack</span>; mas <span class="c-paladin">Brakarelduro</span> alzó su <em>Escudo divino</em>, <span class="c-shaman">Campatas</span> sostuvo el aliento de la banda y, a los ciento noventa y siete segundos, la propia <span class="c-warrior">Tussera</span> partió la resistencia de la nigromante con un golpe salvaje de <em>Sed de sangre</em>.</p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <section class="wr-novel-chapter" id="cap-2">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Cap. II · <time datetime="2026-12-21T01:23:00Z" data-end="2026-12-21T01:35:00Z" data-tz-show="both" data-tz-lore="1">01:23 – 01:35 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">El Rompecielos y Libramorte</h2>
+        <p class="wr-novel-chap-sub">Mochilas de Fuego y el Hijo de Colmillosauro</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrCapGrad3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrCapGrad3)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrCapGrad3)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrCapGrad3)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrCapGrad3)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrCapGrad3)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrCapGrad3)"/><circle cx="50" cy="92" r="3" fill="url(#wrCapGrad3)"/><circle cx="8" cy="50" r="3" fill="url(#wrCapGrad3)"/><circle cx="92" cy="50" r="3" fill="url(#wrCapGrad3)"/></svg><span class="wr-novel-cap-ch">A</span></span> las <time datetime="2026-12-21T01:23:00Z" data-tz-lore="1">01:23 (hora de Azeroth)</time>, las cubiertas de hierro de <em>El Rompecielos</em> crujieron entre ventiscas heladas cuando el navío de guerra enemigo surgió entre la niebla. Nada de pasarelas ni puentes tendidos entre quillas: cada aventurero ciñó a su espalda las <strong>mochilas propulsoras</strong> de ingeniería goblin para cruzar el abismo aéreo a golpe de fuego y vapor. <em>«¡Salten todos por el costado izquierdo!»</em>, bramaba <span class="c-hunter">Kriris</span> mientras <span class="c-paladin">Brakarelduro</span> se lanzaba al vacío entre vítores, abordando la cubierta contraria para silenciar al mago de batalla que helaba los cañones antes de regresar volando entre andanadas de pólvora. Apenas dos minutos duró la batalla en los cielos, cerrada cuando la escarcha residual de <span class="c-dk">Piedryta</span> apagó al último adversario.
+        </p>
+        <figure class="wr-novel-fig">
+          <img src="img/relato_rompecielos.webp" alt="Los campeones saltando con mochilas propulsoras entre el Rompecielos y el navío enemigo bajo ventiscas" />
+          <figcaption>Los campeones saltando con mochilas propulsoras entre el Rompecielos y el navío enemigo bajo ventiscas</figcaption>
+        </figure>
+        <p>Más allá de los cañones aguardaba una herida abierta de la historia. Ante la puerta de la ciudadela interior, el anciano alto señor supremo Colmillosauro evocó en voz baja la promesa hecha años atrás ante el Portal Oscuro de proteger a su hijo; mas frente a él no se alzaba un guerrero libre, sino <em>Libramorte Colmillosauro</em>, siervo encadenado por la escarcha a las <time datetime="2026-12-21T01:31:00Z" data-tz-lore="1">01:31 (hora de Azeroth)</time>. <span class="c-warrior">Tussera</span>, <span class="c-warrior">Thynb</span> y <span class="c-mage">Velicer</span> —que tejía sus <em>Bolas de Fuego</em> y <em>Piroexplosiones</em> con precisión letal hasta situarse en el podio de daño de toda la expedición— abatieron las bestias de sangre antes de que alcanzaran a los sanadores, mientras <span class="c-hunter">Kriris</span> rogaba escudos sacros sobre la hechicera y agradecía al druida lechúcico su celo con el viento. Solo el pícaro <span class="c-rogue">Asesinando</span> cayó víctima de la <em>Marca del campeón caído</em> tras más de dos minutos de asalto, antes de que <span class="c-warlock">Phyrosblack</span> cerrara la tragedia consumiendo los últimos hálitos del caballero con <em>Drenar alma</em>.</p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <section class="wr-novel-chapter" id="cap-3">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Cap. III · <time datetime="2026-12-21T01:36:00Z" data-end="2026-12-21T01:58:00Z" data-tz-show="both" data-tz-lore="1">01:36 – 01:58 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">Precioso, Panzachancro y Carapútrea</h2>
+        <p class="wr-novel-chap-sub">La Palabra Mágica y los Talleres de la Peste</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrCapGrad4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrCapGrad4)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrCapGrad4)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrCapGrad4)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrCapGrad4)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrCapGrad4)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrCapGrad4)"/><circle cx="50" cy="92" r="3" fill="url(#wrCapGrad4)"/><circle cx="8" cy="50" r="3" fill="url(#wrCapGrad4)"/><circle cx="92" cy="50" r="3" fill="url(#wrCapGrad4)"/></svg><span class="wr-novel-cap-ch">L</span></span>os pasillos de los Talleres de la Peste hervían de podredumbre y chanzas. Al cruzar ante los primeros guardianes alados, la voz de <span class="c-shaman">Morgo</span> tronó por el <em>DissCordo</em> con sorna implacable contra la pereza: <em>«¡Peguen, débiles, que estáis mirando las musarañas!»</em>, arrancando carcajadas a <span class="c-warrior">Tussera</span> y <span class="c-paladin">Palacayampa</span> mientras <span class="c-druid">Alquinta</span> lograba un diminuto tres en el juego del azar por unas manoplas invernales. Más adelante, frente a los gigantescos canes mutados <em>Precioso</em> y <em>Apestoso</em> a las <time datetime="2026-12-21T01:39:00Z" data-tz-lore="1">01:39 (hora de Azeroth)</time>, <span class="c-hunter">Kriris</span> se enredó en su propio nervio gritando órdenes entre risas de <span class="c-shaman">Campatas</span>, y reclamó a <span class="c-shaman">Morgo</span> su <em>Cólera</em> con tanta prisa que <span class="c-rogue">Dachel</span> tuvo que frenarlo en seco por el <em>DissCordo</em>: <em>«¡Tienes que decir la palabra clave! ¡Por favor, por favor!»</em>, desatando un coro de burlas cariñosas entre los hermanos mientras la bestia caía envuelta en hedor.
+        </p>
+        <p>A las <time datetime="2026-12-21T01:45:00Z" data-tz-lore="1">01:45 (hora de Azeroth)</time>, antes de enfrentar a <em>Panzachancro</em>, el chamán <span class="c-shaman">Campatas</span> lanzó una advertencia solemne desde su puesto de sanación: <em>«¡Al que me vomite encima le retiro la palabra!»</em>. Al instante estalló el combate: <span class="c-priest">Secrecion</span> vertió una <em>Infusión de poder</em> sobre <span class="c-mage">Velicer</span> que hizo arder sus conjuros como antorchas vivas, mientras <span class="c-warrior">Tussera</span>, <span class="c-priest">Sinceret</span> y <span class="c-priest">Amaterassuh</span> golpeaban sin tregua y los cazadores y druidas reunían esporas para resistir el añublo acre. Ni siquiera la caída de <span class="c-paladin">Nigthsilver</span> a los ochenta y ocho segundos detuvo el empuje, culminado por <span class="c-warlock">Qapaq</span> con un <em>Fuego de alma</em> que tumbó al coloso. Sin apenas tomar aliento, a las <time datetime="2026-12-21T01:53:00Z" data-tz-lore="1">01:53 (hora de Azeroth)</time>, la banda marchó sobre <em>Carapútrea</em>. <span class="c-hunter">Kriris</span> y <span class="c-rogue">Dachel</span> repetían sin cesar que nadie disipara las infecciones antes de tiempo mientras los mocos pequeños convergían en el centro de la cámara; <span class="c-paladin">Brakarelduro</span> sucumbió al veneno mutado y <span class="c-priest">Sinceret</span> cayó ante el zarpazo de un moco gigante segundos antes de que la <em>Ignición</em> ardiente de <span class="c-mage">Azmara</span> consumiera al monstruo. Fue justo al salir del ala cuando <span class="c-warrior">Kaelenz</span> aseguró la segunda <em>Sangre ácida</em> para sus fraguas y estalló el debate jovial sobre el <em>Objeto desprendido extraño</em>, que finalmente fue a parar al juego del azar en manos de la sacerdotisa <span class="c-priest">Sinceret</span>.</p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <section class="wr-novel-chapter" id="cap-4">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Cap. IV · <time datetime="2026-12-21T02:14:00Z" data-end="2026-12-21T02:44:00Z" data-tz-show="both" data-tz-lore="1">02:14 – 02:44 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">Príncipes de Sangre y Lana&#x27;thel</h2>
+        <p class="wr-novel-chap-sub">El Incentivo Estratégico y la Reina Carmesí</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrCapGrad5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrCapGrad5)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrCapGrad5)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrCapGrad5)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrCapGrad5)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrCapGrad5)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrCapGrad5)"/><circle cx="50" cy="92" r="3" fill="url(#wrCapGrad5)"/><circle cx="8" cy="50" r="3" fill="url(#wrCapGrad5)"/><circle cx="92" cy="50" r="3" fill="url(#wrCapGrad5)"/></svg><span class="wr-novel-cap-ch">A</span></span>l pie de la Sala Carmesí esperaba una trampa de disciplina. Los <em>Tácticos</em> y <em>Tenientes Caídos Oscuros</em> exigían foco ordenado, mas las espadas solían desviarse hacia el blanco equivocado. A las <time datetime="2026-12-21T02:14:00Z" data-tz-lore="1">02:14 (hora de Azeroth)</time>, <span class="c-hunter">Kriris</span> ideó un conjuro infalible para enderezar la puntería de veinticinco guerreros: prometió llevar al juego del azar una codiciada <em>Saronita primordial</em> si caían primero los dos tácticos marcados, advirtiendo que guardaría el mineral en su alforja si alguien mataba antes al teniente. <em>«¡Voy a darle al teniente para que os quedéis sin nada!»</em>, bromeaba <span class="c-warrior">Tussera</span> por el <em>DissCordo</em> con risa pícara mientras <span class="c-paladin">Brakarelduro</span> y <span class="c-warrior">Thynb</span> celebraban el ingenioso <em>«incentivo estratégico»</em>, que obró el milagro de alinear todas las hojas en una sola dirección.
+        </p>
+        <p>A las <time datetime="2026-12-21T02:23:00Z" data-tz-lore="1">02:23 (hora de Azeroth)</time> despertaron los tres <em>Príncipes de Sangre</em>: Valanar, Keleseth y Taldaram. Mientras los cazadores mantenían a raya las esferas cinéticas que descendían hacia la plataforma y <span class="c-paladin">Nigthsilver</span> aguantaba al trío real con apoyo de la <em>Mano de protección</em> de <span class="c-paladin">Palacayampa</span>, <span class="c-mage">Azmara</span>, <span class="c-warlock">Phyrosblack</span> y <span class="c-mage">Velicer</span> entablaron un duelo de llamas y sombras sobre las baldosas rojas hasta que una <em>Bola de Fuego</em> de la elfa puso fin al consejo vampírico. Poco después se incorporó al enlace del <em>DissCordo</em> el druida <span class="c-druid">Pipiicito</span>, trayendo aliento fresco justo antes de encarar a la <em>Reina de Sangre Lana'thel</em> a las <time datetime="2026-12-21T02:36:00Z" data-tz-lore="1">02:36 (hora de Azeroth)</time>. <span class="c-warrior">Tussera</span> rugió ordenando que solo los sanadores pisaran el centro del estrado. <span class="c-druid">Zukaritaas</span> y <span class="c-shaman">Campatas</span> tejieron un diluvio de savia y agua sagrada que sostuvo a la compañía entera mientras <span class="c-priest">Sinceret</span> multiplicaba su sombra bajo el pacto de sangre. Cayeron <span class="c-warrior">Kaelenz</span> y <span class="c-mage">Velicer</span> alcanzados por las <em>Sombras enjambradoras</em>, pero ni la reina alada resistió la última descarga oscura de <span class="c-warlock">Phyrosblack</span>.</p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <section class="wr-novel-chapter" id="cap-5">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Cap. V · <time datetime="2026-12-21T02:45:00Z" data-end="2026-12-21T03:01:00Z" data-tz-show="both" data-tz-lore="1">02:45 – 03:01 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">Profesor Putricidio</h2>
+        <p class="wr-novel-chap-sub">El Alquimista y las Dos Olas Gelatinosas</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrCapGrad6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrCapGrad6)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrCapGrad6)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrCapGrad6)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrCapGrad6)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrCapGrad6)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrCapGrad6)"/><circle cx="50" cy="92" r="3" fill="url(#wrCapGrad6)"/><circle cx="8" cy="50" r="3" fill="url(#wrCapGrad6)"/><circle cx="92" cy="50" r="3" fill="url(#wrCapGrad6)"/></svg><span class="wr-novel-cap-ch">E</span></span>l laboratorio del <em>Profesor Putricidio</em> olía a alquimia corrupta y ácido burbujeante. Tras sus gafas de lentes azul y ámbar, con la bata verde oliva manchada de reactivos y las enormes cubas rebosantes a su espalda, el demente científico liberó sus mocos gelatinosos verde y rojo pegados al suelo a las <time datetime="2026-12-21T02:45:00Z" data-tz-lore="1">02:45 (hora de Azeroth)</time>. El primer asalto fue una batalla titánica de seis minutos: <span class="c-warrior">Tussera</span> marcaba las posiciones de los lanzadores de hechizos para esquivar las botellas asfixiantes mientras <span class="c-druid">Pipiicito</span> y <span class="c-rogue">Dachel</span> advertían de cada moco maleable. Mas en la fase postrera, con <span class="c-dk">Piedryta</span> caído bajo los golpes del profesor, la <em>Peste mutada</em> estalló en cadena a los trescientos cuarenta segundos y dejó la sala cubierta de veinticuatro cuerpos inmóviles.
+        </p>
+        <figure class="wr-novel-fig">
+          <img src="img/relato_putricidio.webp" alt="El Profesor Putricidio con bata verde oliva y gafas bicolor entre las cubas y los mocos verde y rojo frente a la banda" />
+          <figcaption>El Profesor Putricidio con bata verde oliva y gafas bicolor entre las cubas y los mocos verde y rojo frente a la banda</figcaption>
+        </figure>
+        <p>No hubo reproches, sino temple inmediato. Apenas diez minutos después, a las <time datetime="2026-12-21T02:55:00Z" data-tz-lore="1">02:55 (hora de Azeroth)</time>, tras reclamar intelecto arcano entre risas de <span class="c-paladin">Palacayampa</span> que aún apuraba un bocado de pescado y recibir <span class="c-druid">Pipiicito</span> la <em>Infusión de poder</em> de <span class="c-priest">Secrecion</span>, la expedición volvió a cargar con precisión quirúrgica. Esta vez nadie soltó el compás de los mocos ni dejó escapar las plagas; <span class="c-priest">Amaterassuh</span>, <span class="c-priest">Sinceret</span> y <span class="c-warrior">Tussera</span> acorralaron al alquimista contra la pared y una <em>Ignición</em> demoledora de <span class="c-mage">Azmara</span> redujo a cenizas al maestro de la peste sin una sola baja en toda la compañía.</p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <section class="wr-novel-chapter" id="cap-6">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Cap. VI · <time datetime="2026-12-21T03:02:00Z" data-end="2026-12-21T03:29:00Z" data-tz-show="both" data-tz-lore="1">03:02 – 03:29 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">Valithria Caminasueños y Dientefrío</h2>
+        <p class="wr-novel-chap-sub">Sueño Esmeralda y Colmillos en la Nieve</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrCapGrad7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrCapGrad7)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrCapGrad7)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrCapGrad7)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrCapGrad7)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrCapGrad7)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrCapGrad7)"/><circle cx="50" cy="92" r="3" fill="url(#wrCapGrad7)"/><circle cx="8" cy="50" r="3" fill="url(#wrCapGrad7)"/><circle cx="92" cy="50" r="3" fill="url(#wrCapGrad7)"/></svg><span class="wr-novel-cap-ch">E</span></span>n la antesala de las guerreras Ymirjar, entre cargas y escarchas árticas donde cayeron brevemente <span class="c-druid">Pipiicito</span>, <span class="c-rogue">Asesinando</span> y <span class="c-paladin">Khazerkpally</span> —y donde Flacarikiti alcanzó su honor de gloria—, se abrió ante ellos la cámara helada de <em>Valithria Caminasueños</em>. Tendida libre en el círculo azul del suelo sin atadura alguna, rodeada por rejas metálicas y custodiada por esbirros de la Plaga, la dragona verde aguardaba la savia de la vida a las <time datetime="2026-12-21T03:09:00Z" data-tz-lore="1">03:09 (hora de Azeroth)</time>. Mientras <span class="c-warrior">Tussera</span> bromeaba con ponerse ropas de sanador sin tener el don y <span class="c-paladin">Palacayampa</span> suspiraba por no perder media hora en preparativos, los portales brillantes del <em>Sueño Esmeralda</em> se abrieron en torno a la cámara. <span class="c-priest">Secrecion</span> y <span class="c-shaman">Campatas</span> verteron luz y rocío sin descanso dentro y fuera del sueño mientras <span class="c-warrior">Thynb</span>, <span class="c-warrior">Tussera</span> y <span class="c-priest">Sinceret</span> contenían gusanos, esqueletos llameantes y abominaciones glotonas —que cobraron las vidas de <span class="c-shaman">Herfel</span>, <span class="c-paladin">Nigthsilver</span> y <span class="c-rogue">Asesinando</span>— hasta devolverle el aliento esmeralda a la dragona.
+        </p>
+        <p>El paso hacia las almenas exteriores fue áspero como una hoja mellada. Los <em>Celadores de Escarcha</em> y campeones nerubianos sorprendieron a <span class="c-mage">Keit</span>, <span class="c-mage">Azmara</span> y <span class="c-hunter">Chuchurut</span> en la galería, mientras <span class="c-warrior">Tussera</span> reía ante la calma imperturbable de los hechiceros. Luego, a las <time datetime="2026-12-21T03:26:00Z" data-tz-lore="1">03:26 (hora de Azeroth)</time>, la emboscada de <em>Dientefrío</em> y <em>Acechaespinas</em> hizo crujir las placas del frente; <span class="c-mage">Velicer</span> recibió un coletazo en plena carrera y el sacerdote <span class="c-priest">Amaterassuh</span> cayó segado por un <em>Rajar</em> antes de que la compañía despejara por completo el acceso a la terraza de la reina de la escarcha.</p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <section class="wr-novel-chapter" id="cap-7">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Cap. VII · <time datetime="2026-12-21T03:32:00Z" data-end="2026-12-21T04:24:00Z" data-tz-show="both" data-tz-lore="1">03:32 – 04:24 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">Sindragosa</h2>
+        <p class="wr-novel-chap-sub">La Terraza de Hielo y el Precio de la Escarcha</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrCapGrad8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrCapGrad8)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrCapGrad8)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrCapGrad8)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrCapGrad8)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrCapGrad8)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrCapGrad8)"/><circle cx="50" cy="92" r="3" fill="url(#wrCapGrad8)"/><circle cx="8" cy="50" r="3" fill="url(#wrCapGrad8)"/><circle cx="92" cy="50" r="3" fill="url(#wrCapGrad8)"/></svg><span class="wr-novel-cap-ch">S</span></span>obre la inmensa terraza circular abierta al cielo ártico aguardaba <em>Sindragosa</em>. Antes del primer envite a las <time datetime="2026-12-21T03:32:00Z" data-tz-lore="1">03:32 (hora de Azeroth)</time>, <span class="c-warrior">Tussera</span> lanzó una apuesta audaz por la banda: <em>«¡Si cae a la primera, regalo cinco Saronitas primordiales!»</em>. La dragona respondió con viento que helaba hasta la médula. Durante cinco minutos largos la compañía resistió vuelos, bombas de escarcha y <em>Magia desencadenada</em>, pero en el tramo final la combinación implacable de <em>Frío virulento</em>, <em>Asfixia</em> y <em>Aura de Escarcha</em> barrió la terraza entera, cobrando veintisiete almas tras la muerte temprana de <span class="c-druid">Pipiicito</span>. El segundo asalto, a las <time datetime="2026-12-21T03:58:00Z" data-tz-lore="1">03:58 (hora de Azeroth)</time>, ya con el guerrero orco <span class="c-warrior">Poulo</span> —portando a la vez <em>Agonía de sombras</em> y <em>Glorenzelg</em>— y el mago trol <span class="c-mage">Trapa</span> recién llegados al frente, volvió a estrellarse a las puertas de la victoria cuando las marcas heladas y el frío extremo segaron a veintiséis combatientes en un mismo suspiro.
+        </p>
+        <figure class="wr-novel-fig">
+          <img src="img/relato_sindragosa.webp" alt="La dragona esquelética Sindragosa desatando su aliento de escarcha sobre la terraza circular frente a las tumbas de hielo" />
+          <figcaption>La dragona esquelética Sindragosa desatando su aliento de escarcha sobre la terraza circular frente a las tumbas de hielo</figcaption>
+        </figure>
+        <p>A las <time datetime="2026-12-21T04:13:00Z" data-tz-lore="1">04:13 (hora de Azeroth)</time> llegó el alivio necesario desde Dalaran: entraron en liza el paladín sagrado draenei <span class="c-paladin">Liigandroz</span> con <em>Rigor mortis</em> y el <em>Baluarte de acero incandescente</em>, el druida <span class="c-druid">Ginky</span> empuñando <em>Trauma</em>, la maga <span class="c-mage">Zayna</span> y el guerrero humano <span class="c-warrior">Zenq</span>. Ya no habría cuarto intento. A las <time datetime="2026-12-21T04:18:00Z" data-tz-lore="1">04:18 (hora de Azeroth)</time>, la tercera carga fue una obra de temple y silencio disciplinado: <span class="c-hunter">Rce</span> y <span class="c-hunter">Kriris</span> clavaron sus <em>Redirecciones</em> en <span class="c-dk">Piedryta</span>, <span class="c-paladin">Liigandroz</span> y <span class="c-druid">Ginky</span> levantaron muros de luz y hojas verdes por encima de cualquier helada, <span class="c-mage">Trapa</span> y <span class="c-warrior">Poulo</span> destrozaron las tumbas de hielo en la fase aérea y, aunque <span class="c-rogue">Dachel</span> y <span class="c-shaman">Campatas</span> cayeron en los últimos instantes por el frío acumulado, un <em>Golpe heroico</em> brutal de <span class="c-warrior">Tussera</span> partió el cráneo de la dragona para abrir el camino a la aguja más alta.</p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <section class="wr-novel-chapter" id="cap-8">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Cap. VIII · <time datetime="2026-12-21T04:31:00Z" data-end="2026-12-21T04:39:00Z" data-tz-show="both" data-tz-lore="1">04:31 – 04:39 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">El Trono Helado</h2>
+        <p class="wr-novel-chap-sub">La Aguja del Norte y el Milagro de la Crematoria</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrCapGrad9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrCapGrad9)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrCapGrad9)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrCapGrad9)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrCapGrad9)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrCapGrad9)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrCapGrad9)"/><circle cx="50" cy="92" r="3" fill="url(#wrCapGrad9)"/><circle cx="8" cy="50" r="3" fill="url(#wrCapGrad9)"/><circle cx="92" cy="50" r="3" fill="url(#wrCapGrad9)"/></svg><span class="wr-novel-cap-ch">B</span></span>ajo un cielo desgarrado por auroras verdes y tormentas de nieve, la plataforma circular de <em>El Trono Helado</em> esperaba en silencio solemne. A las <time datetime="2026-12-21T04:31:00Z" data-tz-lore="1">04:31 (hora de Azeroth)</time>, el alto señor <span class="c-paladin">Tirion</span> Vadín y <em>El Rey Exánime</em> intercambiaron palabras de sentencia que helaban la sangre incluso antes de cruzar un solo acero. La batalla comenzó al primer y único intento con toda la compañía respirando al unísono. <span class="c-warrior">Zenq</span>, <span class="c-warrior">Poulo</span> y <span class="c-mage">Trapa</span> —cuyas <em>Bombas vivas</em> multiplicaban centellas por toda la aguja sobre braceros, horrores y val'kyr— desataron un huracán de daño mientras <span class="c-druid">Pipiicito</span>, <span class="c-mage">Zayna</span> —encerrándose a tiempo en su <em>Bloque de hielo</em>— y <span class="c-mage">Velicer</span> esquivaban la <em>Peste necrótica</em> y las manchas negras de <em>Profanar</em>. <span class="c-paladin">Liigandroz</span> y <span class="c-druid">Ginky</span> sostenían el pulso de <span class="c-dk">Piedryta</span> frente al filo de Arthas cuando, pasados seis minutos, dos <em>Ráfagas de espíritu</em> cobraron las vidas de <span class="c-hunter">Kriris</span> y del chamán <span class="c-shaman">Mykhae</span> en el filo de la última fase.
+        </p>
+        <figure class="wr-novel-fig">
+          <img src="img/relato_trono_rey.webp" alt="El milagro de Tirion Vadín quebrando la Agonía de Escarcha con la Crematoria mientras los héroes de World of Wanos se alzan en El Trono Helado" />
+          <figcaption>El milagro de Tirion Vadín quebrando la Agonía de Escarcha con la Crematoria mientras los héroes de World of Wanos se alzan en El Trono Helado</figcaption>
+        </figure>
+        <p>Entonces, cuando la corona del Norte parecía al borde de quebrarse, Arthas alzó la espada rúnica y desató la <em>Furia de la Agonía de Escarcha</em>. A las <time datetime="2026-12-21T04:38:00Z" data-tz-lore="1">04:38 (hora de Azeroth)</time>, veinticuatro campeones yacían inmóviles sobre el círculo rúnico, mientras la voz del tirano celebraba su triunfo antes de tiempo. Fue en ese instante suspendido en la escarcha cuando <span class="c-paladin">Tirion</span> Vadín invocó la última gracia de la Luz, rompió su prisión helada y saltó por los aires empuñando la <em>Crematoria</em> ardiente para partir en dos la hoja maldita. Las almas prisioneras brotaron en espiral dorada, la Luz devolvió el aliento a todos los caídos y <span class="c-priest">Sinceret</span> clavó la postrera <em>Peste devoradora</em> que puso fin al reinado de Arthas Menethil, haciendo resonar el triunfo de <em>La caída del Rey Exánime</em> para <span class="c-paladin">Brakarelduro</span> y <span class="c-hunter">Chuchurut</span>.</p>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+    <div class="wr-novel-rune">✦ ✦ ✦</div>
+
+    <section class="wr-novel-chapter" id="cap-epilogo">
+      <div class="wr-novel-chap-head">
+        <span class="wr-novel-chap-num">Epílogo · <time datetime="2026-12-21T04:40:00Z" data-end="2026-12-21T04:55:00Z" data-tz-show="both" data-tz-lore="1">04:40 – 04:55 (hora de Azeroth)</time></span>
+        <h2 class="wr-novel-chap-title">El Reparto de la Victoria</h2>
+        <p class="wr-novel-chap-sub">El Juego del Azar y la Promesa de Invierno</p>
+      </div>
+
+      <div class="wr-novel-prose">
+        <p class="wr-novel-dropcap">
+          <span class="wr-novel-cap-box"><svg class="wr-novel-cap-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wrCapGrad10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#ffd100"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#wrCapGrad10)" stroke-width="2.4"/><rect x="10" y="10" width="80" height="80" rx="5" fill="none" stroke="url(#wrCapGrad10)" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/><path d="M4,26 C18,22 22,18 26,4 M74,4 C78,18 82,22 96,26 M4,74 C18,78 22,82 26,96 M74,96 C78,82 82,78 96,74" fill="none" stroke="url(#wrCapGrad10)" stroke-width="1.8"/><path d="M8,8 C20,8 28,16 20,26 C12,20 8,20 8,8 Z M92,8 C80,8 72,16 80,26 C88,20 92,20 92,8 Z M8,92 C20,92 28,84 20,74 C12,80 8,80 8,92 Z M92,92 C80,92 72,84 80,74 C88,80 92,80 92,92 Z" fill="url(#wrCapGrad10)" opacity="0.82"/><path d="M32,10 Q50,24 68,10 M32,90 Q50,76 68,90 M10,32 Q24,50 10,68 M90,32 Q76,50 90,68" fill="none" stroke="url(#wrCapGrad10)" stroke-width="1.3" opacity="0.75"/><circle cx="50" cy="8" r="3" fill="url(#wrCapGrad10)"/><circle cx="50" cy="92" r="3" fill="url(#wrCapGrad10)"/><circle cx="8" cy="50" r="3" fill="url(#wrCapGrad10)"/><circle cx="92" cy="50" r="3" fill="url(#wrCapGrad10)"/></svg><span class="wr-novel-cap-ch">C</span></span>on el Trono Helado en paz y los últimos ecos de la tormenta disipándose sobre la nieve, la compañía se reunió alrededor de los despojos bajo la batuta de <span class="c-hunter">Kriris</span> al juego del azar. Tres <em>Fragmentos de escarcha de las Sombras</em> —de los Príncipes, de Valithria y del propio Rey Exánime— descansaban ya en la alforja de <span class="c-warrior">Tussera</span>; <span class="c-hunter">Chuchurut</span> celebró al fin el logro tan ansiado junto a <span class="c-paladin">Brakarelduro</span> —que también se llevó <em>Últimas palabras</em> de Putricidio— y sumó además una <em>Saronita primordial</em> con ochenta y ocho puntos frente a los ochenta y cuatro de <span class="c-shaman">Campatas</span>; el codiciado abalorio <em>Filacteria del exánime innombrable</em> arrancó suspiros cuando <span class="c-priest">Amaterassuh</span> sacó un redondo cien para imponerse al setenta y nueve de <span class="c-mage">Trapa</span> y al cincuenta y tres de <span class="c-priest">Sinceret</span>; <span class="c-rogue">Asesinando</span> alzó el kris <em>Caída del Cielo</em> y una marca de santificación; <span class="c-druid">Pipiicito</span> se adjudicó la gran espada <em>Glorenzelg</em>; y las últimas marcas fueron hallando dueño antes de disolver filas.
+        </p>
+        <p>Ya pasada la hora de mayor fatiga, mientras marciz6158, kirsa7240, hirou y kuramaneko5758 se despedían por la cuerda del <em>DissCordo</em> emplazándose a volver tras las fiestas (<em>«el veintisiete regresamos»</em>, recordaba <span class="c-hunter">Kriris</span> entre bendiciones y bromas sobre el descanso merecido), <span class="c-mage">Velicer</span> apagó suavemente las últimas ascuas de sus dedos y murmuró con una sonrisa hacia marciz6158:</p>
+        <blockquote class="wr-novel-quote">«Descansa tranquilo, hermano; mañana tendrás ante tus ojos la crónica completa de cuanto vivimos esta noche.»</blockquote>
+      </div>
+      <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
+    </section>
+
+  </article>
+</body>
+</html>
