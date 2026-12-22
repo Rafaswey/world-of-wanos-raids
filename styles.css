@@ -3578,7 +3578,7 @@ select.select,
 
 .reports-archive-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
   gap: 18px;
 }
 
@@ -3637,7 +3637,7 @@ select.select,
 
 .report-slots-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 12px;
 }
 
@@ -3645,7 +3645,7 @@ select.select,
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
+  gap: 11px;
   padding: 13px 14px;
   border-radius: var(--radius-md);
   background: rgba(8, 13, 25, 0.85);
@@ -3667,6 +3667,143 @@ select.select,
   border-style: dashed;
   border-color: rgba(148, 163, 184, 0.24);
   background: rgba(10, 15, 28, 0.55);
+}
+
+.report-lore-cover-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  background: radial-gradient(circle at center, rgba(88, 28, 135, 0.3), rgba(6, 9, 18, 0.96));
+  margin-bottom: 2px;
+  display: block;
+}
+
+.report-lore-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--cover-x, 50%) var(--cover-y, 35%);
+  transform: scale(var(--cover-zoom, 1));
+  transform-origin: var(--cover-x, 50%) var(--cover-y, 35%);
+  display: block;
+  transition: transform 0.2s ease-out;
+}
+
+.report-lore-cover-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 22px 12px 9px;
+  background: linear-gradient(180deg, rgba(7, 10, 19, 0) 0%, rgba(7, 10, 19, 0.88) 85%);
+  pointer-events: none;
+}
+
+.report-lore-cover-title {
+  display: block;
+  font-family: 'Milonga', 'Cinzel', Georgia, serif;
+  font-size: 14.5px;
+  color: #fde68a;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.report-lore-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #c4b5fd;
+  letter-spacing: 0.03em;
+}
+
+.report-lore-cover-edit-fab {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 209, 0, 0.55);
+  background: rgba(8, 12, 24, 0.82);
+  color: #fde68a;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.report-lore-cover-edit-fab:hover {
+  background: rgba(198, 155, 58, 0.34);
+  transform: translateY(-1px);
+}
+
+.cover-crop-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 209, 0, 0.48);
+  background: #050811;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.cover-crop-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.cover-crop-stage .report-lore-cover-img {
+  transition: none;
+  pointer-events: none;
+}
+
+.cover-crop-guide {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed rgba(255, 209, 0, 0.28);
+  pointer-events: none;
+}
+
+.cover-crop-controls {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(10, 15, 28, 0.78);
+  border: 1px solid var(--border-color);
+}
+
+.cover-crop-slider-row {
+  display: grid;
+  grid-template-columns: 125px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-main);
+}
+
+.cover-crop-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.cover-crop-val {
+  text-align: right;
+  font-weight: 700;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
 }
 
 .report-slot-top {
@@ -3728,7 +3865,10 @@ select.select,
   .reports-archive-grid {
     grid-template-columns: 1fr;
   }
-  .report-slots-grid {
-    grid-template-columns: 1fr;
+  .cover-crop-slider-row {
+    grid-template-columns: 1fr auto;
+  }
+  .cover-crop-slider-row label {
+    grid-column: 1 / -1;
   }
 }

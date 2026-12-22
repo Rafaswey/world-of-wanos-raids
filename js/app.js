@@ -20,6 +20,7 @@ const state = {
   loreReportExpanded: false,
   scrollToReportKey: null,
   coachReportCache: {},
+  loreCoverCache: {},
   unlockedFinishedRaids: {},
   raidViewMode: "roles", // 'roles' | 'groups'
   censusSearch: "",
@@ -5912,17 +5913,108 @@ function renderMarkdownBasic(mdText) {
 const coachReportInFlight = {};
 
 function parseCoachReportFileRef(rawText) {
-  const s = String(rawText || "").trim();
-  const match = s.match(/^@file:([^\s\r\n]+)$/i);
-  if (!match) return null;
-  const relPath = match[1].replace(/\\/g, "/").replace(/^\.\//, "");
-  if (
-    relPath.includes("..") ||
-    !/^informes\/[a-zA-Z0-9_.\-/]+\.(html|htm|md|txt)$/i.test(relPath)
-  ) {
-    return null;
+  const lines = String(rawText || "").split(/\r?\n/);
+  for (const line of lines) {
+    const match = line.trim().match(/^@file:([^\s\r\n]+)$/i);
+    if (!match) continue;
+    const relPath = match[1].replace(/\\/g, "/").replace(/^\.\//, "");
+    if (
+      !relPath.includes("..") &&
+      /^informes\/[a-zA-Z0-9_.\-/]+\.(html|htm|md|txt)$/i.test(relPath)
+    ) {
+      return relPath;
+    }
   }
-  return relPath;
+  return null;
+}
+
+function clampCoverNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
+function parseLoreCoverConfig(rawText) {
+  const cfg = { zoom: 1, x: 50, y: 35 };
+  const lines = String(rawText || "").split(/\r?\n/);
+  for (const line of lines) {
+    const m = line.trim().match(/^@cover:(.+)$/i);
+    if (!m) continue;
+    m[1].split(/[;&]/).forEach((pair) => {
+      const [k, v] = pair.split("=").map((s) => (s || "").trim().toLowerCase());
+      if (k === "zoom") cfg.zoom = clampCoverNumber(v, 1, 3, 1);
+      else if (k === "x") cfg.x = clampCoverNumber(v, 0, 100, 50);
+      else if (k === "y") cfg.y = clampCoverNumber(v, 0, 100, 35);
+    });
+  }
+  return cfg;
+}
+
+function stripReportDirectives(rawText) {
+  return String(rawText || "")
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*@cover:/i.test(line))
+    .join("\n")
+    .trim();
+}
+
+function buildLoreReportWithCoverConfig(rawText, coverCfg) {
+  const cleanBase = stripReportDirectives(rawText);
+  if (!cleanBase) return "";
+  const zoom = Number(clampCoverNumber(coverCfg?.zoom, 1, 3, 1).toFixed(2));
+  const x = Math.round(clampCoverNumber(coverCfg?.x, 0, 100, 50));
+  const y = Math.round(clampCoverNumber(coverCfg?.y, 0, 100, 35));
+  return `${cleanBase}\n@cover:zoom=${zoom};x=${x};y=${y}`;
+}
+
+const loreCoverInFlight = {};
+
+function extractLoreCoverFromHtml(htmlText, baseHref = null) {
+  try {
+    const doc = new DOMParser().parseFromString(String(htmlText || ""), "text/html");
+    const imgEl =
+      doc.querySelector(".wr-novel-cover img") ||
+      doc.querySelector(".wr-hero-media img") ||
+      doc.querySelector("img");
+    const rawSrc = imgEl?.getAttribute("src") || "";
+    let imgSrc = "";
+    if (rawSrc && !/^(javascript|vbscript|file):/i.test(rawSrc.trim())) {
+      imgSrc = baseHref ? new URL(rawSrc.trim(), baseHref).href : rawSrc.trim();
+    }
+    const titleEl = doc.querySelector(".wr-novel-title") || doc.querySelector(".wr-title") || doc.querySelector("h1");
+    const coverTitle = (titleEl?.textContent || "").trim();
+    const alt = (imgEl?.getAttribute("alt") || coverTitle || "Portada del relato").trim();
+    return { imgSrc, coverTitle, alt };
+  } catch {
+    return { imgSrc: "", coverTitle: "", alt: "Portada del relato" };
+  }
+}
+
+async function loadLoreCoverMetadata(filePath) {
+  if (!filePath) return { imgSrc: "", coverTitle: "", alt: "" };
+  if (state.loreCoverCache[filePath]) return state.loreCoverCache[filePath];
+  if (!loreCoverInFlight[filePath]) {
+    const targetUrl = new URL(filePath, window.location.href).href;
+    loreCoverInFlight[filePath] = fetch(targetUrl, { cache: "no-cache" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((text) => {
+        const meta = extractLoreCoverFromHtml(text, targetUrl);
+        state.loreCoverCache[filePath] = meta;
+        return meta;
+      })
+      .catch(() => {
+        const empty = { imgSrc: "", coverTitle: "", alt: "" };
+        state.loreCoverCache[filePath] = empty;
+        return empty;
+      })
+      .finally(() => {
+        delete loreCoverInFlight[filePath];
+      });
+  }
+  return loreCoverInFlight[filePath];
 }
 
 function getCoachReportCacheKey(filePath, scopeSelector = ".coach-report-body") {
@@ -5977,7 +6069,7 @@ async function loadCoachReportFileInto(filePath, targetEl, scopeSelector = ".coa
 }
 
 function renderCoachReportHtml(rawText, baseHref = null, scopeSelector = ".coach-report-body") {
-  const src = String(rawText || "").trim();
+  const src = stripReportDirectives(rawText);
   if (!src) return "";
 
   const looksLikeHtml =
@@ -7094,7 +7186,7 @@ function renderReportsView() {
                <span>🎁 <strong>${(linkedLog.loot_items || []).length}</strong> botín</span>`
             : `<span>👥 <strong>${coreCount}/${raid.size}</strong> participantes</span>`;
 
-          const slotsHtml = ["coach", "lore"]
+          const slotsHtml = ["lore", "coach"]
             .map((slotKey) => {
               const slot = RAID_REPORT_SLOTS[slotKey];
               const meta = slotMeta[slotKey];
@@ -7102,6 +7194,15 @@ function renderReportsView() {
               const isAvailable = Boolean(rawVal);
               const fileRef = isAvailable ? parseCoachReportFileRef(rawVal) : null;
               const shareUrl = buildRaidReportShareUrl(raid.id, slotKey);
+              const coverCfg = slotKey === "lore" && isAvailable ? parseLoreCoverConfig(rawVal) : null;
+              const inlineCoverMeta =
+                slotKey === "lore" && isAvailable && !fileRef
+                  ? extractLoreCoverFromHtml(stripReportDirectives(rawVal), null)
+                  : null;
+              const cachedCoverMeta =
+                slotKey === "lore" && isAvailable && fileRef
+                  ? state.loreCoverCache[fileRef] || null
+                  : inlineCoverMeta;
 
               if (!isAvailable) {
                 return `
@@ -7126,15 +7227,72 @@ function renderReportsView() {
                 `;
               }
 
+              const loreCoverHtml =
+                slotKey === "lore"
+                  ? (() => {
+                      const imgSrc = cachedCoverMeta?.imgSrc || "";
+                      const coverTitle = cachedCoverMeta?.coverTitle || "";
+                      const imgAlt = cachedCoverMeta?.alt || `Portada de ${raid.title}`;
+                      const styleVars = `--cover-zoom:${coverCfg.zoom}; --cover-x:${coverCfg.x}%; --cover-y:${coverCfg.y}%;`;
+                      return `
+                        <div
+                          class="report-lore-cover-frame"
+                          data-lore-cover-raid="${escapeHtml(raid.id)}"
+                          ${fileRef ? `data-lore-cover-file="${escapeHtml(fileRef)}"` : ""}
+                        >
+                          <a
+                            href="${escapeHtml(shareUrl)}"
+                            data-report-open-id="${escapeHtml(raid.id)}"
+                            data-report-open-key="lore"
+                            style="display:block; width:100%; height:100%;"
+                            title="Abrir relato novelado"
+                          >
+                            ${
+                              imgSrc
+                                ? `<img class="report-lore-cover-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(
+                                    imgAlt
+                                  )}" style="${styleVars}" loading="lazy" />`
+                                : `<div class="report-lore-cover-placeholder">${
+                                    fileRef ? "📖 Cargando portada..." : "📖 Relato disponible"
+                                  }</div>`
+                            }
+                            <div class="report-lore-cover-overlay">
+                              ${
+                                coverTitle
+                                  ? `<span class="report-lore-cover-title">${escapeHtml(coverTitle)}</span>`
+                                  : ""
+                              }
+                            </div>
+                          </a>
+                          ${
+                            isMaintainer
+                              ? `<button
+                                   type="button"
+                                   class="report-lore-cover-edit-fab"
+                                   data-lore-crop-raid="${escapeHtml(raid.id)}"
+                                   title="Hacer zoom y encuadrar esta portada"
+                                 >🎯 Encuadrar</button>`
+                              : ""
+                          }
+                        </div>
+                      `;
+                    })()
+                  : "";
+
               return `
                 <div class="report-slot-card ${meta.cardClass}">
+                  ${loreCoverHtml}
                   <div>
                     <div class="report-slot-top">
                       <span class="report-slot-name">${meta.title}</span>
                       <span class="coach-report-badge ready">Disponible</span>
                     </div>
                     <p class="report-slot-desc" style="margin-top:6px;">${meta.desc}</p>
-                    <span class="report-slot-source">${fileRef ? "📄 Archivo HTML estático" : "📝 Texto integrado"}</span>
+                    ${
+                      isMaintainer
+                        ? `<span class="report-slot-source">${fileRef ? "📄 Archivo HTML estático" : "📝 Texto integrado"}</span>`
+                        : ""
+                    }
                   </div>
                   <div class="report-slot-actions">
                     <a
@@ -7144,7 +7302,7 @@ function renderReportsView() {
                       data-report-open-key="${slotKey}"
                     >${meta.openLabel}</a>
                     ${
-                      fileRef
+                      isMaintainer && fileRef
                         ? `<a
                              href="${escapeHtml(fileRef)}"
                              target="_blank"
@@ -7160,6 +7318,16 @@ function renderReportsView() {
                       data-report-copy-url="${escapeHtml(shareUrl)}"
                       title="Copiar enlace directo para Discord"
                     >🔗</button>
+                    ${
+                      isMaintainer && slotKey === "lore"
+                        ? `<button
+                             type="button"
+                             class="btn btn-sm"
+                             data-lore-crop-raid="${escapeHtml(raid.id)}"
+                             title="Zoom y encuadre de portada"
+                           >🎯</button>`
+                        : ""
+                    }
                     ${
                       isMaintainer
                         ? `<button
@@ -7361,5 +7529,223 @@ function renderReportsView() {
       state.selectedRaidId = btn.dataset.reportOpenRoom;
       switchTab("raid-room");
     });
+  });
+
+  container.querySelectorAll("[data-lore-crop-raid]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const raid = store.raids.find((r) => r.id === btn.dataset.loreCropRaid);
+      if (raid) openLoreCoverCropModal(raid);
+    });
+  });
+
+  hydrateLoreCoverFrames(container);
+}
+
+function applyCoverFrameVars(imgEl, cfg) {
+  if (!imgEl) return;
+  imgEl.style.setProperty("--cover-zoom", String(clampCoverNumber(cfg.zoom, 1, 3, 1)));
+  imgEl.style.setProperty("--cover-x", `${clampCoverNumber(cfg.x, 0, 100, 50)}%`);
+  imgEl.style.setProperty("--cover-y", `${clampCoverNumber(cfg.y, 0, 100, 35)}%`);
+}
+
+function hydrateLoreCoverFrames(containerEl) {
+  if (!containerEl) return;
+  containerEl.querySelectorAll("[data-lore-cover-file]").forEach((frameEl) => {
+    const fileRef = frameEl.dataset.loreCoverFile;
+    const raidId = frameEl.dataset.loreCoverRaid;
+    if (!fileRef) return;
+    if (state.loreCoverCache[fileRef] && frameEl.querySelector("img.report-lore-cover-img")) return;
+
+    loadLoreCoverMetadata(fileRef).then((meta) => {
+      if (!frameEl.isConnected) return;
+      const raid = store.raids.find((r) => r.id === raidId);
+      const cfg = parseLoreCoverConfig(raid?.lore_report || "");
+      const linkEl = frameEl.querySelector("[data-report-open-id]");
+      if (!linkEl) return;
+      if (meta.imgSrc) {
+        const placeholder = linkEl.querySelector(".report-lore-cover-placeholder");
+        if (placeholder) {
+          const img = document.createElement("img");
+          img.className = "report-lore-cover-img";
+          img.src = meta.imgSrc;
+          img.alt = meta.alt || `Portada de ${raid?.title || "relato"}`;
+          img.loading = "lazy";
+          applyCoverFrameVars(img, cfg);
+          placeholder.replaceWith(img);
+        }
+      } else {
+        const placeholder = linkEl.querySelector(".report-lore-cover-placeholder");
+        if (placeholder) placeholder.textContent = "📖 Relato disponible";
+      }
+      const overlayEl = linkEl.querySelector(".report-lore-cover-overlay");
+      if (overlayEl && meta.coverTitle && !overlayEl.querySelector(".report-lore-cover-title")) {
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "report-lore-cover-title";
+        titleSpan.textContent = meta.coverTitle;
+        overlayEl.appendChild(titleSpan);
+      }
+    });
+  });
+}
+
+async function openLoreCoverCropModal(raid) {
+  if (!store.isMaintainer()) {
+    return showToast("Solo el mantenedor puede encuadrar portadas.", true);
+  }
+  const rawLore = (raid?.lore_report || "").trim();
+  if (!rawLore) return;
+
+  const fileRef = parseCoachReportFileRef(rawLore);
+  const meta = fileRef
+    ? await loadLoreCoverMetadata(fileRef)
+    : extractLoreCoverFromHtml(stripReportDirectives(rawLore), null);
+
+  if (!meta.imgSrc) {
+    return showToast("Este relato no tiene imagen de portada detectable.", true);
+  }
+
+  const initialCfg = parseLoreCoverConfig(rawLore);
+  const draft = { ...initialCfg };
+
+  openModal({
+    title: `🎯 Encuadrar Portada — ${raid.title}`,
+    bodyHtml: `
+      <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
+        Arrastra sobre la imagen para mover el encuadre y usa la rueda del ratón o los controles para ajustar el zoom. Se guardará para toda la hermandad.
+      </p>
+      <div class="cover-crop-stage" id="crop-stage">
+        <img
+          id="crop-preview-img"
+          class="report-lore-cover-img"
+          src="${escapeHtml(meta.imgSrc)}"
+          alt="${escapeHtml(meta.alt || raid.title)}"
+        />
+        <div class="cover-crop-guide"></div>
+      </div>
+      <div class="cover-crop-controls">
+        <div class="cover-crop-slider-row">
+          <label for="crop-zoom-range">🔍 Zoom</label>
+          <input type="range" id="crop-zoom-range" min="1" max="3" step="0.02" value="${draft.zoom}" />
+          <span class="cover-crop-val" id="crop-zoom-val">${draft.zoom.toFixed(2)}×</span>
+        </div>
+        <div class="cover-crop-slider-row">
+          <label for="crop-x-range">↔️ Horizontal</label>
+          <input type="range" id="crop-x-range" min="0" max="100" step="1" value="${draft.x}" />
+          <span class="cover-crop-val" id="crop-x-val">${Math.round(draft.x)}%</span>
+        </div>
+        <div class="cover-crop-slider-row">
+          <label for="crop-y-range">↕️ Vertical</label>
+          <input type="range" id="crop-y-range" min="0" max="100" step="1" value="${draft.y}" />
+          <span class="cover-crop-val" id="crop-y-val">${Math.round(draft.y)}%</span>
+        </div>
+      </div>
+    `,
+    footerHtml: `
+      <button type="button" class="btn btn-sm" id="crop-reset-btn">↺ Restablecer</button>
+      <button type="button" class="btn btn-sm" id="crop-cancel-btn">Cancelar</button>
+      <button type="button" class="btn btn-gold btn-sm" id="crop-save-btn">💾 Guardar encuadre</button>
+    `
+  });
+
+  const stageEl = document.getElementById("crop-stage");
+  const imgEl = document.getElementById("crop-preview-img");
+  const zoomRange = document.getElementById("crop-zoom-range");
+  const xRange = document.getElementById("crop-x-range");
+  const yRange = document.getElementById("crop-y-range");
+  const zoomValEl = document.getElementById("crop-zoom-val");
+  const xValEl = document.getElementById("crop-x-val");
+  const yValEl = document.getElementById("crop-y-val");
+
+  const syncCropUi = () => {
+    draft.zoom = clampCoverNumber(draft.zoom, 1, 3, 1);
+    draft.x = clampCoverNumber(draft.x, 0, 100, 50);
+    draft.y = clampCoverNumber(draft.y, 0, 100, 35);
+    applyCoverFrameVars(imgEl, draft);
+    if (zoomRange) zoomRange.value = String(draft.zoom);
+    if (xRange) xRange.value = String(Math.round(draft.x));
+    if (yRange) yRange.value = String(Math.round(draft.y));
+    if (zoomValEl) zoomValEl.textContent = `${draft.zoom.toFixed(2)}×`;
+    if (xValEl) xValEl.textContent = `${Math.round(draft.x)}%`;
+    if (yValEl) yValEl.textContent = `${Math.round(draft.y)}%`;
+  };
+
+  syncCropUi();
+
+  zoomRange?.addEventListener("input", () => {
+    draft.zoom = Number(zoomRange.value);
+    syncCropUi();
+  });
+  xRange?.addEventListener("input", () => {
+    draft.x = Number(xRange.value);
+    syncCropUi();
+  });
+  yRange?.addEventListener("input", () => {
+    draft.y = Number(yRange.value);
+    syncCropUi();
+  });
+
+  let dragState = null;
+  stageEl?.addEventListener("pointerdown", (e) => {
+    stageEl.setPointerCapture(e.pointerId);
+    stageEl.classList.add("is-dragging");
+    dragState = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: draft.x,
+      originY: draft.y
+    };
+  });
+
+  stageEl?.addEventListener("pointermove", (e) => {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    const rect = stageEl.getBoundingClientRect();
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    const sensitivity = 100 / Math.max(120, Math.min(rect.width, rect.height) * 0.75 * draft.zoom);
+    draft.x = clampCoverNumber(dragState.originX - dx * sensitivity, 0, 100, 50);
+    draft.y = clampCoverNumber(dragState.originY - dy * sensitivity, 0, 100, 35);
+    syncCropUi();
+  });
+
+  const endDrag = (e) => {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    dragState = null;
+    stageEl?.classList.remove("is-dragging");
+  };
+  stageEl?.addEventListener("pointerup", endDrag);
+  stageEl?.addEventListener("pointercancel", endDrag);
+
+  stageEl?.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.08 : -0.08;
+      draft.zoom = clampCoverNumber(draft.zoom + delta, 1, 3, 1);
+      syncCropUi();
+    },
+    { passive: false }
+  );
+
+  document.getElementById("crop-reset-btn")?.addEventListener("click", () => {
+    draft.zoom = 1;
+    draft.x = 50;
+    draft.y = 35;
+    syncCropUi();
+  });
+
+  document.getElementById("crop-cancel-btn")?.addEventListener("click", closeModal);
+
+  document.getElementById("crop-save-btn")?.addEventListener("click", async () => {
+    const nextLore = buildLoreReportWithCoverConfig(rawLore, draft);
+    try {
+      await store.saveRaidReport(raid.id, nextLore, "lore_report");
+      closeModal();
+      showToast("🎯 Encuadre de portada guardado.");
+    } catch (err) {
+      showToast(`Error guardando encuadre: ${err.message}`, true);
+    }
   });
 }
