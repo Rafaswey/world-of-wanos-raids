@@ -1986,7 +1986,7 @@ function renderRaidRoomView() {
 
     ${renderAllRaidReportSections(raid)}
 
-    ${isArchived ? renderRaidCommentsSection(raid) : ""}
+    ${renderRaidCommentsSection(raid)}
   `;
 
   bindRaidRoomEvents(raid, core, bench);
@@ -6126,6 +6126,21 @@ const RAID_REPORT_SLOTS = {
   }
 };
 
+function getLoreChapterMap() {
+  const loreRaids = store.raids
+    .filter((r) => Boolean((r.lore_report || "").trim()))
+    .slice()
+    .sort((a, b) => {
+      const diff = new Date(a.raid_date).getTime() - new Date(b.raid_date).getTime();
+      return diff !== 0 ? diff : String(a.id || "").localeCompare(String(b.id || ""));
+    });
+  const map = {};
+  loreRaids.forEach((r, idx) => {
+    map[r.id] = idx + 1;
+  });
+  return map;
+}
+
 function openRaidReportInRoom(raidId, reportKey = "coach") {
   const safeKey = RAID_REPORT_SLOTS[reportKey] ? reportKey : "coach";
   state.selectedRaidId = raidId;
@@ -6179,6 +6194,10 @@ function renderRaidReportSection(raid, slotKey = "coach") {
     : "";
 
   const scopeSelector = slot.cssScope || `#${slot.detailsId} .coach-report-body`;
+  const loreChapterNum = slotKey === "lore" && rawReport ? getLoreChapterMap()[raid.id] : null;
+  const displayTitle = loreChapterNum
+    ? `📖 Capítulo ${loreChapterNum} · Crónica Novelesca de la Raid`
+    : slot.title;
   let bodyHtml;
   if (!rawReport) {
     bodyHtml = `<div class="coach-report-empty">${slot.emptyHint}</div>`;
@@ -6196,7 +6215,7 @@ function renderRaidReportSection(raid, slotKey = "coach") {
     } ${isOpen ? "open" : ""}>
       <summary class="coach-report-summary">
         <div class="coach-report-summary-left">
-          <span class="coach-report-title">${slot.title}</span>
+          <span class="coach-report-title">${displayTitle}</span>
           ${badgeHtml}
         </div>
         <div class="coach-report-summary-right">
@@ -7149,6 +7168,7 @@ function renderReportsView() {
     cancelled: "🚫 Raid-Off"
   };
 
+  const loreChapterMap = getLoreChapterMap();
   const slotMeta = {
     coach: {
       title: "📋 Informe para Hermandad",
@@ -7195,6 +7215,11 @@ function renderReportsView() {
               const fileRef = isAvailable ? parseCoachReportFileRef(rawVal) : null;
               const shareUrl = buildRaidReportShareUrl(raid.id, slotKey);
               const coverCfg = slotKey === "lore" && isAvailable ? parseLoreCoverConfig(rawVal) : null;
+              const chapterNum = slotKey === "lore" && isAvailable ? loreChapterMap[raid.id] : null;
+              const slotTitle =
+                slotKey === "lore" && chapterNum
+                  ? `📖 Capítulo ${chapterNum} · Relato Novelado`
+                  : meta.title;
               const inlineCoverMeta =
                 slotKey === "lore" && isAvailable && !fileRef
                   ? extractLoreCoverFromHtml(stripReportDirectives(rawVal), null)
@@ -7265,6 +7290,11 @@ function renderReportsView() {
                             </div>
                           </a>
                           ${
+                            chapterNum
+                              ? `<span class="report-lore-chapter-pill">Capítulo ${chapterNum}</span>`
+                              : ""
+                          }
+                          ${
                             isMaintainer
                               ? `<button
                                    type="button"
@@ -7284,7 +7314,7 @@ function renderReportsView() {
                   ${loreCoverHtml}
                   <div>
                     <div class="report-slot-top">
-                      <span class="report-slot-name">${meta.title}</span>
+                      <span class="report-slot-name">${slotTitle}</span>
                       <span class="coach-report-badge ready">Disponible</span>
                     </div>
                     <p class="report-slot-desc" style="margin-top:6px;">${meta.desc}</p>

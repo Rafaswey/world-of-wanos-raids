@@ -525,7 +525,7 @@ begin
 exception when duplicate_object then null;
 end $$;
 
--- 8. COMENTARIOS PÚBLICOS EN RAIDS FINALIZADAS (COMPLETADAS O RAID-OFF)
+-- 8. COMENTARIOS PÚBLICOS EN RAIDS (ACTIVAS Y FINALIZADAS)
 create table if not exists public.raid_comments (
   id text primary key,
   raid_id text not null references public.raids(id) on delete cascade,
@@ -553,7 +553,6 @@ for insert with check (
   and exists (
     select 1 from public.raids r
     where r.id = raid_id
-      and r.status in ('completed', 'cancelled')
   )
 );
 

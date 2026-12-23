@@ -23,7 +23,7 @@ class WanosStore {
     this.officerNotes = {}; // { [characterId]: string } - solo staff
     this.claimRequests = []; // solicitudes de vinculación de fichas
     this.raidLogs = []; // logs importados de Mizus RaidTracker
-    this.raidComments = []; // comentarios públicos en raids finalizadas
+    this.raidComments = []; // comentarios públicos en raids
     this.siteVisits = []; // estadísticas de visitas (solo mantenedor)
     this.roleMappings = [];
     this.listeners = [];
@@ -1166,15 +1166,15 @@ class WanosStore {
   }
 
   // --------------------------------------------------------------------------
-  // COMENTARIOS PÚBLICOS EN RAIDS FINALIZADAS
+  // COMENTARIOS PÚBLICOS EN RAIDS
   // --------------------------------------------------------------------------
   async addRaidComment(raidId, commentText) {
     if (!this.profile) {
       throw new Error("Inicia sesión con Discord para publicar un comentario.");
     }
     const raid = this.raids.find((r) => r.id === raidId);
-    if (!raid || (raid.status !== "completed" && raid.status !== "cancelled")) {
-      throw new Error("Los comentarios públicos están disponibles en raids finalizadas.");
+    if (!raid) {
+      throw new Error("Raid no encontrada.");
     }
     const clean = String(commentText || "").trim();
     if (!clean) {
@@ -1200,6 +1200,9 @@ class WanosStore {
     if (this.isOnlineMode) {
       const { error } = await this.sb.from("raid_comments").insert(payload);
       if (error) {
+        if (error.code === "42501" || /row-level security/i.test(error.message || "")) {
+          throw new Error("Falta actualizar la política RLS de raid_comments en Supabase para permitir comentarios antes de finalizar la raid.");
+        }
         if (error.message?.includes("raid_comments") || error.code === "42P01") {
           throw new Error("Falta crear la tabla raid_comments en Supabase (ejecuta la migración SQL).");
         }
