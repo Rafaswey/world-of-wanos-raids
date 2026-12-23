@@ -1,16 +1,24 @@
 {
   "name": "WaniLite — Reclutamiento & Banda Oficiales",
-  "version": "1.2.0",
-  "build": "3",
+  "version": "1.3.0",
+  "build": "4",
   "wowInterface": "3.3.5a (Interface 30300)",
-  "sizeBytes": 171500,
-  "sizeLabel": "167 KB",
-  "updatedLabel": "20 dic 2026",
-  "notes": "Plantilla y reclutamiento de Molten Core (40J / 10 bosses), Ready Check, CDs Banda y enlace directo Web Raideos.",
+  "sizeBytes": 175182,
+  "sizeLabel": "171 KB",
+  "updatedLabel": "23 dic 2026",
+  "notes": "Reclutar: sincronizacion automatica de botones, requisitos y GS al cargar anuncios + ventana CDs Banda redimensionable, con scroll y escalable (SetScale).",
   "zipRelativeUrl": "addons/WaniLite.zip",
   "zipPublicUrl": "https://rafaswey.github.io/world-of-wanos-raids/addons/WaniLite.zip",
   "tabPublicUrl": "https://rafaswey.github.io/world-of-wanos-raids/?tab=addons",
   "history": [
+    {
+      "version": "1.3.0",
+      "build": "4",
+      "date": "2026-12-23",
+      "sizeLabel": "171 KB",
+      "zipPath": "addons/historico/WaniLite_v1.3.0_build4.zip",
+      "notes": "Reclutar: sincronizacion automatica de botones, requisitos y GS al cargar anuncios + ventana CDs Banda redimensionable, con scroll y escalable (SetScale)."
+    },
     {
       "version": "1.2.0",
       "build": "3",
