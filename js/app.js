@@ -544,7 +544,8 @@ function bindStaticEvents() {
 }
 
 function switchTab(tabId) {
-  const safeTabId = tabId === "visits" && !store.isMaintainer() ? "calendar" : tabId;
+  const isMaintainerOnly = tabId === "visits" || tabId === "announcements";
+  const safeTabId = isMaintainerOnly && !store.isMaintainer() ? "calendar" : tabId;
   state.activeTab = safeTabId;
   document.querySelectorAll(".nav-tab").forEach((b) =>
     b.classList.toggle("active", b.dataset.tab === safeTabId)
@@ -568,7 +569,7 @@ function renderApp() {
   if (!state.selectedRaidId || !store.raids.some((r) => r.id === state.selectedRaidId)) {
     state.selectedRaidId = store.raids[0]?.id || null;
   }
-  if (state.activeTab === "visits" && !store.isMaintainer()) {
+  if ((state.activeTab === "visits" || state.activeTab === "announcements") && !store.isMaintainer()) {
     state.activeTab = "calendar";
     document.querySelectorAll(".nav-tab").forEach((b) =>
       b.classList.toggle("active", b.dataset.tab === "calendar")
@@ -593,6 +594,9 @@ function renderActiveView() {
   else if (state.activeTab === "permissions") renderPermissionsView();
   else if (state.activeTab === "visits") {
     if (store.isMaintainer()) renderVisitsView();
+    else renderCalendarView();
+  } else if (state.activeTab === "announcements") {
+    if (store.isMaintainer()) renderAnnouncementsView();
     else renderCalendarView();
   }
 }
@@ -639,6 +643,11 @@ function renderBadgesAndBanner() {
     if (visitsCountEl && canSeeVisits) {
       visitsCountEl.textContent = String((store.siteVisits || []).length);
     }
+  }
+
+  const announcementsTabBtn = document.getElementById("tab-btn-announcements");
+  if (announcementsTabBtn) {
+    announcementsTabBtn.classList.toggle("hidden", !store.isMaintainer());
   }
 
   const newRaidBtn = document.getElementById("btn-new-raid");
@@ -7777,5 +7786,158 @@ async function openLoreCoverCropModal(raid) {
     } catch (err) {
       showToast(`Error guardando encuadre: ${err.message}`, true);
     }
+  });
+}
+
+// ============================================================================
+// VISTA MANTENEDOR: ANUNCIOS LISTOS PARA DISCORD Y WHATSAPP (SIN SUPABASE)
+// ============================================================================
+const GUILD_ANNOUNCEMENT_TEMPLATES = [
+  {
+    key: "discord",
+    icon: "💬",
+    badge: "Discord",
+    title: "Versión Discord (Markdown + sub-listas)",
+    hint: "Usa **negritas** y sub-listas `-` / `  -` para mantener la sangría limpia en Discord.",
+    text: [
+      "⚔️ **WEB DE RAIDEOS — WORLD OF WANOS** ❄️",
+      "",
+      "Compañeros, ya tenemos operativa la web de la hermandad para apuntarse a las raids y tener al día el censo de PJs (de cara también a la ICC25H Farm del 10 de enero a las 00:00 SV):",
+      "",
+      "👉 https://tinyurl.com/wanosraids",
+      "",
+      "**Novedades añadidas a la web:**",
+      "",
+      "📜 **Nueva pestaña «Informes & Relatos»**",
+      "- Acceso directo en un solo clic a cada **Relato Novelado** (numerados por capítulos, igual que en el pódcast) y a su **Informe para Hermandad** (análisis colectivo, rendimiento, wipes y botín real por jefe).",
+      "- También podréis saltar directo a la **Sala de Raid**, donde ya están abiertos los comentarios incluso mientras la incursión sigue activa.",
+      "",
+      "🧩 **Nueva pestaña «Addons» (`WaniLite v1.3.0` — WotLK 3.3.5a)**",
+      "- Descarga directa e instrucciones rápidas de **WaniLite**, el addon oficial de la hermandad (`171 KB`, actualización con un clic y avisos automáticos in-game cuando haya versión nueva).",
+      "- **¿Qué hace?**",
+      "  - 📣 **Reclutamiento LFM** rápido por plantillas de banda y cola de susurros (`/wl reclutar`).",
+      "  - 🛡️ **Inspector de Banda:** grupos por rol, GS, gemas, encantamientos, piezas PvP, DBM y sinergias (`/wl raid`).",
+      "  - ✅ **Ready Check Extendido:** quién falta por bufos, frasco, comida, piedra de alma o zona (`/wl ready`).",
+      "  - ⏱️ **Monitor de CDs y Battle Res en vivo:** ventana flotante redimensionable para controlar *Renacer*, himnos, *Sacrificio divino*, *Heroísmo/Ansia* y más (`/wl cds`).",
+      "",
+      "**Pasos al entrar por primera vez:**",
+      "1️⃣ Inicia sesión con tu cuenta de **Discord**.",
+      "2️⃣ Entra en **Mis PJs y Censo** para reclamar tus PJs si ya salen en la lista, o añadir tu Main y Alters (clase, spec y GS).",
+      "3️⃣ Pásate por el **Calendario** para apuntarte a las raids de esta semana y revisar las normas.",
+      "",
+      "La web trae un tutorial rápido nada más entrar y convierte sola la hora server (`00:00 SV`) a tu hora local. ¡Id dando de alta vuestros PJs cuanto antes! 💪"
+    ].join("\n")
+  },
+  {
+    key: "whatsapp",
+    icon: "📱",
+    badge: "WhatsApp",
+    title: "Versión WhatsApp (formato móvil/PC)",
+    hint: "Usa *negritas*, _cursivas_ y sangría conservada (⠀) para que no se desalinee en el grupo.",
+    text: [
+      "⚔️ *WEB DE RAIDEOS — WORLD OF WANOS* ❄️",
+      "",
+      "Compañeros, ya tenemos operativa la web de la hermandad para apuntarse a las raids y tener al día el censo de PJs (de cara también a la ICC25H Farm del 10 de enero a las 00:00 SV):",
+      "",
+      "👉 https://tinyurl.com/wanosraids",
+      "",
+      "*Novedades añadidas a la web:*",
+      "",
+      "📜 *Nueva pestaña «Informes & Relatos»*",
+      "• Acceso directo en un solo clic a cada *Relato Novelado* (numerados por capítulos, igual que en el pódcast) y a su *Informe para Hermandad* (análisis colectivo, rendimiento, wipes y botín real por jefe).",
+      "• También podréis saltar directo a la *Sala de Raid*, donde ya están abiertos los comentarios incluso mientras la incursión sigue activa.",
+      "",
+      "🧩 *Nueva pestaña «Addons» (`WaniLite v1.3.0` — WotLK 3.3.5a)*",
+      "• Descarga directa e instrucciones rápidas de *WaniLite*, el addon oficial de la hermandad (`171 KB`, actualización con un clic y avisos automáticos in-game cuando haya versión nueva).",
+      "• *¿Qué hace?*",
+      "⠀ 📣 *Reclutamiento LFM* rápido por plantillas de banda y cola de susurros (`/wl reclutar`).",
+      "⠀ 🛡️ *Inspector de Banda:* grupos por rol, GS, gemas, encantamientos, piezas PvP, DBM y sinergias (`/wl raid`).",
+      "⠀ ✅ *Ready Check Extendido:* quién falta por bufos, frasco, comida, piedra de alma o zona (`/wl ready`).",
+      "⠀ ⏱️ *Monitor de CDs y Battle Res en vivo:* ventana flotante redimensionable para controlar _Renacer_, himnos, _Sacrificio divino_, _Heroísmo/Ansia_ y más (`/wl cds`).",
+      "",
+      "*Pasos al entrar por primera vez:*",
+      "1️⃣ Inicia sesión con tu cuenta de *Discord*.",
+      "2️⃣ Entra en *Mis PJs y Censo* para reclamar tus PJs si ya salen en la lista, o añadir tu Main y Alters (clase, spec y GS).",
+      "3️⃣ Pásate por el *Calendario* para apuntarte a las raids de esta semana y revisar las normas.",
+      "",
+      "La web trae un tutorial rápido nada más entrar y convierte sola la hora server (`00:00 SV`) a tu hora local. ¡Id dando de alta vuestros PJs cuanto antes! 💪"
+    ].join("\n")
+  }
+];
+
+function renderAnnouncementsView() {
+  const container = document.getElementById("announcements-container");
+  if (!container) return;
+  if (!store.isMaintainer()) {
+    container.innerHTML = "";
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="section-header" style="margin-bottom:14px;">
+      <div>
+        <h2 class="section-title">📢 Anuncios para Discord &amp; WhatsApp</h2>
+        <p class="section-subtitle">Solo visible para ti. Plantillas fijas en el código (sin usar Supabase) listas para copiar con un clic.</p>
+      </div>
+    </div>
+    <div class="announcements-grid">
+      ${GUILD_ANNOUNCEMENT_TEMPLATES.map(
+        (tpl) => `
+        <article class="panel-card announcement-card">
+          <div class="announcement-card-head">
+            <div>
+              <div class="announcement-card-title">${tpl.icon} ${escapeHtml(tpl.title)}</div>
+              <div class="announcement-card-hint">${escapeHtml(tpl.hint)}</div>
+            </div>
+            <span class="report-status-badge">${escapeHtml(tpl.badge)}</span>
+          </div>
+          <textarea
+            class="announcement-textarea"
+            id="announcement-txt-${tpl.key}"
+            spellcheck="false"
+            aria-label="${escapeHtml(tpl.title)}"
+          >${escapeHtml(tpl.text)}</textarea>
+          <div class="announcement-card-actions">
+            <button type="button" class="btn btn-gold btn-sm" data-copy-announcement="${tpl.key}">
+              📋 Copiar para ${escapeHtml(tpl.badge)}
+            </button>
+            <button type="button" class="btn btn-sm" data-reset-announcement="${tpl.key}">
+              ↺ Restaurar original
+            </button>
+          </div>
+        </article>
+      `
+      ).join("")}
+    </div>
+  `;
+
+  container.querySelectorAll("[data-copy-announcement]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const key = btn.dataset.copyAnnouncement;
+      const ta = document.getElementById(`announcement-txt-${key}`);
+      const text = ta ? ta.value : "";
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`📋 Mensaje de ${key === "discord" ? "Discord" : "WhatsApp"} copiado al portapapeles.`);
+      } catch {
+        if (ta) {
+          ta.select();
+          document.execCommand("copy");
+          showToast(`📋 Mensaje de ${key === "discord" ? "Discord" : "WhatsApp"} copiado.`);
+        }
+      }
+    });
+  });
+
+  container.querySelectorAll("[data-reset-announcement]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.resetAnnouncement;
+      const tpl = GUILD_ANNOUNCEMENT_TEMPLATES.find((item) => item.key === key);
+      const ta = document.getElementById(`announcement-txt-${key}`);
+      if (tpl && ta) {
+        ta.value = tpl.text;
+        showToast("↺ Texto original restaurado.");
+      }
+    });
   });
 }
