@@ -827,6 +827,20 @@ function renderHeaderAuth() {
       audioEl.load();
     }
   });
+
+  // Protección anti-descarga ligera en ilustraciones de informes, relatos y portadas
+  const protectedImgSelector =
+    ".coach-report-body img, .report-lore-cover-frame img, .report-lore-cover-overlay, .report-slot-preview img";
+  document.addEventListener("contextmenu", (e) => {
+    if (e.target instanceof Element && e.target.closest(protectedImgSelector)) {
+      e.preventDefault();
+    }
+  });
+  document.addEventListener("dragstart", (e) => {
+    if (e.target instanceof Element && e.target.closest(protectedImgSelector)) {
+      e.preventDefault();
+    }
+  });
 }
 
 function bindHeaderUtilityEvents() {
@@ -5654,6 +5668,7 @@ function sanitizeCoachHtml(rawHtml, baseHref = null, scopeSelector = ".coach-rep
         }
         if (tag === "IMG" && el.getAttribute("src")) {
           el.setAttribute("loading", "lazy");
+          el.setAttribute("draggable", "false");
         }
         if (tag === "A" && el.getAttribute("href") && !el.getAttribute("href").startsWith("#")) {
           el.setAttribute("target", "_blank");
@@ -7285,7 +7300,7 @@ function renderReportsView() {
                               imgSrc
                                 ? `<img class="report-lore-cover-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(
                                     imgAlt
-                                  )}" style="${styleVars}" loading="lazy" />`
+                                  )}" style="${styleVars}" loading="lazy" draggable="false" />`
                                 : `<div class="report-lore-cover-placeholder">${
                                     fileRef ? "📖 Cargando portada..." : "📖 Relato disponible"
                                   }</div>`
