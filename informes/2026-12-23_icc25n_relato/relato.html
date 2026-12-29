@@ -89,6 +89,14 @@
     .wr-novel-spotify-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); }
     .wr-novel-spotify-btn { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; background: rgba(29,185,84,0.16); border: 1px solid rgba(29,185,84,0.48); color: #86efac; font-size: 12.5px; font-weight: 700; text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
     .wr-novel-spotify-btn:hover { background: rgba(29,185,84,0.28); border-color: #1db954; color: #dcfce7; }
+    /* Capas interactivas de personajes (compatible standalone y Web Raideos) */
+    .wr-novel-img-stage { position: relative; width: 100%; display: block; }
+    .wr-novel-fig .wr-novel-img-stage img { border-radius: 9px; }
+    .wr-novel-hotspot-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; touch-action: manipulation; }
+    .wr-novel-hotspot { fill: rgba(255, 209, 0, 0.001); stroke: transparent; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: help; transition: fill 0.14s ease, stroke 0.14s ease, filter 0.14s ease; }
+    .wr-novel-hotspot:hover, .wr-novel-hotspot.is-active { fill: rgba(255, 209, 0, 0.09); stroke: rgba(255, 209, 0, 0.56); filter: drop-shadow(0 0 6px rgba(255, 209, 0, 0.28)); }
+    .wr-novel-hotspot[data-kind="boss"]:hover, .wr-novel-hotspot[data-kind="boss"].is-active { fill: rgba(244, 63, 94, 0.10); stroke: rgba(251, 113, 133, 0.62); filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.30)); }
+    .wr-novel-pj-db[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -372,7 +380,6 @@
       </div>
       <div class="wr-novel-chap-foot"><a href="#indice-cronica">↑ Volver al índice</a></div>
     </section>
-
   
     <div class="wr-novel-pj-db" hidden aria-hidden="true">
       <span data-pj-id="Krimriz" data-nombre="Krimriz" data-clase="Mago" data-color="#69ccf0" data-raza="Trol · Mujer" data-spec="Fuego (20/51/0)" data-ilvl="261.0 iLvl" data-gs="5.9 GS" data-hermandad="&lt;World of Wanos&gt;" data-equipo="Huesopúa congelada · Dije de pecados descuidados · Pincho empalador de cadáveres"></span>
