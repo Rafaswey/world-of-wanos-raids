@@ -830,7 +830,7 @@ function renderHeaderAuth() {
 
   // Protección anti-descarga ligera en ilustraciones de informes, relatos y portadas
   const protectedImgSelector =
-    ".coach-report-body img, .report-lore-cover-frame img, .report-lore-cover-overlay, .report-slot-preview img";
+    ".coach-report-body img, .coach-report-body .wr-novel-img-stage, .report-lore-cover-frame img, .report-lore-cover-overlay, .report-slot-preview img";
   document.addEventListener("contextmenu", (e) => {
     if (e.target instanceof Element && e.target.closest(protectedImgSelector)) {
       e.preventDefault();
@@ -841,6 +841,142 @@ function renderHeaderAuth() {
       e.preventDefault();
     }
   });
+
+  bindNovelHotspotPopovers();
+}
+
+function bindNovelHotspotPopovers() {
+  let popoverEl = null;
+  let activePoly = null;
+
+  const ensurePopover = () => {
+    if (popoverEl && popoverEl.isConnected) return popoverEl;
+    popoverEl = document.createElement("aside");
+    popoverEl.id = "wr-pj-popover";
+    popoverEl.className = "wr-pj-popover";
+    popoverEl.setAttribute("role", "tooltip");
+    popoverEl.setAttribute("aria-hidden", "true");
+    document.body.appendChild(popoverEl);
+    return popoverEl;
+  };
+
+  const positionPopover = (clientX, clientY) => {
+    if (!popoverEl) return;
+    const pad = 14;
+    const rect = popoverEl.getBoundingClientRect();
+    let left = clientX + 18;
+    let top = clientY - 14;
+    if (left + rect.width + pad > window.innerWidth) {
+      left = clientX - rect.width - 18;
+    }
+    if (left < pad) left = pad;
+    if (top + rect.height + pad > window.innerHeight) {
+      top = window.innerHeight - rect.height - pad;
+    }
+    if (top < pad) top = pad;
+    popoverEl.style.left = `${left}px`;
+    popoverEl.style.top = `${top}px`;
+  };
+
+  const resolvePjData = (poly) => {
+    const key = poly.dataset.pj || "";
+    const body = poly.closest(".coach-report-body");
+    let recEl = null;
+    if (body && key) {
+      for (const el of body.querySelectorAll(".wr-novel-pj-db [data-pj-id]")) {
+        if (el.dataset.pjId === key) {
+          recEl = el;
+          break;
+        }
+      }
+    }
+    const d = recEl ? recEl.dataset : poly.dataset;
+    return {
+      nombre: d.nombre || key || "Personaje",
+      clase: d.clase || "",
+      color: d.color || (poly.dataset.kind === "boss" ? "#fb7185" : "#ffd100"),
+      raza: d.raza || "",
+      spec: d.spec || "",
+      ilvl: d.ilvl || "",
+      gs: d.gs || "",
+      hermandad: d.hermandad || "",
+      equipo: d.equipo || "",
+      scene: poly.dataset.scene || ""
+    };
+  };
+
+  const closePopover = () => {
+    if (activePoly) activePoly.classList.remove("is-active");
+    activePoly = null;
+    if (popoverEl) {
+      popoverEl.classList.remove("is-open");
+      popoverEl.setAttribute("aria-hidden", "true");
+    }
+  };
+
+  const openPopover = (poly, clientX, clientY) => {
+    const pj = resolvePjData(poly);
+    const pop = ensurePopover();
+    if (activePoly && activePoly !== poly) activePoly.classList.remove("is-active");
+    activePoly = poly;
+    poly.classList.add("is-active");
+
+    const badges = [
+      pj.gs ? `<span class="wr-pj-pop-gs">${escapeHtml(pj.gs)}</span>` : "",
+      pj.ilvl ? `<span class="wr-pj-pop-ilvl">${escapeHtml(pj.ilvl)}</span>` : ""
+    ].filter(Boolean).join("");
+    const subLine = [
+      pj.raza ? escapeHtml(pj.raza) : "",
+      pj.clase ? `<strong>${escapeHtml(pj.clase)}</strong>` : "",
+      pj.spec ? escapeHtml(pj.spec) : ""
+    ].filter(Boolean).join(" · ");
+
+    pop.style.setProperty("--wr-pj-accent", pj.color);
+    pop.innerHTML = `
+      <div class="wr-pj-pop-head">
+        <span class="wr-pj-pop-name">${escapeHtml(pj.nombre)}</span>
+        ${badges ? `<div class="wr-pj-pop-badges">${badges}</div>` : ""}
+      </div>
+      ${subLine ? `<div class="wr-pj-pop-sub">${subLine}</div>` : ""}
+      ${pj.hermandad ? `<span class="wr-pj-pop-guild">${escapeHtml(pj.hermandad)}</span>` : ""}
+      ${pj.scene ? `<p class="wr-pj-pop-scene">${escapeHtml(pj.scene)}</p>` : ""}
+      ${pj.equipo ? `<div class="wr-pj-pop-gear"><strong>Equipo clave:</strong> ${escapeHtml(pj.equipo)}</div>` : ""}
+    `;
+    pop.classList.add("is-open");
+    pop.setAttribute("aria-hidden", "false");
+    positionPopover(clientX, clientY);
+  };
+
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    if (!(e.target instanceof Element)) return;
+    const poly = e.target.closest(".coach-report-body .wr-novel-hotspot");
+    if (!poly) {
+      if (activePoly) closePopover();
+      return;
+    }
+    if (poly !== activePoly) {
+      openPopover(poly, e.clientX, e.clientY);
+    } else {
+      positionPopover(e.clientX, e.clientY);
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const poly = e.target.closest(".coach-report-body .wr-novel-hotspot");
+    if (poly) {
+      openPopover(poly, e.clientX, e.clientY);
+      return;
+    }
+    if (activePoly && !e.target.closest("#wr-pj-popover")) {
+      closePopover();
+    }
+  });
+
+  window.addEventListener("scroll", () => {
+    if (activePoly) closePopover();
+  }, { passive: true });
 }
 
 function bindHeaderUtilityEvents() {

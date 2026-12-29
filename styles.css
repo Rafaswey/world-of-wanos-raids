@@ -2700,12 +2700,165 @@ select.select,
 }
 
 .coach-report-body img,
+.coach-report-body .wr-novel-img-stage,
 .report-lore-cover-frame img,
 .report-slot-preview img {
   -webkit-user-drag: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+.coach-report-body .wr-novel-img-stage {
+  position: relative;
+  width: 100%;
+  display: block;
+}
+
+.coach-report-body .wr-novel-fig .wr-novel-img-stage img {
+  border-radius: 9px;
+}
+
+.coach-report-body .wr-novel-hotspot-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  touch-action: manipulation;
+}
+
+.coach-report-body .wr-novel-hotspot {
+  fill: rgba(255, 209, 0, 0.001);
+  stroke: transparent;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  cursor: help;
+  transition: fill 0.14s ease, stroke 0.14s ease, filter 0.14s ease;
+}
+
+.coach-report-body .wr-novel-hotspot:hover,
+.coach-report-body .wr-novel-hotspot.is-active {
+  fill: rgba(255, 209, 0, 0.09);
+  stroke: rgba(255, 209, 0, 0.56);
+  filter: drop-shadow(0 0 6px rgba(255, 209, 0, 0.28));
+}
+
+.coach-report-body .wr-novel-hotspot[data-kind="boss"]:hover,
+.coach-report-body .wr-novel-hotspot[data-kind="boss"].is-active {
+  fill: rgba(244, 63, 94, 0.10);
+  stroke: rgba(251, 113, 133, 0.62);
+  filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.30));
+}
+
+.coach-report-body .wr-novel-pj-db[hidden] {
+  display: none;
+}
+
+.wr-pj-popover {
+  position: fixed;
+  z-index: 9999;
+  width: min(330px, calc(100vw - 24px));
+  background: linear-gradient(165deg, rgba(16, 24, 43, 0.97) 0%, rgba(8, 12, 23, 0.98) 100%);
+  border: 1px solid rgba(255, 209, 0, 0.45);
+  border-top: 3px solid var(--wr-pj-accent, #ffd100);
+  border-radius: 14px;
+  padding: 13px 15px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78), 0 0 24px rgba(56, 189, 248, 0.16);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px) scale(0.985);
+  transition: opacity 0.11s ease, transform 0.11s ease;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.wr-pj-popover.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.wr-pj-pop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.wr-pj-pop-name {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--wr-pj-accent, #ffd100);
+  letter-spacing: 0.02em;
+}
+
+.wr-pj-pop-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.wr-pj-pop-gs,
+.wr-pj-pop-ilvl {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.wr-pj-pop-gs {
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+
+.wr-pj-pop-ilvl {
+  color: #fde68a;
+  background: rgba(255, 209, 0, 0.12);
+  border: 1px solid rgba(255, 209, 0, 0.3);
+}
+
+.wr-pj-pop-sub {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+.wr-pj-pop-guild {
+  display: inline-block;
+  font-size: 11px;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 6px;
+  padding: 2px 7px;
+  margin-bottom: 8px;
+}
+
+.wr-pj-pop-scene {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: #e2e8f0;
+  border-left: 2px solid var(--wr-pj-accent, #ffd100);
+  padding-left: 8px;
+}
+
+.wr-pj-pop-gear {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #94a3b8;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  padding-top: 7px;
+}
+
+.wr-pj-pop-gear strong {
+  color: #cbd5e1;
 }
 
 .coach-report-body h1,
