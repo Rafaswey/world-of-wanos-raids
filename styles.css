@@ -2737,6 +2737,12 @@ select.select,
   transition: fill 0.14s ease, stroke 0.14s ease, filter 0.14s ease;
 }
 
+@media (hover: none), (pointer: coarse) {
+  .coach-report-body .wr-novel-hotspot {
+    cursor: pointer;
+  }
+}
+
 .coach-report-body .wr-novel-hotspot:hover,
 .coach-report-body .wr-novel-hotspot.is-active {
   fill: rgba(255, 209, 0, 0.09);

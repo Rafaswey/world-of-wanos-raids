@@ -541,6 +541,9 @@ function bindStaticEvents() {
     else if (e.key === "ArrowRight") nextTutorialStep();
     else if (e.key === "ArrowLeft") prevTutorialStep();
   });
+
+  bindCoachReportGlobalEvents();
+  bindNovelHotspotPopovers();
 }
 
 function switchTab(tabId) {
@@ -796,6 +799,11 @@ function renderHeaderAuth() {
 
   document.getElementById("btn-sync-discord")?.addEventListener("click", handleManualRoleSync);
   document.getElementById("btn-discord-logout")?.addEventListener("click", () => store.signOut());
+}
+
+function bindCoachReportGlobalEvents() {
+  if (bindCoachReportGlobalEvents._bound) return;
+  bindCoachReportGlobalEvents._bound = true;
 
   // Saltos de capítulo para reproductores de audiorelato dentro de informes
   document.addEventListener("click", (e) => {
@@ -841,13 +849,15 @@ function renderHeaderAuth() {
       e.preventDefault();
     }
   });
-
-  bindNovelHotspotPopovers();
 }
 
 function bindNovelHotspotPopovers() {
+  if (bindNovelHotspotPopovers._bound) return;
+  bindNovelHotspotPopovers._bound = true;
+
   let popoverEl = null;
   let activePoly = null;
+  let openedByTouchAt = 0;
 
   const ensurePopover = () => {
     if (popoverEl && popoverEl.isConnected) return popoverEl;
@@ -860,20 +870,36 @@ function bindNovelHotspotPopovers() {
     return popoverEl;
   };
 
-  const positionPopover = (clientX, clientY) => {
+  const positionPopover = (clientX, clientY, isTouch = false) => {
     if (!popoverEl) return;
-    const pad = 14;
+    const pad = 12;
     const rect = popoverEl.getBoundingClientRect();
-    let left = clientX + 18;
-    let top = clientY - 14;
-    if (left + rect.width + pad > window.innerWidth) {
-      left = clientX - rect.width - 18;
+    let left;
+    let top;
+
+    if (isTouch || window.innerWidth <= 640) {
+      left = Math.max(pad, Math.round((window.innerWidth - rect.width) / 2));
+      const preferAbove = clientY - rect.height - 20;
+      const preferBelow = clientY + 22;
+      if (preferAbove >= pad) {
+        top = preferAbove;
+      } else if (preferBelow + rect.height + pad <= window.innerHeight) {
+        top = preferBelow;
+      } else {
+        top = Math.max(pad, window.innerHeight - rect.height - pad);
+      }
+    } else {
+      left = clientX + 18;
+      top = clientY - 14;
+      if (left + rect.width + pad > window.innerWidth) {
+        left = clientX - rect.width - 18;
+      }
+      if (left < pad) left = pad;
+      if (top + rect.height + pad > window.innerHeight) {
+        top = window.innerHeight - rect.height - pad;
+      }
+      if (top < pad) top = pad;
     }
-    if (left < pad) left = pad;
-    if (top + rect.height + pad > window.innerHeight) {
-      top = window.innerHeight - rect.height - pad;
-    }
-    if (top < pad) top = pad;
     popoverEl.style.left = `${left}px`;
     popoverEl.style.top = `${top}px`;
   };
@@ -914,12 +940,13 @@ function bindNovelHotspotPopovers() {
     }
   };
 
-  const openPopover = (poly, clientX, clientY) => {
+  const openPopover = (poly, clientX, clientY, isTouch = false) => {
     const pj = resolvePjData(poly);
     const pop = ensurePopover();
     if (activePoly && activePoly !== poly) activePoly.classList.remove("is-active");
     activePoly = poly;
     poly.classList.add("is-active");
+    if (isTouch) openedByTouchAt = Date.now();
 
     const badges = [
       pj.gs ? `<span class="wr-pj-pop-gs">${escapeHtml(pj.gs)}</span>` : "",
@@ -944,7 +971,7 @@ function bindNovelHotspotPopovers() {
     `;
     pop.classList.add("is-open");
     pop.setAttribute("aria-hidden", "false");
-    positionPopover(clientX, clientY);
+    positionPopover(clientX, clientY, isTouch);
   };
 
   document.addEventListener("pointermove", (e) => {
@@ -956,9 +983,9 @@ function bindNovelHotspotPopovers() {
       return;
     }
     if (poly !== activePoly) {
-      openPopover(poly, e.clientX, e.clientY);
+      openPopover(poly, e.clientX, e.clientY, false);
     } else {
-      positionPopover(e.clientX, e.clientY);
+      positionPopover(e.clientX, e.clientY, false);
     }
   });
 
@@ -966,7 +993,15 @@ function bindNovelHotspotPopovers() {
     if (!(e.target instanceof Element)) return;
     const poly = e.target.closest(".coach-report-body .wr-novel-hotspot");
     if (poly) {
-      openPopover(poly, e.clientX, e.clientY);
+      const isTouchClick = window.matchMedia?.("(hover: none), (pointer: coarse)")?.matches || e.pointerType === "touch";
+      if (isTouchClick && poly === activePoly && popoverEl?.classList.contains("is-open")) {
+        closePopover();
+        return;
+      }
+      const rect = poly.getBoundingClientRect();
+      const cx = e.clientX || (rect.left + rect.width / 2);
+      const cy = e.clientY || (rect.top + rect.height / 2);
+      openPopover(poly, cx, cy, Boolean(isTouchClick));
       return;
     }
     if (activePoly && !e.target.closest("#wr-pj-popover")) {
@@ -975,7 +1010,9 @@ function bindNovelHotspotPopovers() {
   });
 
   window.addEventListener("scroll", () => {
-    if (activePoly) closePopover();
+    if (!activePoly) return;
+    if (Date.now() - openedByTouchAt < 300) return;
+    closePopover();
   }, { passive: true });
 }
 
