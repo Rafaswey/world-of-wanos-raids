@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informe para Hermandad · ToC 25N (5/5 · 0 wipes) · World of Wanos — 2026-12-31</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      padding: 28px 20px 56px;
+      background: #07090f;
+      color: #e6edf7;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wr-report { width: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; color-scheme: dark; }
+    .wr-hero-shell { background: linear-gradient(160deg, #10182b 0%, #090e1a 100%); border: 1px solid #263654; border-top: 3px solid #ffd100; border-radius: 18px; overflow: hidden; box-shadow: 0 22px 54px rgba(0,0,0,0.55); }
+    .wr-hero-media { position: relative; background: #05080f; border-bottom: 1px solid rgba(255,209,0,0.22); }
+    .wr-hero-media img { width: 100%; max-height: 500px; object-fit: cover; object-position: center 45%; display: block; }
+    .wr-hero-body { padding: 28px 32px 30px; }
+    .wr-kicker { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase; color: #38bdf8; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.28); border-radius: 999px; padding: 4px 12px; margin-bottom: 12px; }
+    .wr-title { margin: 0; font-family: 'Cinzel', Georgia, serif; font-size: clamp(1.45rem, 2.5vw, 2.05rem); font-weight: 800; letter-spacing: 0.02em; color: #ffd100; line-height: 1.2; }
+    .wr-subtitle { margin: 12px 0 0; font-size: 15px; color: #b6c5d9; max-width: 82ch; }
+    .wr-tz-pill { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 600; color: #7dd3fc; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.24); border-radius: 999px; padding: 3px 12px; }
+    .wr-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+    .wr-kpi { background: linear-gradient(160deg, #101829 0%, #0b111e 100%); border: 1px solid #24334f; border-radius: 14px; padding: 20px 22px; }
+    .wr-kpi-label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8ea3be; font-weight: 700; }
+    .wr-kpi-value { display: block; font-family: 'Cinzel', Georgia, serif; font-size: 1.55rem; font-weight: 800; color: #f1f5f9; margin-top: 8px; line-height: 1.15; }
+    .wr-kpi-sub { display: block; font-size: 12.5px; color: #7c92af; margin-top: 6px; }
+    .wr-section { background: linear-gradient(170deg, #0f1626 0%, #0b101c 100%); border: 1px solid #23314d; border-radius: 16px; padding: 28px 30px; display: flex; flex-direction: column; gap: 22px; }
+    .wr-section-head { border-bottom: 1px solid rgba(56,189,248,0.18); padding-bottom: 14px; }
+    .wr-section-tag { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #ffd100; margin-bottom: 4px; }
+    .wr-section-title { margin: 0; font-family: 'Cinzel', Georgia, serif; font-size: 1.25rem; font-weight: 800; color: #8be0ff; }
+    .wr-lead { margin: 0; font-size: 14.5px; color: #cbd5e1; max-width: 84ch; }
+    .wr-two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+    .wr-callout { border-radius: 12px; padding: 18px 20px; font-size: 14px; border: 1px solid #24324d; background: #0a101d; }
+    .wr-callout.good { border-left: 4px solid #10b981; background: rgba(16,185,129,0.07); }
+    .wr-callout.warn { border-left: 4px solid #f59e0b; background: rgba(245,158,11,0.07); }
+    .wr-callout.ice { border-left: 4px solid #38bdf8; background: rgba(56,189,248,0.07); }
+    .wr-callout.bad { border-left: 4px solid #f43f5e; background: rgba(244,63,94,0.07); }
+    .wr-callout h4 { margin: 0 0 10px; font-size: 14.5px; font-weight: 700; color: #f8fafc; }
+    .wr-callout p { margin: 0 0 8px; }
+    .wr-callout p:last-child { margin-bottom: 0; }
+    .wr-callout ul { margin: 0; padding-left: 18px; }
+    .wr-callout li { margin-bottom: 7px; }
+    .wr-figure { margin: 0 auto; width: 100%; max-width: 100%; box-sizing: border-box; background: #080d17; border: 1px solid #253452; border-radius: 14px; padding: 14px; }
+    .wr-figure img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    .wr-figure figcaption { margin-top: 12px; padding: 0 4px; font-size: 13px; color: #93a7c2; }
+    .wr-chart-box { background: #080d18; border: 1px solid #253553; border-radius: 14px; padding: 20px 22px 16px; }
+    .wr-chart-box.wr-ll-box { margin: 0 -30px -28px; width: calc(100% + 60px); padding: 0; border: none; border-top: 1px solid #23314d; border-radius: 0 0 16px 16px; background: transparent; overflow: visible; }
+    .wr-chart-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #f1f5f9; }
+    .wr-chart-sub { margin: 0 0 16px; font-size: 12.5px; color: #8ea3be; }
+    .wr-svg-wrap { width: 100%; overflow-x: auto; }
+    .wr-svg-wrap svg { width: 100%; min-width: 640px; height: auto; display: block; }
+    .wr-ll-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 12px 16px; border-radius: 10px; background: #0b1324; border: 1px solid #1f2e4a; font-size: 14px; color: #cbd5e1; margin: 16px 20px 14px; }
+    .wr-ll-leg-bar { display: inline-block; width: 30px; height: 10px; border-radius: 999px; box-shadow: inset 0 0 0 10px #38bdf8; vertical-align: middle; margin-right: 5px; opacity: 0.8; }
+    .wr-ll-leg-spark { display: inline-block; width: 28px; height: 12px; vertical-align: middle; margin-right: 5px; background: linear-gradient(180deg, rgba(56,189,248,0.22) 0%, rgba(56,189,248,0.06) 100%); border-top: 1.5px solid rgba(56,189,248,0.65); border-radius: 3px 3px 0 0; }
+    .wr-ll-leg-peak { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: #ffd100; border: 1.5px solid #070b15; box-shadow: 0 0 6px rgba(255,209,0,0.85); vertical-align: middle; margin-right: 5px; }
+    .wr-ll-leg-low { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #f59e0b; border: 1.5px solid #070b15; vertical-align: middle; margin-right: 5px; }
+    .wr-ll-scroll { width: 100%; overflow: visible; padding: 0; }
+    .wr-ll-board { width: 100%; border: none; border-top: 1px solid #1f2d47; border-radius: 0 0 16px 16px; background: #070b15; }
+    .wr-ll-row { display: grid; align-items: stretch; border-bottom: 1px solid rgba(255,255,255,0.045); position: relative; }
+    .wr-ll-row:last-child { border-bottom: none; border-radius: 0 0 16px 16px; }
+    .wr-ll-row:last-child .wr-ll-sticky { border-bottom-left-radius: 16px; }
+    .wr-ll-row .wr-ll-spark { position: absolute; left: 192px; top: 0; width: calc(100% - 192px); height: 100%; display: block; pointer-events: none; }
+    .wr-ll-row:nth-child(even) { background: rgba(15,23,42,0.34); }
+    .wr-ll-row:hover { position: relative; z-index: 60; background: rgba(56,189,248,0.06); }
+    .wr-ll-head-row { background: #0a1120; border-bottom: 1px solid #2a3c5e; }
+    .wr-ll-head-row:hover { position: relative; z-index: 65; background: #0a1120; }
+    .wr-ll-band-row { background: rgba(255,209,0,0.035); border-bottom: 1px solid #2a3c5e; }
+    .wr-ll-band-row:hover { z-index: 68; background: rgba(255,209,0,0.065); }
+    .wr-ll-band-left { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; background: #0c1426; }
+    .wr-ll-band-title { font-size: 12.5px; font-weight: 800; color: #ffd100; letter-spacing: 0.02em; }
+    .wr-ll-band-sub { font-size: 10.5px; font-weight: 700; color: #6ee7b7; letter-spacing: 0.04em; text-transform: uppercase; }
+    .wr-ll-band-col { min-height: 44px; }
+    .wr-ll-sticky { position: sticky; left: 0; z-index: 5; background: #09101f; border-right: 1px solid #263654; display: flex; align-items: center; gap: 6px; padding: 6px 8px; min-width: 0; }
+    .wr-ll-head-left { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #8ea3be; padding: 12px 10px; }
+    .wr-ll-group { padding: 8px 14px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid #1e2c46; }
+    .wr-ll-group-wanos { color: #ffd100; background: rgba(255,209,0,0.06); }
+    .wr-ll-group-ext { color: #7dd3fc; background: rgba(56,189,248,0.06); }
+    .wr-ll-role { font-size: 15.5px; width: 19px; text-align: center; flex-shrink: 0; }
+    .wr-ll-gs { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.14); flex-shrink: 0; }
+    .wr-ll-gs-hi { background: rgba(255,209,0,0.14); color: #ffd100; border-color: rgba(255,209,0,0.34); }
+    .wr-ll-gs-mid { background: rgba(56,189,248,0.13); color: #7dd3fc; border-color: rgba(56,189,248,0.28); }
+    .wr-ll-gs-low { background: rgba(148,163,184,0.12); color: #94a3b8; }
+    .wr-ll-pjname { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wr-ll-col { border-left: 1px dashed #23324f; position: relative; display: flex; align-items: center; justify-content: center; min-height: 48px; min-width: 0; }
+    .wr-ll-col:hover { z-index: 50; }
+    .wr-ll-col-alt { background: rgba(255,255,255,0.015); }
+    .wr-ll-head-cell { padding: 10px 1px; text-align: center; }
+    .wr-ll-col-name { display: block; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+    .wr-ll-name-kill { color: #ffd100; }
+    .wr-ll-name-wipe { color: #fda4af; }
+    .wr-ll-name-trash { color: #8ea3be; }
+    .wr-ll-col-pill { display: inline-block; margin-top: 4px; padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+    .wr-ll-pill-kill { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .wr-ll-pill-wipe { background: rgba(244,63,94,0.22); color: #fda4af; }
+    .wr-ll-pill-trash { background: rgba(100,116,139,0.2); color: #94a3b8; }
+    .wr-ll-col-dur { display: block; font-size: 11px; color: #7c92af; margin-top: 2px; }
+    .wr-ll-bar { position: absolute; left: 0; right: 0; top: 50%; height: 10px; transform: translateY(-50%); opacity: 0.8; pointer-events: none; }
+    .wr-ll-bar.bar-start { left: 5px; border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+    .wr-ll-bar.bar-end { right: 5px; border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
+    .wr-ll-marks { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+    .wr-ll-marks-stack { flex-direction: column; gap: 2px; padding: 2px 0; }
+    .wr-ll-mtop, .wr-ll-mbot { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+    .wr-ll-dot { width: 11px; height: 11px; border-radius: 999px; display: inline-block; border: 1.5px solid rgba(7,11,21,0.9); }
+    .wr-ll-dot-low { border-color: #fcd34d; }
+    .wr-ll-peak-dot { position: absolute; left: 50%; top: 20%; transform: translate(-50%, -50%); width: 7px; height: 7px; border-radius: 999px; background: #ffd100; border: 1.5px solid #070b15; box-shadow: 0 0 6px rgba(255,209,0,0.85); pointer-events: none; z-index: 1; }
+    .wr-ll-badge { font-size: 11.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.24); line-height: 1.2; white-space: nowrap; }
+    .wr-ll-b-top1 { background: #854d0e; color: #ffd100; border-color: rgba(255,209,0,0.5); }
+    .wr-ll-b-top3 { background: #334155; color: #f8fafc; }
+    .wr-ll-b-top5 { background: #1e3a5f; color: #bae6fd; }
+    .wr-ll-b-add { background: #065f46; color: #6ee7b7; border-color: rgba(110,231,183,0.4); }
+    .wr-ll-b-heal { background: #064e3b; color: #6ee7b7; }
+    .wr-ll-b-tank { background: #0c4a6e; color: #7dd3fc; }
+    .wr-ll-ic { font-size: 17px; line-height: 1; }
+    .wr-ll-ic-shard { color: #38bdf8; }
+    .wr-ll-pin { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; cursor: help; }
+    .wr-ll-pin:hover { z-index: 80; }
+    .wr-ll-pin::after { display: none; content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #0b1324; color: #f8fafc; border: 1px solid #38bdf8; border-radius: 10px; padding: 7px 13px; font-family: 'Inter', system-ui, sans-serif; font-size: 13px; font-weight: 600; line-height: 1.4; white-space: pre; text-align: left; box-shadow: 0 10px 26px rgba(0,0,0,0.88); pointer-events: none; z-index: 95; }
+    .wr-ll-pin:hover::after { display: block; }
+    .wr-ll-pin.tip-left::after { left: auto; right: 0; transform: none; }
+    .wr-ll-pin.tip-left:hover::after { transform: none; }
+    .wr-ll-pin.tip-right::after { left: 0; transform: none; }
+    .wr-ll-pin.tip-right:hover::after { transform: none; }
+    .wr-ll-pin.tip-down::after { bottom: auto; top: calc(100% + 7px); }
+    .wr-ll-band-dot { position: absolute; left: 50%; margin-left: -5px; margin-top: -5px; width: 10px; height: 10px; border-radius: 999px; background: rgba(255,209,0,0.82); border: 1.5px solid #070b15; box-shadow: 0 0 6px rgba(255,209,0,0.55); }
+    .wr-ll-band-dot:hover { background: #ffd100; box-shadow: 0 0 11px rgba(255,209,0,0.95); }
+    .wr-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #1f2d47; background: #080d17; }
+    .wr-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .wr-table th, .wr-table td { padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.06); text-align: left; vertical-align: middle; }
+    .wr-table th { background: rgba(56,189,248,0.09); color: #cbd5e1; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .wr-table tr:last-child td { border-bottom: none; }
+    .wr-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wr-badge { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3); white-space: nowrap; }
+    .wr-badge.gold { background: rgba(255,209,0,0.14); color: #ffd100; border-color: rgba(255,209,0,0.36); }
+    .wr-badge.good { background: rgba(16,185,129,0.14); color: #6ee7b7; border-color: rgba(16,185,129,0.34); }
+    .wr-badge.warn { background: rgba(245,158,11,0.14); color: #fcd34d; border-color: rgba(245,158,11,0.34); }
+    .wr-details { background: #090f1b; border: 1px solid #24334f; border-radius: 12px; overflow: hidden; }
+    .wr-details summary { cursor: pointer; padding: 14px 18px; font-weight: 700; font-size: 14px; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .wr-details summary:hover { background: rgba(56,189,248,0.08); }
+    .wr-details-body { padding: 16px 18px 20px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .wr-chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .wr-chip { font-size: 12.5px; padding: 5px 11px; border-radius: 999px; background: #0e1626; border: 1px solid #293a5a; }
+    .c-dk { color: #c41f3b; font-weight: 700; }
+    .c-druid { color: #ff7d0a; font-weight: 700; }
+    .c-hunter { color: #abd473; font-weight: 700; }
+    .c-mage { color: #69ccf0; font-weight: 700; }
+    .c-paladin { color: #f58cba; font-weight: 700; }
+    .c-priest { color: #ffffff; font-weight: 700; }
+    .c-rogue { color: #fff569; font-weight: 700; }
+    .c-shaman { color: #0070de; font-weight: 700; }
+    .c-warlock { color: #9482c9; font-weight: 700; }
+    .c-warrior { color: #c79c6e; font-weight: 700; }
+    .wr-foot { text-align: center; font-size: 12.5px; color: #6f84a1; padding-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wr-report">
+
+    <header class="wr-hero-shell">
+      <div class="wr-hero-media">
+        <img src="img/hero_toc25n.webp" alt="World of Wanos venciendo en la Prueba del Cruzado 25N" />
+      </div>
+      <div class="wr-hero-body">
+        <span class="wr-kicker">Informe para Hermandad · World of Wanos (UltimoWoW 3.3.5a)</span>
+        <h1 class="wr-title">Informe para Hermandad · ToC 25N (5/5 · 0 wipes) · World of Wanos — 2026-12-31</h1>
+        <p class="wr-subtitle">
+          Sesión del <strong>2026-12-31</strong> (<time datetime="2026-12-31T01:27:37Z" data-end="2026-12-31T02:13:51Z" data-tz-show="both">01:27 – 02:13 SV</time>). Limpieza completa sin tropiezos (<strong>5/5 encuentros · 7 fases de combate · 0 wipes</strong>) en apenas <strong>46 minutos</strong>, combinando el núcleo de World of Wanos con nueve refuerzos.
+          <br /><span class="wr-tz-pill" data-tz-badge="1">🕒 Horario en Hora Server (UTC)</span>
+        </p>
+      </div>
+    </header>
+
+    <section class="wr-kpi-grid">
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Jefes Abatidos</span>
+        <span class="wr-kpi-value" style="color:#6ee7b7;">5 / 5</span>
+        <span class="wr-kpi-sub">7 fases de combate · 0 wipes</span>
+      </article>
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Duración Combates</span>
+        <span class="wr-kpi-value">46 min</span>
+        <span class="wr-kpi-sub">De Gormok a Anub'arak sin reinicios</span>
+      </article>
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Asistencia Wanos</span>
+        <span class="wr-kpi-value" style="color:#7dd3fc;">18 / 27</span>
+        <span class="wr-kpi-sub">9 refuerzos externos</span>
+      </article>
+      <article class="wr-kpi">
+        <span class="wr-kpi-label">Líderes Numéricos</span>
+        <span class="wr-kpi-value" style="color:#ffd100;">Krimzonpish &amp; Jadromo</span>
+        <span class="wr-kpi-sub">10.9k DPS · 3.38M sanación (Mykhae 3.28M)</span>
+      </article>
+    </section>
+
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">01 · Ritmo de la Raid</span>
+        <h2 class="wr-section-title">Cronología de Jefes y Desempeño Colectivo</h2>
+      </div>
+      <p class="wr-lead">La expedición reunió a <strong>18 miembros de World of Wanos</strong> y <strong>9 refuerzos invitados</strong> entre <time datetime="2026-12-31T01:27:37Z">01:27 SV</time> y <time datetime="2026-12-31T02:13:51Z">02:13 SV</time>. Tras unas Bestias exigentes en toxinas y cargas de Aullahielo (9 bajas entre las tres oleadas), la banda tumbó a <strong>Lord Jaraxxus</strong>, <strong>Campeones de la facción</strong>, <strong>Gemelas Val'kyr</strong> (0 bajas y pico de <strong>17.6k DPS</strong>) y <strong>Anub'arak</strong> (0 bajas) al primer intento, completando <em>La Llamada de la Cruzada (25 j.)</em> para <strong>Danutah</strong> y <strong>Pupuru</strong> y repartiendo 36 piezas y trofeos en doble despojo.</p>
+      <div class="wr-chart-box">
+        <h3 class="wr-chart-title">Velocidad y Pico de DPS por Jefe Abatido</h3>
+        <p class="wr-chart-sub">Duración (segundos) y número de wipes previos (`w`) en cada encuentro.</p>
+        <div class="wr-svg-wrap">
+          <svg viewBox="0 0 760 255" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cronología de jefes abatidos y top DPS por encuentro">
+  <line x1="50" y1="36" x2="736" y2="36" stroke="#1e2b45" stroke-dasharray="4 4" />
+  <line x1="50" y1="106" x2="736" y2="106" stroke="#1e2b45" stroke-dasharray="4 4" />
+  <line x1="50" y1="176" x2="736" y2="176" stroke="#2d3e5e" />
+  <rect x="68" y="87" width="38" height="89" rx="5" fill="#38bdf8" />
+  <text x="87" y="81" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">11.8k</text>
+  <text x="87" y="196" fill="#cbd5e1" font-size="10.5" font-weight="600" text-anchor="middle">Bestias</text>
+  <text x="87" y="212" fill="#7c92af" font-size="10" text-anchor="middle">77s · 0w</text>
+  <rect x="164" y="113" width="38" height="63" rx="5" fill="#38bdf8" />
+  <text x="183" y="107" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">8.4k</text>
+  <text x="183" y="196" fill="#cbd5e1" font-size="10.5" font-weight="600" text-anchor="middle">Bestias</text>
+  <text x="183" y="212" fill="#7c92af" font-size="10" text-anchor="middle">141s · 0w</text>
+  <rect x="259" y="101" width="38" height="75" rx="5" fill="#38bdf8" />
+  <text x="278" y="95" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">9.9k</text>
+  <text x="278" y="196" fill="#cbd5e1" font-size="10.5" font-weight="600" text-anchor="middle">Bestias</text>
+  <text x="278" y="212" fill="#7c92af" font-size="10" text-anchor="middle">179s · 0w</text>
+  <rect x="355" y="74" width="38" height="102" rx="5" fill="#38bdf8" />
+  <text x="374" y="68" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">13.5k</text>
+  <text x="374" y="196" fill="#cbd5e1" font-size="10.5" font-weight="600" text-anchor="middle">Lord</text>
+  <text x="374" y="212" fill="#7c92af" font-size="10" text-anchor="middle">171s · 0w</text>
+  <rect x="451" y="108" width="38" height="68" rx="5" fill="#38bdf8" />
+  <text x="470" y="102" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">9.0k</text>
+  <text x="470" y="196" fill="#cbd5e1" font-size="10.5" font-weight="600" text-anchor="middle">Campeones</text>
+  <text x="470" y="212" fill="#7c92af" font-size="10" text-anchor="middle">381s · 0w</text>
+  <rect x="547" y="42" width="38" height="134" rx="5" fill="#38bdf8" />
+  <text x="566" y="36" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">17.6k</text>
+  <text x="566" y="196" fill="#cbd5e1" font-size="10.5" font-weight="600" text-anchor="middle">Gemelas</text>
+  <text x="566" y="212" fill="#7c92af" font-size="10" text-anchor="middle">135s · 0w</text>
+  <rect x="642" y="90" width="38" height="86" rx="5" fill="#38bdf8" />
+  <text x="661" y="84" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">11.4k</text>
+  <text x="661" y="196" fill="#cbd5e1" font-size="10.5" font-weight="600" text-anchor="middle">Anub&#x27;arak</text>
+  <text x="661" y="212" fill="#7c92af" font-size="10" text-anchor="middle">306s · 0w</text>
+</svg>
+        </div>
+      </div>
+
+      <details class="wr-details">
+        <summary><span>Ver cronología completa de pulls y wipes (7 entradas)</span><span>▾</span></summary>
+        <div class="wr-details-body">
+          <div class="wr-table-wrap">
+            <table class="wr-table">
+              <thead><tr><th>Hora SV</th><th>Jefe</th><th>Res.</th><th class="wr-num">Dur.</th><th>Top DPS</th><th>Top Heal</th><th class="wr-num">Bajas</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><time datetime="2026-12-31T01:27:37Z">01:27 SV</time></td>
+                <td><strong>Bestias de Rasganorte</strong></td>
+                <td><span class="wr-badge good">KILL</span></td>
+                <td class="wr-num">77s</td>
+                <td><span class="c-priest">Krimzonpish</span> (11,832)</td>
+                <td><span class="c-shaman">Mykhae</span> (2,812)</td>
+                <td class="wr-num">0</td>
+              </tr>
+              <tr>
+                <td><time datetime="2026-12-31T01:29:06Z">01:29 SV</time></td>
+                <td><strong>Bestias de Rasganorte</strong></td>
+                <td><span class="wr-badge good">KILL</span></td>
+                <td class="wr-num">141s</td>
+                <td><span class="c-priest">Krimzonpish</span> (8,369)</td>
+                <td><span class="c-shaman">Mykhae</span> (2,496)</td>
+                <td class="wr-num">5</td>
+              </tr>
+              <tr>
+                <td><time datetime="2026-12-31T01:31:34Z">01:31 SV</time></td>
+                <td><strong>Bestias de Rasganorte</strong></td>
+                <td><span class="wr-badge good">KILL</span></td>
+                <td class="wr-num">179s</td>
+                <td><span class="c-priest">Krimzonpish</span> (9,891)</td>
+                <td><span class="c-druid">Jadromo</span> (2,837)</td>
+                <td class="wr-num">4</td>
+              </tr>
+              <tr>
+                <td><time datetime="2026-12-31T01:39:21Z">01:39 SV</time></td>
+                <td><strong>Lord Jaraxxus</strong></td>
+                <td><span class="wr-badge good">KILL</span></td>
+                <td class="wr-num">171s</td>
+                <td><span class="c-mage">Campuzano</span> (13,485)</td>
+                <td><span class="c-shaman">Mykhae</span> (2,095)</td>
+                <td class="wr-num">2</td>
+              </tr>
+              <tr>
+                <td><time datetime="2026-12-31T01:49:47Z">01:49 SV</time></td>
+                <td><strong>Campeones de la facción</strong></td>
+                <td><span class="wr-badge good">KILL</span></td>
+                <td class="wr-num">381s</td>
+                <td><span class="c-priest">Krimzonpish</span> (9,020)</td>
+                <td><span class="c-shaman">Mykhae</span> (1,238)</td>
+                <td class="wr-num">3</td>
+              </tr>
+              <tr>
+                <td><time datetime="2026-12-31T02:00:24Z">02:00 SV</time></td>
+                <td><strong>Gemelas Val&#x27;kyr</strong></td>
+                <td><span class="wr-badge good">KILL</span></td>
+                <td class="wr-num">135s</td>
+                <td><span class="c-priest">Krimzonpish</span> (17,637)</td>
+                <td><span class="c-druid">Jadromo</span> (4,756)</td>
+                <td class="wr-num">0</td>
+              </tr>
+              <tr>
+                <td><time datetime="2026-12-31T02:08:44Z">02:08 SV</time></td>
+                <td><strong>Anub&#x27;arak</strong></td>
+                <td><span class="wr-badge good">KILL</span></td>
+                <td class="wr-num">306s</td>
+                <td><span class="c-priest">Krimzonpish</span> (11,388)</td>
+                <td><span class="c-druid">Jadromo</span> (3,600)</td>
+                <td class="wr-num">0</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">01b · Participación, Topeos y Botín Cronológico</span>
+        <h2 class="wr-section-title">Mapa de Líneas de Vida de la Expedición</h2>
+      </div>
+      <p class="wr-lead">Presencia exacta por fase (limpiezas y jefes), bajas, topeos clave (<em>% en Bestias/Mocos/Tumbas</em> y podios), fragmentos, sangres y piezas repartidas. Pasa el cursor por cualquier icono o insignia para ver el detalle al instante.</p>
+      <div class="wr-chart-box wr-ll-box">
+        <div class="wr-ll-legend"><span><span class="wr-ll-leg-bar"></span> Presencia</span><span><span class="wr-ll-leg-spark"></span> % DPS/HPS propio</span><span><span class="wr-ll-leg-peak"></span> Pico 100%</span><span><span class="wr-ll-leg-low"></span> &lt;15% sin baja</span><span><strong>#1–#3 / #5</strong> Top DPS</span><span><strong style="color:#6ee7b7;">✚1</strong> Top Heal</span><span>🛡️ Tank</span><span><strong style="color:#6ee7b7;">5%+</strong> % Adds</span><span>💀 Baja</span><span><strong style="color:#38bdf8;">◆</strong> Fragmento</span><span>🧪 Sangre</span><span>🎁 Botín</span><span>🏆 Logro</span></div>
+<div class="wr-ll-scroll">
+  <div class="wr-ll-board">
+    <div class="wr-ll-row wr-ll-head-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <div class="wr-ll-sticky wr-ll-head-left">Rol · GS · Jugador</div>
+      <div class="wr-ll-col wr-ll-head-cell"><span class="wr-ll-pin tip-down tip-right" data-tip="Bestias de Rasganorte (KILL · 77s · 01:27 SV)"><span class="wr-ll-col-name wr-ll-name-kill">Bestias</span><span class="wr-ll-col-pill wr-ll-pill-kill">KILL</span><span class="wr-ll-col-dur">77s</span></span></div>
+      <div class="wr-ll-col wr-ll-head-cell"><span class="wr-ll-pin tip-down tip-right" data-tip="Bestias de Rasganorte (KILL · 141s · 01:29 SV)"><span class="wr-ll-col-name wr-ll-name-kill">Bestias</span><span class="wr-ll-col-pill wr-ll-pill-kill">KILL</span><span class="wr-ll-col-dur">141s</span></span></div>
+      <div class="wr-ll-col wr-ll-head-cell"><span class="wr-ll-pin tip-down tip-right" data-tip="Bestias de Rasganorte (KILL · 179s · 01:31 SV)"><span class="wr-ll-col-name wr-ll-name-kill">Bestias</span><span class="wr-ll-col-pill wr-ll-pill-kill">KILL</span><span class="wr-ll-col-dur">179s</span></span></div>
+      <div class="wr-ll-col wr-ll-head-cell"><span class="wr-ll-pin tip-down tip-left" data-tip="Lord Jaraxxus (KILL · 171s · 01:39 SV)"><span class="wr-ll-col-name wr-ll-name-kill">Jaraxxus</span><span class="wr-ll-col-pill wr-ll-pill-kill">KILL</span><span class="wr-ll-col-dur">171s</span></span></div>
+      <div class="wr-ll-col wr-ll-head-cell"><span class="wr-ll-pin tip-down tip-left" data-tip="Campeones de la facción (KILL · 381s · 01:49 SV)"><span class="wr-ll-col-name wr-ll-name-kill">Campeones d</span><span class="wr-ll-col-pill wr-ll-pill-kill">KILL</span><span class="wr-ll-col-dur">381s</span></span></div>
+      <div class="wr-ll-col wr-ll-head-cell"><span class="wr-ll-pin tip-down tip-left" data-tip="Gemelas Val&#x27;kyr (KILL · 135s · 02:00 SV)"><span class="wr-ll-col-name wr-ll-name-kill">Gemelas</span><span class="wr-ll-col-pill wr-ll-pill-kill">KILL</span><span class="wr-ll-col-dur">135s</span></span></div>
+      <div class="wr-ll-col wr-ll-head-cell"><span class="wr-ll-pin tip-down tip-left" data-tip="Anub&#x27;arak (KILL · 306s · 02:08 SV)"><span class="wr-ll-col-name wr-ll-name-kill">Anub&#x27;arak</span><span class="wr-ll-col-pill wr-ll-pill-kill">KILL</span><span class="wr-ll-col-dur">306s</span></span></div>
+    </div>
+    <div class="wr-ll-row wr-ll-band-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 44" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,44.0 L 6.0,22.44 L 50.0,22.44 C 100.0,22.44 100.0,30.22 150.0,30.22 C 200.0,30.22 200.0,30.98 250.0,30.98 C 300.0,30.98 300.0,22.00 350.0,22.00 C 400.0,22.00 400.0,31.28 450.0,31.28 C 500.0,31.28 500.0,7.92 550.0,7.92 C 600.0,7.92 600.0,23.95 650.0,23.95 L 694.0,23.95 L 694.0,44.0 Z" fill="#ffd100" fill-opacity="0.14" stroke="none" /><path d="M 6.0,22.44 L 50.0,22.44 C 100.0,22.44 100.0,30.22 150.0,30.22 C 200.0,30.22 200.0,30.98 250.0,30.98 C 300.0,30.98 300.0,22.00 350.0,22.00 C 400.0,22.00 400.0,31.28 450.0,31.28 C 500.0,31.28 500.0,7.92 550.0,7.92 C 600.0,7.92 600.0,23.95 650.0,23.95 L 694.0,23.95" fill="none" stroke="#ffd100" stroke-opacity="0.78" stroke-width="1.5" vector-effect="non-scaling-stroke" /><path d="M 6.0,44.0 L 6.0,24.41 L 50.0,24.41 C 100.0,24.41 100.0,25.61 150.0,25.61 C 200.0,25.61 200.0,30.32 250.0,30.32 C 300.0,30.32 300.0,27.89 350.0,27.89 C 400.0,27.89 400.0,36.01 450.0,36.01 C 500.0,36.01 500.0,7.92 550.0,7.92 C 600.0,7.92 600.0,16.86 650.0,16.86 L 694.0,16.86 L 694.0,44.0 Z" fill="#34d399" fill-opacity="0.08" stroke="none" /><path d="M 6.0,24.41 L 50.0,24.41 C 100.0,24.41 100.0,25.61 150.0,25.61 C 200.0,25.61 200.0,30.32 250.0,30.32 C 300.0,30.32 300.0,27.89 350.0,27.89 C 400.0,27.89 400.0,36.01 450.0,36.01 C 500.0,36.01 500.0,7.92 550.0,7.92 C 600.0,7.92 600.0,16.86 650.0,16.86 L 694.0,16.86" fill="none" stroke="#34d399" stroke-opacity="0.65" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-dasharray="4 3" /></svg>
+      <div class="wr-ll-sticky wr-ll-band-left"><span class="wr-ll-band-title">⚡ Pulso Banda</span><span class="wr-ll-band-sub">DPS · HPS</span></div>
+      <div class="wr-ll-col wr-ll-band-col"><span class="wr-ll-pin wr-ll-band-dot tip-down tip-right" style="top:51.0%;" data-tip="Pulso Banda · Bestias de Rasganorte (25 activos) · DPS: 117,273 (60% pico) · HPS: 9,670 (54% pico)"></span></div>
+      <div class="wr-ll-col wr-ll-band-col wr-ll-col-alt"><span class="wr-ll-pin wr-ll-band-dot tip-down tip-right" style="top:68.7%;" data-tip="Pulso Banda · Bestias de Rasganorte (26 activos) · DPS: 74,936 (38% pico) · HPS: 9,078 (51% pico)"></span></div>
+      <div class="wr-ll-col wr-ll-band-col"><span class="wr-ll-pin wr-ll-band-dot tip-down tip-right" style="top:70.4%;" data-tip="Pulso Banda · Bestias de Rasganorte (24 activos) · DPS: 70,828 (36% pico) · HPS: 6,754 (38% pico)"></span></div>
+      <div class="wr-ll-col wr-ll-band-col wr-ll-col-alt"><span class="wr-ll-pin wr-ll-band-dot tip-down tip-left" style="top:50.0%;" data-tip="Pulso Banda · Lord Jaraxxus (26 activos) · DPS: 119,678 (61% pico) · HPS: 7,954 (45% pico)"></span></div>
+      <div class="wr-ll-col wr-ll-band-col"><span class="wr-ll-pin wr-ll-band-dot tip-down tip-left" style="top:71.1%;" data-tip="Pulso Banda · Campeones de la facción (26 activos) · DPS: 69,206 (35% pico) · HPS: 3,944 (22% pico)"></span></div>
+      <div class="wr-ll-col wr-ll-band-col wr-ll-col-alt"><span class="wr-ll-pin wr-ll-band-dot tip-down tip-left" style="top:18.0%;" data-tip="Pulso Banda · Gemelas Val&#x27;kyr (25 activos) · DPS: 196,241 (100% pico) · HPS: 17,812 (100% pico)"></span></div>
+      <div class="wr-ll-col wr-ll-band-col"><span class="wr-ll-pin wr-ll-band-dot tip-down tip-left" style="top:54.4%;" data-tip="Pulso Banda · Anub&#x27;arak (25 activos) · DPS: 109,047 (56% pico) · HPS: 13,397 (75% pico)"></span></div>
+    </div>
+    <div class="wr-ll-group wr-ll-group-wanos">World of Wanos (18)</div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,21.86 L 50.0,21.86 C 100.0,21.86 100.0,32.59 150.0,32.59 C 200.0,32.59 200.0,30.61 250.0,30.61 C 300.0,30.61 300.0,19.15 350.0,19.15 C 400.0,19.15 400.0,29.90 450.0,29.90 C 500.0,29.90 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,25.64 650.0,25.64 L 694.0,25.64 L 694.0,48.0 Z" fill="#c41f3b" fill-opacity="0.13" stroke="none" /><path d="M 6.0,21.86 L 50.0,21.86" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,21.86 C 100.0,21.86 100.0,32.59 150.0,32.59" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,32.59 C 200.0,32.59 200.0,30.61 250.0,30.61" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,30.61 C 300.0,30.61 300.0,19.15 350.0,19.15" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,19.15 C 400.0,19.15 400.0,29.90 450.0,29.90" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,29.90 C 500.0,29.90 500.0,9.60 550.0,9.60" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,25.64 650.0,25.64" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,25.64 L 694.0,25.64" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">🛡️</span><span class="wr-ll-gs wr-ll-gs-low">5.1</span><span class="wr-ll-pjname c-dk">Salazaree</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-right" data-tip="Salazaree · Bestias de Rasganorte (KILL) · Tanqueó el combate&#10;2,409 DPS (68% pico)">🛡️</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-right" data-tip="Salazaree · Bestias de Rasganorte (KILL) · Tanqueó el combate&#10;1,420 DPS (40% pico)">🛡️</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks wr-ll-marks-stack"><div class="wr-ll-mtop"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-right" data-tip="Salazaree · Bestias de Rasganorte (KILL) · Tanqueó el combate&#10;1,603 DPS (45% pico)">🛡️</span></div><div class="wr-ll-mbot"><span class="wr-ll-pin wr-ll-ic tip-down tip-right" data-tip="Salazaree · Baja: Cuerpo a cuerpo (01:34:12 SV)&#10;1,603 DPS (45% pico)">💀</span></div></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-left" data-tip="Salazaree · Lord Jaraxxus (KILL) · Tanqueó el combate&#10;2,659 DPS (75% pico)">🛡️</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-left" data-tip="Salazaree · Campeones de la facción (KILL) · Tanqueó el combate&#10;1,668 DPS (47% pico)">🛡️</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-left" data-tip="Salazaree · Gemelas Val&#x27;kyr (KILL) · Tanqueó el combate&#10;3,539 DPS (100% pico) · ★ Máximo">🛡️</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-left" data-tip="Salazaree · Anub&#x27;arak (KILL) · Tanqueó el combate&#10;2,061 DPS (58% pico)">🛡️</span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,29.33 L 50.0,29.33 C 100.0,29.33 100.0,28.60 150.0,28.60 C 200.0,28.60 200.0,32.34 250.0,32.34 C 300.0,32.34 300.0,25.44 350.0,25.44 C 400.0,25.44 400.0,32.32 450.0,32.32 C 500.0,32.32 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,25.98 650.0,25.98 L 694.0,25.98 L 694.0,48.0 Z" fill="#c79c6e" fill-opacity="0.13" stroke="none" /><path d="M 6.0,29.33 L 50.0,29.33" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,29.33 C 100.0,29.33 100.0,28.60 150.0,28.60" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,28.60 C 200.0,28.60 200.0,32.34 250.0,32.34" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,32.34 C 300.0,32.34 300.0,25.44 350.0,25.44" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,25.44 C 400.0,25.44 400.0,32.32 450.0,32.32" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,32.32 C 500.0,32.32 500.0,9.60 550.0,9.60" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,25.98 650.0,25.98" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,25.98 L 694.0,25.98" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">🛡️</span><span class="wr-ll-gs wr-ll-gs-hi">6.2</span><span class="wr-ll-pjname c-warrior">Soopro</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-down tip-right" style="box-shadow: inset 0 0 0 10px #c79c6e;" data-tip="Soopro activo en Bestias de Rasganorte&#10;2,469 DPS (49% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-right" data-tip="Soopro · Bestias de Rasganorte (KILL) · Tanqueó el combate&#10;2,565 DPS (51% pico)">🛡️</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-right" data-tip="Soopro · Bestias de Rasganorte (KILL) · Tanqueó el combate&#10;2,071 DPS (41% pico)">🛡️</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-left" data-tip="Soopro · Lord Jaraxxus (KILL) · Tanqueó el combate&#10;2,983 DPS (59% pico)">🛡️</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-left" data-tip="Soopro · Campeones de la facción (KILL) · Tanqueó el combate&#10;2,073 DPS (41% pico)">🛡️</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-left" data-tip="Soopro · Gemelas Val&#x27;kyr (KILL) · Tanqueó el combate&#10;5,077 DPS (100% pico) · ★ Máximo">🛡️</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-down tip-left" data-tip="Soopro · Anub&#x27;arak (KILL) · Tanqueó el combate&#10;2,911 DPS (57% pico)">🛡️</span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,21.35 L 50.0,21.35 C 100.0,21.35 100.0,17.56 150.0,17.56 C 200.0,17.56 200.0,43.53 250.0,43.53 C 300.0,43.53 300.0,29.47 350.0,29.47 C 400.0,29.47 400.0,37.09 450.0,37.09 C 500.0,37.09 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,10.21 650.0,10.21 L 694.0,10.21 L 694.0,48.0 Z" fill="#f58cba" fill-opacity="0.13" stroke="none" /><path d="M 6.0,21.35 L 50.0,21.35" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,21.35 C 100.0,21.35 100.0,17.56 150.0,17.56" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,17.56 C 200.0,17.56 200.0,43.53 250.0,43.53" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,43.53 C 300.0,43.53 300.0,29.47 350.0,29.47" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,29.47 C 400.0,29.47 400.0,37.09 450.0,37.09" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,37.09 C 500.0,37.09 500.0,9.60 550.0,9.60" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,10.21 650.0,10.21" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,10.21 L 694.0,10.21" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">✚</span><span class="wr-ll-gs wr-ll-gs-mid">5.8</span><span class="wr-ll-pjname c-paladin">Coloteton</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Coloteton activo en Bestias de Rasganorte&#10;2,100 HPS (69% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Coloteton activo en Bestias de Rasganorte&#10;2,399 HPS (79% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-right" data-tip="Coloteton · Baja: Atropello (01:32:16 SV)&#10;352 HPS (12% pico)">💀</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Coloteton activo en Lord Jaraxxus&#10;1,460 HPS (48% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Coloteton activo en Campeones de la facción&#10;860 HPS (28% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Coloteton activo en Gemelas Val&#x27;kyr&#10;3,026 HPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Coloteton activo en Anub&#x27;arak&#10;2,978 HPS (98% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,22.33 L 50.0,22.33 C 100.0,22.33 100.0,29.08 150.0,29.08 C 200.0,29.08 200.0,21.82 250.0,21.82 C 300.0,21.82 300.0,23.45 350.0,23.45 C 400.0,23.45 400.0,39.82 450.0,39.82 C 500.0,39.82 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,27.97 650.0,27.97 L 694.0,27.97 L 694.0,48.0 Z" fill="#e2e8f0" fill-opacity="0.13" stroke="none" /><path d="M 6.0,22.33 L 50.0,22.33" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,22.33 C 100.0,22.33 100.0,29.08 150.0,29.08" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,29.08 C 200.0,29.08 200.0,21.82 250.0,21.82" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,21.82 C 300.0,21.82 300.0,23.45 350.0,23.45" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,23.45 C 400.0,23.45 400.0,39.82 450.0,39.82" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,39.82 C 500.0,39.82 500.0,9.60 550.0,9.60" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,27.97 650.0,27.97" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,27.97 L 694.0,27.97" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">✚</span><span class="wr-ll-gs wr-ll-gs-hi">6.2</span><span class="wr-ll-pjname c-priest">Ishanahs</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Ishanahs activo en Bestias de Rasganorte&#10;1,164 HPS (67% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Ishanahs activo en Bestias de Rasganorte&#10;858 HPS (49% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Ishanahs activo en Bestias de Rasganorte&#10;1,187 HPS (68% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Ishanahs activo en Lord Jaraxxus&#10;1,113 HPS (64% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Ishanahs activo en Campeones de la facción&#10;371 HPS (21% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Ishanahs activo en Gemelas Val&#x27;kyr&#10;1,741 HPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Ishanahs activo en Anub&#x27;arak&#10;908 HPS (52% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,30.36 L 50.0,30.36 C 100.0,30.36 100.0,27.87 150.0,27.87 C 200.0,27.87 200.0,25.09 250.0,25.09 C 300.0,25.09 300.0,33.25 350.0,33.25 C 400.0,33.25 400.0,41.74 450.0,41.74 C 500.0,41.74 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,18.93 650.0,18.93 L 694.0,18.93 L 694.0,48.0 Z" fill="#ff7d0a" fill-opacity="0.13" stroke="none" /><path d="M 6.0,30.36 L 50.0,30.36" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,30.36 C 100.0,30.36 100.0,27.87 150.0,27.87" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,27.87 C 200.0,27.87 200.0,25.09 250.0,25.09" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,25.09 C 300.0,25.09 300.0,33.25 350.0,33.25" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,33.25 C 400.0,33.25 400.0,41.74 450.0,41.74" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,41.74 C 500.0,41.74 500.0,9.60 550.0,9.60" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,18.93 650.0,18.93" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,18.93 L 694.0,18.93" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">✚</span><span class="wr-ll-gs wr-ll-gs-hi">6.0</span><span class="wr-ll-pjname c-druid">Jadromo</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #ff7d0a;" data-tip="Jadromo activo en Bestias de Rasganorte&#10;2,185 HPS (46% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-right" data-tip="Jadromo · Baja: Cuerpo a cuerpo (01:30:36 SV)&#10;2,493 HPS (52% pico)">💀</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-heal tip-right" data-tip="Jadromo · Bestias de Rasganorte (KILL) · Top #1 Heal (2,837 HPS)&#10;2,837 HPS (60% pico)">✚1</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Jadromo · Botín: Consuelo de los caídos&#10;1,827 HPS (38% pico)">🎁</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #ff7d0a;" data-tip="Jadromo activo en Campeones de la facción&#10;775 HPS (16% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks wr-ll-marks-stack"><div class="wr-ll-mtop"><span class="wr-ll-pin wr-ll-badge wr-ll-b-heal tip-left" data-tip="Jadromo · Gemelas Val&#x27;kyr (KILL) · Top #1 Heal (4,756 HPS)&#10;4,756 HPS (100% pico) · ★ Máximo">✚1</span></div><div class="wr-ll-mbot"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Jadromo · Botín: Pacto de las Gemelas&#10;4,756 HPS (100% pico) · ★ Máximo">🎁</span></div></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-heal tip-left" data-tip="Jadromo · Anub&#x27;arak (KILL) · Top #1 Heal (3,600 HPS)&#10;3,600 HPS (76% pico)">✚1</span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,33.49 L 50.0,33.49 C 100.0,33.49 100.0,39.43 150.0,39.43 C 200.0,39.43 200.0,48.00 250.0,48.00 C 300.0,48.00 300.0,32.97 350.0,32.97 C 400.0,32.97 400.0,40.79 450.0,40.79 C 500.0,40.79 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,15.47 650.0,15.47 L 694.0,15.47 L 694.0,48.0 Z" fill="#ff7d0a" fill-opacity="0.13" stroke="none" /><path d="M 6.0,33.49 L 50.0,33.49" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,33.49 C 100.0,33.49 100.0,39.43 150.0,39.43" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,39.43 C 200.0,39.43 200.0,48.00 250.0,48.00" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,48.00 C 300.0,48.00 300.0,32.97 350.0,32.97" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,32.97 C 400.0,32.97 400.0,40.79 450.0,40.79" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,40.79 C 500.0,40.79 500.0,9.60 550.0,9.60" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,15.47 650.0,15.47" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,15.47 L 694.0,15.47" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">✚</span><span class="wr-ll-gs wr-ll-gs-mid">5.8</span><span class="wr-ll-pjname c-druid">Mtherfucckk</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #ff7d0a;" data-tip="Mtherfucckk activo en Bestias de Rasganorte&#10;1,409 HPS (38% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-right" data-tip="Mtherfucckk · Baja: Bilis ardiente (01:30:22 SV)&#10;832 HPS (22% pico)">💀</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-right" data-tip="Mtherfucckk · Baja: Colisión monumental (01:32:07 SV)">💀</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #ff7d0a;" data-tip="Mtherfucckk activo en Lord Jaraxxus&#10;1,459 HPS (39% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #ff7d0a;" data-tip="Mtherfucckk activo en Campeones de la facción&#10;700 HPS (19% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #ff7d0a;" data-tip="Mtherfucckk activo en Gemelas Val&#x27;kyr&#10;3,728 HPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #ff7d0a;" data-tip="Mtherfucckk activo en Anub&#x27;arak&#10;3,158 HPS (85% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,24.33 L 50.0,24.33 C 100.0,24.33 100.0,26.99 150.0,26.99 C 200.0,26.99 200.0,27.98 250.0,27.98 C 300.0,27.98 300.0,30.36 350.0,30.36 C 400.0,30.36 400.0,37.58 450.0,37.58 C 500.0,37.58 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,24.82 650.0,24.82 L 694.0,24.82 L 694.0,48.0 Z" fill="#3b9eff" fill-opacity="0.13" stroke="none" /><path d="M 6.0,24.33 L 50.0,24.33" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,24.33 C 100.0,24.33 100.0,26.99 150.0,26.99" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,26.99 C 200.0,26.99 200.0,27.98 250.0,27.98" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,27.98 C 300.0,27.98 300.0,30.36 350.0,30.36" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,30.36 C 400.0,30.36 400.0,37.58 450.0,37.58" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,37.58 C 500.0,37.58 500.0,9.60 550.0,9.60" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,24.82 650.0,24.82" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,24.82 L 694.0,24.82" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">✚</span><span class="wr-ll-gs wr-ll-gs-hi">6.1</span><span class="wr-ll-pjname c-shaman">Mykhae</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-heal tip-right" data-tip="Mykhae · Bestias de Rasganorte (KILL) · Top #1 Heal (2,812 HPS)&#10;2,812 HPS (62% pico)">✚1</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks wr-ll-marks-stack"><div class="wr-ll-mtop"><span class="wr-ll-pin wr-ll-badge wr-ll-b-heal tip-right" data-tip="Mykhae · Bestias de Rasganorte (KILL) · Top #1 Heal (2,496 HPS)&#10;2,496 HPS (55% pico)">✚1</span></div><div class="wr-ll-mbot"><span class="wr-ll-pin wr-ll-ic tip-right" data-tip="Mykhae · Baja: Bilis ardiente (01:30:22 SV)&#10;2,496 HPS (55% pico)">💀</span></div></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #3b9eff;" data-tip="Mykhae activo en Bestias de Rasganorte&#10;2,378 HPS (52% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-heal tip-left" data-tip="Mykhae · Lord Jaraxxus (KILL) · Top #1 Heal (2,095 HPS)&#10;2,095 HPS (46% pico)">✚1</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-heal tip-left" data-tip="Mykhae · Campeones de la facción (KILL) · Top #1 Heal (1,238 HPS)&#10;1,238 HPS (27% pico)">✚1</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Mykhae · Logro: ¿Puedo quedármela?!&#10;4,561 HPS (100% pico) · ★ Máximo">🏆</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Mykhae · Botín: Sortija del rey traidor&#10;2,753 HPS (60% pico)">🎁</span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,28.99 L 50.0,28.99 C 100.0,28.99 100.0,29.49 150.0,29.49 C 200.0,29.49 200.0,26.64 250.0,26.64 C 300.0,26.64 300.0,24.14 350.0,24.14 C 400.0,24.14 400.0,34.90 450.0,34.90 C 500.0,34.90 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,26.68 650.0,26.68 L 694.0,26.68 L 694.0,48.0 Z" fill="#e2e8f0" fill-opacity="0.13" stroke="none" /><path d="M 6.0,28.99 L 50.0,28.99" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,28.99 C 100.0,28.99 100.0,29.49 150.0,29.49" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,29.49 C 200.0,29.49 200.0,26.64 250.0,26.64" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,26.64 C 300.0,26.64 300.0,24.14 350.0,24.14" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,24.14 C 400.0,24.14 400.0,34.90 450.0,34.90" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,34.90 C 500.0,34.90 500.0,9.60 550.0,9.60" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,26.68 650.0,26.68" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,26.68 L 694.0,26.68" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-low">4.9</span><span class="wr-ll-pjname c-priest">Anyelith</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Anyelith activo en Bestias de Rasganorte&#10;3,272 DPS (49% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Anyelith activo en Bestias de Rasganorte&#10;3,187 DPS (48% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Anyelith activo en Bestias de Rasganorte&#10;3,678 DPS (56% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Anyelith · Botín: Dije de pecados descuidados&#10;4,108 DPS (62% pico)">🎁</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Anyelith activo en Campeones de la facción&#10;2,255 DPS (34% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Anyelith activo en Gemelas Val&#x27;kyr&#10;6,611 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #e2e8f0;" data-tip="Anyelith activo en Anub&#x27;arak&#10;3,671 DPS (56% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,25.99 L 50.0,25.99 C 100.0,25.99 100.0,32.75 150.0,32.75 C 200.0,32.75 200.0,31.52 250.0,31.52 C 300.0,31.52 300.0,26.54 350.0,26.54 C 400.0,26.54 400.0,34.70 450.0,34.70 C 500.0,34.70 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,26.25 650.0,26.25 L 694.0,26.25 L 694.0,48.0 Z" fill="#f58cba" fill-opacity="0.13" stroke="none" /><path d="M 6.0,25.99 L 50.0,25.99" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,25.99 C 100.0,25.99 100.0,32.75 150.0,32.75" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,32.75 C 200.0,32.75 200.0,31.52 250.0,31.52" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,31.52 C 300.0,31.52 300.0,26.54 350.0,26.54" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,26.54 C 400.0,26.54 400.0,34.70 450.0,34.70" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,34.70 C 500.0,34.70 500.0,9.60 550.0,9.60" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,26.25 650.0,26.25" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,26.25 L 694.0,26.25" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-hi">6.1</span><span class="wr-ll-pjname c-paladin">Esvelan</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Esvelan activo en Bestias de Rasganorte&#10;8,153 DPS (57% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Esvelan activo en Bestias de Rasganorte&#10;5,651 DPS (40% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Esvelan activo en Bestias de Rasganorte&#10;6,105 DPS (43% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Esvelan activo en Lord Jaraxxus&#10;7,949 DPS (56% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Esvelan activo en Campeones de la facción&#10;4,928 DPS (35% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Esvelan activo en Gemelas Val&#x27;kyr&#10;14,225 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Esvelan activo en Anub&#x27;arak&#10;8,056 DPS (57% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,25.15 L 50.0,25.15 C 100.0,25.15 100.0,29.78 150.0,29.78 C 200.0,29.78 200.0,29.15 250.0,29.15 C 300.0,29.15 300.0,21.73 350.0,21.73 C 400.0,21.73 400.0,33.99 450.0,33.99 C 500.0,33.99 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,24.42 650.0,24.42 L 694.0,24.42 L 694.0,48.0 Z" fill="#ff7d0a" fill-opacity="0.13" stroke="none" /><path d="M 6.0,25.15 L 50.0,25.15" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,25.15 C 100.0,25.15 100.0,29.78 150.0,29.78" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,29.78 C 200.0,29.78 200.0,29.15 250.0,29.15" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,29.15 C 300.0,29.15 300.0,21.73 350.0,21.73" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,21.73 C 400.0,21.73 400.0,33.99 450.0,33.99" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,33.99 C 500.0,33.99 500.0,9.60 550.0,9.60" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,24.42 650.0,24.42" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,24.42 L 694.0,24.42" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-hi">6.0</span><span class="wr-ll-pjname c-druid">Ikoke</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #ff7d0a;" data-tip="Ikoke activo en Bestias de Rasganorte&#10;8,693 DPS (60% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-right" data-tip="Ikoke · Bestias de Rasganorte (KILL) · Top #2 DPS (6,930)&#10;6,930 DPS (47% pico)">#2</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-right" data-tip="Ikoke · Bestias de Rasganorte (KILL) · Top #3 DPS (7,168)&#10;7,168 DPS (49% pico)">#3</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-left" data-tip="Ikoke · Lord Jaraxxus (KILL) · Top #3 DPS (9,992)&#10;9,992 DPS (68% pico)">#3</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #ff7d0a;" data-tip="Ikoke activo en Campeones de la facción&#10;5,330 DPS (36% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-left" data-tip="Ikoke · Gemelas Val&#x27;kyr (KILL) · Top #3 DPS (14,606)&#10;14,606 DPS (100% pico) · ★ Máximo">#3</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-left" data-tip="Ikoke · Anub&#x27;arak (KILL) · Top #2 DPS (8,968)&#10;8,968 DPS (61% pico)">#2</span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,22.24 L 50.0,22.24 C 100.0,22.24 100.0,29.78 150.0,29.78 C 200.0,29.78 200.0,26.46 250.0,26.46 C 300.0,26.46 300.0,22.02 350.0,22.02 C 400.0,22.02 400.0,28.36 450.0,28.36 C 500.0,28.36 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,23.21 650.0,23.21 L 694.0,23.21 L 694.0,48.0 Z" fill="#e2e8f0" fill-opacity="0.13" stroke="none" /><path d="M 6.0,22.24 L 50.0,22.24" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,22.24 C 100.0,22.24 100.0,29.78 150.0,29.78" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,29.78 C 200.0,29.78 200.0,26.46 250.0,26.46" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,26.46 C 300.0,26.46 300.0,22.02 350.0,22.02" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,22.02 C 400.0,22.02 400.0,28.36 450.0,28.36" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,28.36 C 500.0,28.36 500.0,9.60 550.0,9.60" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,23.21 650.0,23.21" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,23.21 L 694.0,23.21" fill="none" stroke="#e2e8f0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-hi">6.3</span><span class="wr-ll-pjname c-priest">Krimzonpish</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top1 tip-right" data-tip="Krimzonpish · Bestias de Rasganorte (KILL) · Top #1 DPS (11,832)&#10;11,832 DPS (67% pico)">#1</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top1 tip-right" data-tip="Krimzonpish · Bestias de Rasganorte (KILL) · Top #1 DPS (8,369)&#10;8,369 DPS (47% pico)">#1</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top1 tip-right" data-tip="Krimzonpish · Bestias de Rasganorte (KILL) · Top #1 DPS (9,891)&#10;9,891 DPS (56% pico)">#1</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-left" data-tip="Krimzonpish · Lord Jaraxxus (KILL) · Top #2 DPS (11,933)&#10;11,933 DPS (68% pico)">#2</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top1 tip-left" data-tip="Krimzonpish · Campeones de la facción (KILL) · Top #1 DPS (9,020)&#10;9,020 DPS (51% pico)">#1</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top1 tip-left" data-tip="Krimzonpish · Gemelas Val&#x27;kyr (KILL) · Top #1 DPS (17,637)&#10;17,637 DPS (100% pico) · ★ Máximo">#1</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #e2e8f0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top1 tip-left" data-tip="Krimzonpish · Anub&#x27;arak (KILL) · Top #1 DPS (11,388)&#10;11,388 DPS (65% pico)">#1</span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,9.60 L 50.0,9.60 C 100.0,9.60 100.0,26.23 150.0,26.23 C 200.0,26.23 200.0,25.07 250.0,25.07 C 300.0,25.07 300.0,38.27 350.0,38.27 C 400.0,38.27 400.0,26.40 450.0,26.40 C 500.0,26.40 500.0,12.03 550.0,12.03 C 600.0,12.03 600.0,21.83 650.0,21.83 L 694.0,21.83 L 694.0,48.0 Z" fill="#fff569" fill-opacity="0.13" stroke="none" /><path d="M 6.0,9.60 L 50.0,9.60" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,9.60 C 100.0,9.60 100.0,26.23 150.0,26.23" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,26.23 C 200.0,26.23 200.0,25.07 250.0,25.07" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,25.07 C 300.0,25.07 300.0,38.27 350.0,38.27" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,38.27 C 400.0,38.27 400.0,26.40 450.0,26.40" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,26.40 C 500.0,26.40 500.0,12.03 550.0,12.03" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,12.03 C 600.0,12.03 600.0,21.83 650.0,21.83" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,21.83 L 694.0,21.83" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-mid">5.5</span><span class="wr-ll-pjname c-rogue">Lapreciosa</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #fff569;" data-tip="Lapreciosa activo en Bestias de Rasganorte&#10;5,507 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #fff569;" data-tip="Lapreciosa activo en Bestias de Rasganorte&#10;3,122 DPS (57% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #fff569;" data-tip="Lapreciosa activo en Bestias de Rasganorte&#10;3,289 DPS (60% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Lapreciosa · Baja: Llama de la Legión (01:40:15 SV)&#10;1,395 DPS (25% pico)">💀</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #fff569;" data-tip="Lapreciosa activo en Campeones de la facción&#10;3,098 DPS (56% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #fff569;" data-tip="Lapreciosa activo en Gemelas Val&#x27;kyr&#10;5,158 DPS (94% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #fff569;" data-tip="Lapreciosa activo en Anub&#x27;arak&#10;3,753 DPS (68% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,29.90 L 50.0,29.90 C 100.0,29.90 100.0,34.83 150.0,34.83 C 200.0,34.83 200.0,48.00 250.0,48.00 C 300.0,48.00 300.0,25.72 350.0,25.72 C 400.0,25.72 400.0,48.00 450.0,48.00 C 500.0,48.00 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,28.51 650.0,28.51 L 694.0,28.51 L 694.0,48.0 Z" fill="#9482c9" fill-opacity="0.13" stroke="none" /><path d="M 6.0,29.90 L 50.0,29.90" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,29.90 C 100.0,29.90 100.0,34.83 150.0,34.83" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,34.83 C 200.0,34.83 200.0,48.00 250.0,48.00" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 250.0,48.00 C 300.0,48.00 300.0,25.72 350.0,25.72" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 350.0,25.72 C 400.0,25.72 400.0,48.00 450.0,48.00" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 450.0,48.00 C 500.0,48.00 500.0,9.60 550.0,9.60" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,28.51 650.0,28.51" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,28.51 L 694.0,28.51" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-hi">6.0</span><span class="wr-ll-pjname c-warlock">Morgorotth</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #9482c9;" data-tip="Morgorotth activo en Bestias de Rasganorte&#10;5,528 DPS (47% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #9482c9;" data-tip="Morgorotth activo en Bestias de Rasganorte&#10;4,022 DPS (34% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot wr-ll-dot-low tip-right" style="box-shadow: inset 0 0 0 10px #f59e0b;" data-tip="Morgorotth activo en Bestias de Rasganorte&#10;0 DPS (0% pico) · ⚠️ &lt;15% sin baja"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #9482c9;" data-tip="Morgorotth activo en Lord Jaraxxus&#10;6,806 DPS (58% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot wr-ll-dot-low tip-left" style="box-shadow: inset 0 0 0 10px #f59e0b;" data-tip="Morgorotth activo en Campeones de la facción&#10;0 DPS (0% pico) · ⚠️ &lt;15% sin baja"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #9482c9;" data-tip="Morgorotth activo en Gemelas Val&#x27;kyr&#10;11,730 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #9482c9;" data-tip="Morgorotth activo en Anub&#x27;arak&#10;5,953 DPS (51% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,9.60 L 50.0,9.60 C 100.0,9.60 100.0,33.09 150.0,33.09 C 200.0,33.09 200.0,36.29 250.0,36.29 C 300.0,36.29 300.0,46.46 350.0,46.46 C 400.0,46.46 400.0,21.48 450.0,21.48 C 500.0,21.48 500.0,19.12 550.0,19.12 C 600.0,19.12 600.0,40.56 650.0,40.56 L 694.0,40.56 L 694.0,48.0 Z" fill="#abd473" fill-opacity="0.13" stroke="none" /><path d="M 6.0,9.60 L 50.0,9.60" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,9.60 C 100.0,9.60 100.0,33.09 150.0,33.09" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,33.09 C 200.0,33.09 200.0,36.29 250.0,36.29" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,36.29 C 300.0,36.29 300.0,46.46 350.0,46.46" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 350.0,46.46 C 400.0,46.46 400.0,21.48 450.0,21.48" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 450.0,21.48 C 500.0,21.48 500.0,19.12 550.0,19.12" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,19.12 C 600.0,19.12 600.0,40.56 650.0,40.56" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,40.56 L 694.0,40.56" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-hi">6.2</span><span class="wr-ll-pjname c-hunter">Palaclas</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-right" data-tip="Palaclas · Bestias de Rasganorte (KILL) · Top #3 DPS (9,652)&#10;9,652 DPS (100% pico) · ★ Máximo">#3</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #abd473;" data-tip="Palaclas activo en Bestias de Rasganorte&#10;3,747 DPS (39% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-right" data-tip="Palaclas · Baja: Atropello (01:34:00 SV)&#10;2,943 DPS (30% pico)">💀</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot wr-ll-dot-low tip-left" style="box-shadow: inset 0 0 0 10px #f59e0b;" data-tip="Palaclas activo en Lord Jaraxxus&#10;388 DPS (4% pico) · ⚠️ &lt;15% sin baja"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks wr-ll-marks-stack"><div class="wr-ll-mtop"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-left" data-tip="Palaclas · Campeones de la facción (KILL) · Top #2 DPS (6,666)&#10;6,666 DPS (69% pico)">#2</span></div><div class="wr-ll-mbot"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Palaclas · Baja: Baja, Baja&#10;6,666 DPS (69% pico)">💀</span></div></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #abd473;" data-tip="Palaclas activo en Gemelas Val&#x27;kyr&#10;7,260 DPS (75% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #abd473;" data-tip="Palaclas activo en Anub&#x27;arak&#10;1,871 DPS (19% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,22.60 L 50.0,22.60 C 100.0,22.60 100.0,28.40 150.0,28.40 C 200.0,28.40 200.0,30.92 250.0,30.92 C 300.0,30.92 300.0,25.31 350.0,25.31 C 400.0,25.31 400.0,32.53 450.0,32.53 C 500.0,32.53 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,29.08 650.0,29.08 L 694.0,29.08 L 694.0,48.0 Z" fill="#fff569" fill-opacity="0.13" stroke="none" /><path d="M 6.0,22.60 L 50.0,22.60" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,22.60 C 100.0,22.60 100.0,28.40 150.0,28.40" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,28.40 C 200.0,28.40 200.0,30.92 250.0,30.92" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,30.92 C 300.0,30.92 300.0,25.31 350.0,25.31" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,25.31 C 400.0,25.31 400.0,32.53 450.0,32.53" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,32.53 C 500.0,32.53 500.0,9.60 550.0,9.60" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,29.08 650.0,29.08" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,29.08 L 694.0,29.08" fill="none" stroke="#fff569" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-low">5.4</span><span class="wr-ll-pjname c-rogue">Pupuru</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #fff569;" data-tip="Pupuru activo en Bestias de Rasganorte&#10;4,302 DPS (66% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #fff569;" data-tip="Pupuru activo en Bestias de Rasganorte&#10;3,319 DPS (51% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #fff569;" data-tip="Pupuru activo en Bestias de Rasganorte&#10;2,892 DPS (44% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #fff569;" data-tip="Pupuru activo en Lord Jaraxxus&#10;3,843 DPS (59% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #fff569;" data-tip="Pupuru activo en Campeones de la facción&#10;2,620 DPS (40% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Pupuru · Logro: Sal y pimienta (25 j.)&#10;6,503 DPS (100% pico) · ★ Máximo">🏆</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #fff569;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Pupuru · Logro: La Llamada de la Cruzada (25 j.)&#10;3,204 DPS (49% pico)">🏆</span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,27.37 L 50.0,27.37 C 100.0,27.37 100.0,32.66 150.0,32.66 C 200.0,32.66 200.0,27.27 250.0,27.27 C 300.0,27.27 300.0,25.01 350.0,25.01 C 400.0,25.01 400.0,32.34 450.0,32.34 C 500.0,32.34 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,33.52 650.0,33.52 L 694.0,33.52 L 694.0,48.0 Z" fill="#c41f3b" fill-opacity="0.13" stroke="none" /><path d="M 6.0,27.37 L 50.0,27.37" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,27.37 C 100.0,27.37 100.0,32.66 150.0,32.66" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,32.66 C 200.0,32.66 200.0,27.27 250.0,27.27" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,27.27 C 300.0,27.27 300.0,25.01 350.0,25.01" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,25.01 C 400.0,25.01 400.0,32.34 450.0,32.34" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,32.34 C 500.0,32.34 500.0,9.60 550.0,9.60" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,33.52 650.0,33.52" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,33.52 L 694.0,33.52" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-low">5.3</span><span class="wr-ll-pjname c-dk">Rosio</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Rosio activo en Bestias de Rasganorte&#10;4,884 DPS (54% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Rosio activo en Bestias de Rasganorte&#10;3,632 DPS (40% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Rosio activo en Bestias de Rasganorte&#10;4,908 DPS (54% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Rosio · Botín: Grebas de rompealbas&#10;5,443 DPS (60% pico)">🎁</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Rosio · Botín: Botines del caminante del hielo&#10;3,708 DPS (41% pico)">🎁</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Rosio activo en Gemelas Val&#x27;kyr&#10;9,090 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Rosio activo en Anub&#x27;arak&#10;3,427 DPS (38% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,22.91 L 50.0,22.91 C 100.0,22.91 100.0,38.47 150.0,38.47 L 194.0,38.47 L 194.0,48.0 Z" fill="#3b9eff" fill-opacity="0.13" stroke="none" /><path d="M 6.0,22.91 L 50.0,22.91" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,22.91 C 100.0,22.91 100.0,38.47 150.0,38.47" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,38.47 L 194.0,38.47" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 306.0,48.0 L 306.0,24.40 L 350.0,24.40 C 400.0,24.40 400.0,33.00 450.0,33.00 C 500.0,33.00 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,27.89 650.0,27.89 L 694.0,27.89 L 694.0,48.0 Z" fill="#3b9eff" fill-opacity="0.13" stroke="none" /><path d="M 306.0,24.40 L 350.0,24.40" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,24.40 C 400.0,24.40 400.0,33.00 450.0,33.00" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,33.00 C 500.0,33.00 500.0,9.60 550.0,9.60" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,27.89 650.0,27.89" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,27.89 L 694.0,27.89" fill="none" stroke="#3b9eff" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-low">5.2</span><span class="wr-ll-pjname c-shaman">Gheedorah</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #3b9eff;" data-tip="Gheedorah activo en Bestias de Rasganorte&#10;6,642 DPS (65% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-right" data-tip="Gheedorah · Baja: Bilis ardiente (01:30:22 SV)&#10;2,522 DPS (25% pico)">💀</span></div></div>
+      <div class="wr-ll-col"></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #3b9eff;" data-tip="Gheedorah activo en Lord Jaraxxus&#10;6,247 DPS (61% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #3b9eff;" data-tip="Gheedorah activo en Campeones de la facción&#10;3,971 DPS (39% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #3b9eff;" data-tip="Gheedorah activo en Gemelas Val&#x27;kyr&#10;10,166 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #3b9eff;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #3b9eff;" data-tip="Gheedorah activo en Anub&#x27;arak&#10;5,324 DPS (52% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 306.0,48.0 L 306.0,26.17 L 350.0,26.17 C 400.0,26.17 400.0,31.70 450.0,31.70 C 500.0,31.70 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,28.03 650.0,28.03 L 694.0,28.03 L 694.0,48.0 Z" fill="#abd473" fill-opacity="0.13" stroke="none" /><path d="M 306.0,26.17 L 350.0,26.17" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,26.17 C 400.0,26.17 400.0,31.70 450.0,31.70" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,31.70 C 500.0,31.70 500.0,9.60 550.0,9.60" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,28.03 650.0,28.03" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,28.03 L 694.0,28.03" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-hi">6.5</span><span class="wr-ll-pjname c-hunter">Lenu</span></div>
+      <div class="wr-ll-col"></div>
+      <div class="wr-ll-col wr-ll-col-alt"></div>
+      <div class="wr-ll-col"></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #abd473;" data-tip="Lenu activo en Lord Jaraxxus&#10;7,680 DPS (57% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-left" data-tip="Lenu · Campeones de la facción (KILL) · Tanqueó el combate&#10;5,733 DPS (42% pico)">🛡️</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #abd473;" data-tip="Lenu activo en Gemelas Val&#x27;kyr&#10;13,509 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #abd473;" data-tip="Lenu activo en Anub&#x27;arak&#10;7,027 DPS (52% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-group wr-ll-group-ext">Refuerzos Invitados (9)</div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,30.71 L 50.0,30.71 C 100.0,30.71 100.0,36.26 150.0,36.26 C 200.0,36.26 200.0,33.95 250.0,33.95 C 300.0,33.95 300.0,39.85 350.0,39.85 C 400.0,39.85 400.0,43.85 450.0,43.85 C 500.0,43.85 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,20.81 650.0,20.81 L 694.0,20.81 L 694.0,48.0 Z" fill="#c79c6e" fill-opacity="0.13" stroke="none" /><path d="M 6.0,30.71 L 50.0,30.71" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,30.71 C 100.0,30.71 100.0,36.26 150.0,36.26" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,36.26 C 200.0,36.26 200.0,33.95 250.0,33.95" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,33.95 C 300.0,33.95 300.0,39.85 350.0,39.85" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,39.85 C 400.0,39.85 400.0,43.85 450.0,43.85" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 450.0,43.85 C 500.0,43.85 500.0,9.60 550.0,9.60" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,20.81 650.0,20.81" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,20.81 L 694.0,20.81" fill="none" stroke="#c79c6e" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">🛡️</span><span class="wr-ll-gs wr-ll-gs-low">5.3</span><span class="wr-ll-pjname c-warrior">Calveire</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #c79c6e;" data-tip="Calveire activo en Bestias de Rasganorte&#10;4,443 DPS (45% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #c79c6e;" data-tip="Calveire activo en Bestias de Rasganorte&#10;3,015 DPS (31% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #c79c6e;" data-tip="Calveire activo en Bestias de Rasganorte&#10;3,610 DPS (37% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Calveire · Baja: Llama de la Legión (01:40:16 SV)&#10;2,095 DPS (21% pico)">💀</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-left" data-tip="Calveire · Campeones de la facción (KILL) · Tanqueó el combate&#10;1,067 DPS (11% pico) · ⚠️ &lt;15% sin baja">🛡️</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #c79c6e;" data-tip="Calveire activo en Gemelas Val&#x27;kyr&#10;9,865 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #c79c6e;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #c79c6e;" data-tip="Calveire activo en Anub&#x27;arak&#10;6,986 DPS (71% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,22.31 L 50.0,22.31 C 100.0,22.31 100.0,33.15 150.0,33.15 C 200.0,33.15 200.0,31.23 250.0,31.23 C 300.0,31.23 300.0,23.15 350.0,23.15 C 400.0,23.15 400.0,31.63 450.0,31.63 C 500.0,31.63 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,25.39 650.0,25.39 L 694.0,25.39 L 694.0,48.0 Z" fill="#c41f3b" fill-opacity="0.13" stroke="none" /><path d="M 6.0,22.31 L 50.0,22.31" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,22.31 C 100.0,22.31 100.0,33.15 150.0,33.15" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,33.15 C 200.0,33.15 200.0,31.23 250.0,31.23" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,31.23 C 300.0,31.23 300.0,23.15 350.0,23.15" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,23.15 C 400.0,23.15 400.0,31.63 450.0,31.63" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,31.63 C 500.0,31.63 500.0,9.60 550.0,9.60" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,25.39 650.0,25.39" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,25.39 L 694.0,25.39" fill="none" stroke="#c41f3b" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-hi">6.0</span><span class="wr-ll-pjname c-dk">Anexx</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Anexx activo en Bestias de Rasganorte&#10;8,839 DPS (67% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Anexx activo en Bestias de Rasganorte&#10;5,108 DPS (39% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Anexx activo en Bestias de Rasganorte&#10;5,771 DPS (44% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Anexx activo en Lord Jaraxxus&#10;8,550 DPS (65% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Anexx activo en Campeones de la facción&#10;5,633 DPS (43% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Anexx activo en Gemelas Val&#x27;kyr&#10;13,211 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #c41f3b;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #c41f3b;" data-tip="Anexx activo en Anub&#x27;arak&#10;7,777 DPS (59% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,28.96 L 50.0,28.96 C 100.0,28.96 100.0,38.50 150.0,38.50 C 200.0,38.50 200.0,48.00 250.0,48.00 C 300.0,48.00 300.0,9.60 350.0,9.60 C 400.0,9.60 400.0,40.63 450.0,40.63 C 500.0,40.63 500.0,10.48 550.0,10.48 C 600.0,10.48 600.0,29.11 650.0,29.11 L 694.0,29.11 L 694.0,48.0 Z" fill="#69ccf0" fill-opacity="0.13" stroke="none" /><path d="M 6.0,28.96 L 50.0,28.96" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,28.96 C 100.0,28.96 100.0,38.50 150.0,38.50" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,38.50 C 200.0,38.50 200.0,48.00 250.0,48.00" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 250.0,48.00 C 300.0,48.00 300.0,9.60 350.0,9.60" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 350.0,9.60 C 400.0,9.60 400.0,40.63 450.0,40.63" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,40.63 C 500.0,40.63 500.0,10.48 550.0,10.48" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,10.48 C 600.0,10.48 600.0,29.11 650.0,29.11" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,29.11 L 694.0,29.11" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-mid">5.9</span><span class="wr-ll-pjname c-mage">Campuzano</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #69ccf0;" data-tip="Campuzano activo en Bestias de Rasganorte&#10;6,688 DPS (50% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-right" data-tip="Campuzano · Baja: Bilis ardiente (01:30:20 SV)&#10;3,336 DPS (25% pico)">💀</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-right" data-tip="Campuzano · Botín: Trofeo de la Cruzada (Bestias)&#10;0 DPS (0% pico) · ⚠️ &lt;15% sin baja">🎁</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top1 tip-left" data-tip="Campuzano · Lord Jaraxxus (KILL) · Top #1 DPS (13,485)&#10;13,485 DPS (100% pico) · ★ Máximo">#1</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #69ccf0;" data-tip="Campuzano activo en Campeones de la facción&#10;2,587 DPS (19% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #69ccf0;" data-tip="Campuzano activo en Gemelas Val&#x27;kyr&#10;13,175 DPS (98% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #69ccf0;" data-tip="Campuzano activo en Anub&#x27;arak&#10;6,635 DPS (49% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,39.18 L 50.0,39.18 C 100.0,39.18 100.0,31.05 150.0,31.05 C 200.0,31.05 200.0,27.07 250.0,27.07 C 300.0,27.07 300.0,16.75 350.0,16.75 C 400.0,16.75 400.0,37.51 450.0,37.51 C 500.0,37.51 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,24.05 650.0,24.05 L 694.0,24.05 L 694.0,48.0 Z" fill="#9482c9" fill-opacity="0.13" stroke="none" /><path d="M 6.0,39.18 L 50.0,39.18" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,39.18 C 100.0,39.18 100.0,31.05 150.0,31.05" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,31.05 C 200.0,31.05 200.0,27.07 250.0,27.07" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,27.07 C 300.0,27.07 300.0,16.75 350.0,16.75" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,16.75 C 400.0,16.75 400.0,37.51 450.0,37.51" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,37.51 C 500.0,37.51 500.0,9.60 550.0,9.60" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,24.05 650.0,24.05" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,24.05 L 694.0,24.05" fill="none" stroke="#9482c9" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-mid">5.8</span><span class="wr-ll-pjname c-warlock">Crozser</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-tank tip-right" data-tip="Crozser · Bestias de Rasganorte (KILL) · Tanqueó el combate&#10;1,802 DPS (23% pico)">🛡️</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #9482c9;" data-tip="Crozser activo en Bestias de Rasganorte&#10;3,463 DPS (44% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #9482c9;" data-tip="Crozser activo en Bestias de Rasganorte&#10;4,277 DPS (55% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #9482c9;" data-tip="Crozser activo en Lord Jaraxxus&#10;6,386 DPS (81% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #9482c9;" data-tip="Crozser activo en Campeones de la facción&#10;2,144 DPS (27% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #9482c9;" data-tip="Crozser activo en Gemelas Val&#x27;kyr&#10;7,846 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #9482c9;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #9482c9;" data-tip="Crozser activo en Anub&#x27;arak&#10;4,894 DPS (62% pico)"></span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,15.60 L 50.0,15.60 C 100.0,15.60 100.0,28.65 150.0,28.65 C 200.0,28.65 200.0,29.79 250.0,29.79 C 300.0,29.79 300.0,17.36 350.0,17.36 C 400.0,17.36 400.0,46.48 450.0,46.48 C 500.0,46.48 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,19.72 650.0,19.72 L 694.0,19.72 L 694.0,48.0 Z" fill="#f58cba" fill-opacity="0.13" stroke="none" /><path d="M 6.0,15.60 L 50.0,15.60" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,15.60 C 100.0,15.60 100.0,28.65 150.0,28.65" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,28.65 C 200.0,28.65 200.0,29.79 250.0,29.79" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,29.79 C 300.0,29.79 300.0,17.36 350.0,17.36" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,17.36 C 400.0,17.36 400.0,46.48 450.0,46.48" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,46.48 C 500.0,46.48 500.0,9.60 550.0,9.60" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,19.72 650.0,19.72" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,19.72 L 694.0,19.72" fill="none" stroke="#f58cba" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-low">4.7</span><span class="wr-ll-pjname c-paladin">Danutah</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Danutah activo en Bestias de Rasganorte&#10;4,997 DPS (84% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Danutah activo en Bestias de Rasganorte&#10;2,984 DPS (50% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-right" data-tip="Danutah · Botín: Avambrazos de triturahuesos&#10;2,809 DPS (47% pico)">🎁</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Danutah · Botín: Cinturón de baño de sangre&#10;4,726 DPS (80% pico)">🎁</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Danutah · Baja: Hemorragia (01:50:55 SV)&#10;234 DPS (4% pico)">💀</span><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Danutah · Botín: Peto del héroe Natoescarcha&#10;234 DPS (4% pico)">🎁</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Danutah · Botín: La musa del mediador, Brazales de la doncella escudera&#10;5,922 DPS (100% pico) · ★ Máximo">🎁</span><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Danutah · Logro: Sal y pimienta (25 j.)&#10;5,922 DPS (100% pico) · ★ Máximo">🏆</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Danutah · Botín: Guja de arconte&#10;4,362 DPS (74% pico)">🎁</span><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Danutah · Logro: La Llamada de la Cruzada (25 j.)&#10;4,362 DPS (74% pico)">🏆</span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,29.42 L 50.0,29.42 C 100.0,29.42 100.0,35.83 150.0,35.83 C 200.0,35.83 200.0,31.68 250.0,31.68 C 300.0,31.68 300.0,25.46 350.0,25.46 C 400.0,25.46 400.0,44.73 450.0,44.73 C 500.0,44.73 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,33.56 650.0,33.56 L 694.0,33.56 L 694.0,48.0 Z" fill="#69ccf0" fill-opacity="0.13" stroke="none" /><path d="M 6.0,29.42 L 50.0,29.42" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,29.42 C 100.0,29.42 100.0,35.83 150.0,35.83" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,35.83 C 200.0,35.83 200.0,31.68 250.0,31.68" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,31.68 C 300.0,31.68 300.0,25.46 350.0,25.46" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,25.46 C 400.0,25.46 400.0,44.73 450.0,44.73" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 450.0,44.73 C 500.0,44.73 500.0,9.60 550.0,9.60" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,33.56 650.0,33.56" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,33.56 L 694.0,33.56" fill="none" stroke="#69ccf0" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-low">4.5</span><span class="wr-ll-pjname c-mage">Gerarstive</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #69ccf0;" data-tip="Gerarstive activo en Bestias de Rasganorte&#10;2,830 DPS (48% pico)"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #69ccf0;" data-tip="Gerarstive activo en Bestias de Rasganorte&#10;1,853 DPS (32% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-right" data-tip="Gerarstive · Botín: Togas de ascenso sueltas&#10;2,485 DPS (42% pico)">🎁</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #69ccf0;" data-tip="Gerarstive activo en Lord Jaraxxus&#10;3,433 DPS (59% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Gerarstive · Botín: Sortija de agresión inconmovible&#10;498 DPS (9% pico) · ⚠️ &lt;15% sin baja">🎁</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #69ccf0;" data-tip="Gerarstive activo en Gemelas Val&#x27;kyr&#10;5,848 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #69ccf0;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-ic tip-left" data-tip="Gerarstive · Botín: Botas del témpano helado&#10;2,199 DPS (38% pico)">🎁</span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,23.02 L 50.0,23.02 C 100.0,23.02 100.0,31.17 150.0,31.17 C 200.0,31.17 200.0,29.56 250.0,29.56 C 300.0,29.56 300.0,23.91 350.0,23.91 C 400.0,23.91 400.0,32.97 450.0,32.97 C 500.0,32.97 500.0,9.60 550.0,9.60 C 600.0,9.60 600.0,26.41 650.0,26.41 L 694.0,26.41 L 694.0,48.0 Z" fill="#ff7d0a" fill-opacity="0.13" stroke="none" /><path d="M 6.0,23.02 L 50.0,23.02" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,23.02 C 100.0,23.02 100.0,31.17 150.0,31.17" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 150.0,31.17 C 200.0,31.17 200.0,29.56 250.0,29.56" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 250.0,29.56 C 300.0,29.56 300.0,23.91 350.0,23.91" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 350.0,23.91 C 400.0,23.91 400.0,32.97 450.0,32.97" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 450.0,32.97 C 500.0,32.97 500.0,9.60 550.0,9.60" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 550.0,9.60 C 600.0,9.60 600.0,26.41 650.0,26.41" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 650.0,26.41 L 694.0,26.41" fill="none" stroke="#ff7d0a" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-hi">6.0</span><span class="wr-ll-pjname c-druid">Lalaladruid</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-right" data-tip="Lalaladruid · Bestias de Rasganorte (KILL) · Top #2 DPS (9,929)&#10;9,929 DPS (65% pico)">#2</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-right" data-tip="Lalaladruid · Bestias de Rasganorte (KILL) · Top #3 DPS (6,691)&#10;6,691 DPS (44% pico)">#3</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-right" data-tip="Lalaladruid · Bestias de Rasganorte (KILL) · Top #2 DPS (7,328)&#10;7,328 DPS (48% pico)">#2</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #ff7d0a;" data-tip="Lalaladruid activo en Lord Jaraxxus&#10;9,577 DPS (63% pico)"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-left" data-tip="Lalaladruid · Campeones de la facción (KILL) · Top #3 DPS (5,973)&#10;5,973 DPS (39% pico)">#3</span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-left" data-tip="Lalaladruid · Gemelas Val&#x27;kyr (KILL) · Top #2 DPS (15,263)&#10;15,263 DPS (100% pico) · ★ Máximo">#2</span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #ff7d0a;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-badge wr-ll-b-top3 tip-left" data-tip="Lalaladruid · Anub&#x27;arak (KILL) · Top #3 DPS (8,580)&#10;8,580 DPS (56% pico)">#3</span></div></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-low">5.0</span><span class="wr-ll-pjname c-paladin">Follapetites</span></div>
+      <div class="wr-ll-col"></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Follapetites activo en Bestias de Rasganorte"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Follapetites activo en Bestias de Rasganorte"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Follapetites activo en Lord Jaraxxus"></span></div></div>
+      <div class="wr-ll-col"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #f58cba;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-left" style="box-shadow: inset 0 0 0 10px #f58cba;" data-tip="Follapetites activo en Campeones de la facción"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"></div>
+      <div class="wr-ll-col"></div>
+    </div>
+    <div class="wr-ll-row" style="grid-template-columns: 192px repeat(7, minmax(0, 1fr));">
+      <svg class="wr-ll-spark" viewBox="0 0 700 48" preserveAspectRatio="none" aria-hidden="true"><path d="M 6.0,48.0 L 6.0,9.60 L 50.0,9.60 C 100.0,9.60 100.0,48.00 150.0,48.00 L 194.0,48.00 L 194.0,48.0 Z" fill="#abd473" fill-opacity="0.13" stroke="none" /><path d="M 6.0,9.60 L 50.0,9.60" fill="none" stroke="#abd473" stroke-opacity="0.56" stroke-width="1.35" vector-effect="non-scaling-stroke" /><path d="M 50.0,9.60 C 100.0,9.60 100.0,48.00 150.0,48.00" fill="none" stroke="#f59e0b" stroke-opacity="0.76" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /><path d="M 150.0,48.00 L 194.0,48.00" fill="none" stroke="#f59e0b" stroke-opacity="0.78" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" /></svg>
+      <div class="wr-ll-sticky wr-ll-pj"><span class="wr-ll-role">⚔️</span><span class="wr-ll-gs wr-ll-gs-low">5.2</span><span class="wr-ll-pjname c-hunter">Isemay</span></div>
+      <div class="wr-ll-col"><span class="wr-ll-peak-dot" aria-hidden="true"></span><span class="wr-ll-bar bar-start" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot tip-right" style="box-shadow: inset 0 0 0 10px #abd473;" data-tip="Isemay activo en Bestias de Rasganorte&#10;4,402 DPS (100% pico) · ★ Máximo"></span></div></div>
+      <div class="wr-ll-col wr-ll-col-alt"><span class="wr-ll-bar bar-end" style="box-shadow: inset 0 0 0 12px #abd473;"></span><div class="wr-ll-marks"><span class="wr-ll-pin wr-ll-dot wr-ll-dot-low tip-right" style="box-shadow: inset 0 0 0 10px #f59e0b;" data-tip="Isemay activo en Bestias de Rasganorte&#10;0 DPS (0% pico) · ⚠️ &lt;15% sin baja"></span></div></div>
+      <div class="wr-ll-col"></div>
+      <div class="wr-ll-col wr-ll-col-alt"></div>
+      <div class="wr-ll-col"></div>
+      <div class="wr-ll-col wr-ll-col-alt"></div>
+      <div class="wr-ll-col"></div>
+    </div>
+  </div>
+</div>
+      </div>
+    </section>
+
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">02 · Rendimiento de la Banda</span>
+        <h2 class="wr-section-title">Top DPS, Sanadores y Claves Técnicas</h2>
+      </div>
+
+      <div class="wr-chart-box">
+        <h3 class="wr-chart-title">Top 10 DPS Medio (Kills Limpios)</h3>
+        <p class="wr-chart-sub">Media sobre combates limpios (excluyendo vehículos/curación pura).</p>
+        <div class="wr-svg-wrap">
+          <svg viewBox="0 0 860 394" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top 10 DPS medio en kills limpios">
+  <text x="155" y="34" fill="#e2e8f0" font-size="12.5" font-weight="700" text-anchor="end">Krimzonpish</text>
+  <rect x="168" y="19" width="520" height="20" rx="5" fill="#e2e8f0" opacity="0.9" />
+  <text x="698" y="34" fill="#f8fafc" font-size="12" font-weight="700">10,938 DPS · 271.8 iLvl (Wanos)</text>
+  <text x="155" y="70" fill="#e2e8f0" font-size="12.5" font-weight="700" text-anchor="end">Lalaladruid</text>
+  <rect x="168" y="55" width="397" height="20" rx="5" fill="#ff7d0a" opacity="0.9" />
+  <text x="575" y="70" fill="#f8fafc" font-size="12" font-weight="700">8,359 DPS · 261.3 iLvl (Ref.)</text>
+  <text x="155" y="106" fill="#e2e8f0" font-size="12.5" font-weight="700" text-anchor="end">Ikoke</text>
+  <rect x="168" y="91" width="389" height="20" rx="5" fill="#ff7d0a" opacity="0.9" />
+  <text x="567" y="106" fill="#f8fafc" font-size="12" font-weight="700">8,191 DPS · 260.4 iLvl (Wanos)</text>
+  <text x="155" y="142" fill="#e2e8f0" font-size="12.5" font-weight="700" text-anchor="end">Anexx</text>
+  <rect x="168" y="127" width="349" height="20" rx="5" fill="#c41f3b" opacity="0.9" />
+  <text x="527" y="142" fill="#f8fafc" font-size="12" font-weight="700">7,342 DPS · 262.1 iLvl (Ref.)</text>
+  <text x="155" y="178" fill="#e2e8f0" font-size="12.5" font-weight="700" text-anchor="end">Esvelan</text>
+  <rect x="168" y="163" width="346" height="20" rx="5" fill="#f58cba" opacity="0.9" />
+  <text x="524" y="178" fill="#f8fafc" font-size="12" font-weight="700">7,295 DPS · 263.6 iLvl (Wanos)</text>
+  <text x="155" y="214" fill="#e2e8f0" font-size="12.5" font-weight="700" text-anchor="end">Campuzano</text>
+  <rect x="168" y="199" width="317" height="20" rx="5" fill="#69ccf0" opacity="0.9" />
+  <text x="495" y="214" fill="#f8fafc" font-size="12" font-weight="700">6,677 DPS · 258.8 iLvl (Ref.)</text>
+  <text x="155" y="250" fill="#e2e8f0" font-size="12.5" font-weight="700" text-anchor="end">Lenu</text>
+  <rect x="168" y="235" width="357" height="20" rx="5" fill="#abd473" opacity="0.9" />
+  <text x="535" y="250" fill="#f8fafc" font-size="12" font-weight="700">7,524 DPS · 277.1 iLvl (Wanos)</text>
+  <text x="155" y="286" fill="#e2e8f0" font-size="12.5" font-weight="700" text-anchor="end">Gheedorah</text>
+  <rect x="168" y="271" width="253" height="20" rx="5" fill="#3b9eff" opacity="0.9" />
+  <text x="431" y="286" fill="#f8fafc" font-size="12" font-weight="700">5,326 DPS · 239.6 iLvl (Wanos)</text>
+  <text x="155" y="322" fill="#e2e8f0" font-size="12.5" font-weight="700" text-anchor="end">Rosio</text>
+  <rect x="168" y="307" width="218" height="20" rx="5" fill="#c41f3b" opacity="0.9" />
+  <text x="396" y="322" fill="#f8fafc" font-size="12" font-weight="700">4,594 DPS · 240 iLvl (Wanos)</text>
+  <text x="155" y="358" fill="#e2e8f0" font-size="12.5" font-weight="700" text-anchor="end">Palaclas</text>
+  <rect x="168" y="343" width="203" height="20" rx="5" fill="#abd473" opacity="0.9" />
+  <text x="381" y="358" fill="#f8fafc" font-size="12" font-weight="700">4,286 DPS · 267.3 iLvl (Wanos)</text>
+</svg>
+        </div>
+      </div>
+
+      <div class="wr-two-col">
+        <div class="wr-callout good">
+          <h4>Fortalezas y Hitos de la Noche</h4>
+          <ul>
+            <li><strong>Limpieza invicta (0 wipes en 46 min):</strong> Los 5 encuentros del Coliseo cayeron al primer intento; <strong>Gemelas Val'kyr</strong> (2m 15s) y <strong>Anub'arak</strong> (5m 06s) cerraron con <strong>0 bajas</strong>.</li>
+            <li><strong>Pulso ofensivo liderado por casa:</strong> <strong>Krimzonpish</strong> encabezó 6 de las 7 fases (<strong>10.9k DPS</strong> medio y pico de <strong>17.6k</strong> en Gemelas), escoltado por <strong>Lalaladruid</strong> (8.4k), <strong>Ikoke</strong> (8.2k), <strong>Anexx</strong> (7.3k) y <strong>Esvelan</strong> (7.3k).</li>
+            <li><strong>Muro de sanación e interrupciones:</strong> <strong>Jadromo</strong> (3.38M, 2.43k HPS) y <strong>Mykhae</strong> (3.28M, 2.36k HPS, líder en 4 fases), junto a <strong>Coloteton</strong> y <strong>Mtherfucckk</strong>, sostuvieron la fase de pinchos y enjambre; <strong>Soopro</strong> cortó a las Gemelas a tiempo.</li>
+            <li><strong>Logros desbloqueados:</strong> <em>Sal y pimienta (25 j.)</em> y <em>La Llamada de la Cruzada (25 j.)</em> para <strong>Danutah</strong> y <strong>Pupuru</strong>, además de <em>¿Puedo quedármela?!</em> para <strong>Mykhae</strong>.</li>
+          </ul>
+        </div>
+        <div class="wr-callout ice">
+          <h4>Pulido de Equipo y Próxima Semana</h4>
+          <ul>
+            <li><strong>Puesta a punto impecable (0 huecos):</strong> <strong>Krimzonpish</strong> (271.8), <strong>Lenu</strong> (277.1), <strong>Soopro</strong> (269.8), <strong>Ishanahs</strong> (267.8), <strong>Palaclas</strong> (267.3), <strong>Jadromo</strong> (264.9), <strong>Esvelan</strong> (263.6), <strong>Ikoke</strong> (260.4), además de <strong>Anexx</strong>, <strong>Lalaladruid</strong> y <strong>Campuzano</strong>.</li>
+            <li><strong>Revisión de encantamientos y gemas (Wanos):</strong> <strong>Anyelith</strong> (5 enchants pendientes), <strong>Gheedorah</strong> (4), <strong>Mtherfucckk</strong> (4 enchants + 1 gema en guantes), <strong>Mykhae</strong> (2 enchants: cabeza/hombros), <strong>Morgorotth</strong> (2 enchants: cabeza/hombros), <strong>Pupuru</strong> (2 gemas en cinturón + 1 capa PvP), <strong>Lapreciosa</strong> (1 enchant piernas + 2 PvP), <strong>Coloteton</strong>, <strong>Rosio</strong> y <strong>Salazaree</strong> (1 enchant cada uno).</li>
+            <li><strong>Refuerzos en progreso de equipo:</strong> <strong>Danutah</strong> (5 gemas, 9 enchants, 1 PvP), <strong>Follapetites</strong> (4 gemas, 8 enchants), <strong>Gerarstive</strong> (1 gema, 4 enchants), <strong>Calveire</strong> (4 enchants, 2 PvP), <strong>Isemay</strong> (2 enchants, 2 PvP) y <strong>Crozser</strong> (1 enchant).</li>
+            <li><strong>Objetivos tácticos ToC:</strong> Separarse con rapidez en toxina/fuego de los Gusanos (5 bajas) y respetar el giro en línea recta ante Aullahielo (4 bajas) para replicar en 25H el control limpio de Gemelas y Anub'arak.</li>
+          </ul>
+        </div>
+      </div>
+
+      <details class="wr-details">
+        <summary><span>Ver ranking completo de DPS (26 jugadores) y Top Healers</span><span>▾</span></summary>
+        <div class="wr-details-body">
+          <div class="wr-table-wrap">
+            <table class="wr-table">
+              <thead><tr><th class="wr-num">#</th><th>Jugador</th><th>Grupo</th><th class="wr-num">iLvl</th><th class="wr-num">Kills</th><th class="wr-num">DPS Total</th><th class="wr-num">DPS Boss</th></tr></thead>
+              <tbody>
+              <tr>
+                <td class="wr-num">1</td>
+                <td><span class="c-priest">Krimzonpish</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">271.8</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>10,938</strong></td>
+                <td class="wr-num">10,192</td>
+              </tr>
+              <tr>
+                <td class="wr-num">2</td>
+                <td><span class="c-druid">Lalaladruid</span></td>
+                <td><span class="wr-badge">Refuerzo</span></td>
+                <td class="wr-num">261.3</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>8,359</strong></td>
+                <td class="wr-num">7,416</td>
+              </tr>
+              <tr>
+                <td class="wr-num">3</td>
+                <td><span class="c-druid">Ikoke</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">260.4</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>8,191</strong></td>
+                <td class="wr-num">6,954</td>
+              </tr>
+              <tr>
+                <td class="wr-num">4</td>
+                <td><span class="c-dk">Anexx</span></td>
+                <td><span class="wr-badge">Refuerzo</span></td>
+                <td class="wr-num">262.1</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>7,342</strong></td>
+                <td class="wr-num">6,414</td>
+              </tr>
+              <tr>
+                <td class="wr-num">5</td>
+                <td><span class="c-paladin">Esvelan</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">263.6</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>7,295</strong></td>
+                <td class="wr-num">6,146</td>
+              </tr>
+              <tr>
+                <td class="wr-num">6</td>
+                <td><span class="c-mage">Campuzano</span></td>
+                <td><span class="wr-badge">Refuerzo</span></td>
+                <td class="wr-num">258.8</td>
+                <td class="wr-num">6</td>
+                <td class="wr-num"><strong>6,677</strong></td>
+                <td class="wr-num">6,065</td>
+              </tr>
+              <tr>
+                <td class="wr-num">7</td>
+                <td><span class="c-hunter">Lenu</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">277.1</td>
+                <td class="wr-num">4</td>
+                <td class="wr-num"><strong>7,524</strong></td>
+                <td class="wr-num">6,438</td>
+              </tr>
+              <tr>
+                <td class="wr-num">8</td>
+                <td><span class="c-shaman">Gheedorah</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">239.6</td>
+                <td class="wr-num">6</td>
+                <td class="wr-num"><strong>5,326</strong></td>
+                <td class="wr-num">4,668</td>
+              </tr>
+              <tr>
+                <td class="wr-num">9</td>
+                <td><span class="c-dk">Rosio</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">240</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>4,594</strong></td>
+                <td class="wr-num">4,048</td>
+              </tr>
+              <tr>
+                <td class="wr-num">10</td>
+                <td><span class="c-hunter">Palaclas</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">267.3</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>4,286</strong></td>
+                <td class="wr-num">4,251</td>
+              </tr>
+              <tr>
+                <td class="wr-num">11</td>
+                <td><span class="c-warlock">Crozser</span></td>
+                <td><span class="wr-badge">Refuerzo</span></td>
+                <td class="wr-num">256.8</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>4,215</strong></td>
+                <td class="wr-num">4,168</td>
+              </tr>
+              <tr>
+                <td class="wr-num">12</td>
+                <td><span class="c-warrior">Calveire</span></td>
+                <td><span class="wr-badge">Refuerzo</span></td>
+                <td class="wr-num">242.2</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>4,063</strong></td>
+                <td class="wr-num">3,253</td>
+              </tr>
+              <tr>
+                <td class="wr-num">13</td>
+                <td><span class="c-warlock">Morgorotth</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">261.4</td>
+                <td class="wr-num">5</td>
+                <td class="wr-num"><strong>6,701</strong></td>
+                <td class="wr-num">5,476</td>
+              </tr>
+              <tr>
+                <td class="wr-num">14</td>
+                <td><span class="c-priest">Anyelith</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">230.5</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>3,552</strong></td>
+                <td class="wr-num">3,090</td>
+              </tr>
+              <tr>
+                <td class="wr-num">15</td>
+                <td><span class="c-rogue">Pupuru</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">245.4</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>3,475</strong></td>
+                <td class="wr-num">3,385</td>
+              </tr>
+              <tr>
+                <td class="wr-num">16</td>
+                <td><span class="c-rogue">Lapreciosa</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">247.5</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>3,393</strong></td>
+                <td class="wr-num">3,039</td>
+              </tr>
+              <tr>
+                <td class="wr-num">17</td>
+                <td><span class="c-paladin">Danutah</span></td>
+                <td><span class="wr-badge">Refuerzo</span></td>
+                <td class="wr-num">225.9</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>3,122</strong></td>
+                <td class="wr-num">2,695</td>
+              </tr>
+              <tr>
+                <td class="wr-num">18</td>
+                <td><span class="c-warrior">Soopro</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">269.8</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>2,733</strong></td>
+                <td class="wr-num">1,584</td>
+              </tr>
+              <tr>
+                <td class="wr-num">19</td>
+                <td><span class="c-mage">Gerarstive</span></td>
+                <td><span class="wr-badge">Refuerzo</span></td>
+                <td class="wr-num">224.6</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>2,276</strong></td>
+                <td class="wr-num">1,974</td>
+              </tr>
+              <tr>
+                <td class="wr-num">20</td>
+                <td><span class="c-dk">Salazaree</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">233.3</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>2,066</strong></td>
+                <td class="wr-num">1,968</td>
+              </tr>
+              <tr>
+                <td class="wr-num">21</td>
+                <td><span class="c-hunter">Isemay</span></td>
+                <td><span class="wr-badge">Refuerzo</span></td>
+                <td class="wr-num">241.5</td>
+                <td class="wr-num">1</td>
+                <td class="wr-num"><strong>4,402</strong></td>
+                <td class="wr-num">4,402</td>
+              </tr>
+              <tr>
+                <td class="wr-num">22</td>
+                <td><span class="c-paladin">Coloteton</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">254.2</td>
+                <td class="wr-num">7</td>
+                <td class="wr-num"><strong>181</strong></td>
+                <td class="wr-num">142</td>
+              </tr>
+              <tr>
+                <td class="wr-num">23</td>
+                <td><span class="c-priest">Ishanahs</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">267.8</td>
+                <td class="wr-num">5</td>
+                <td class="wr-num"><strong>85</strong></td>
+                <td class="wr-num">34</td>
+              </tr>
+              <tr>
+                <td class="wr-num">24</td>
+                <td><span class="c-druid">Mtherfucckk</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">255.4</td>
+                <td class="wr-num">3</td>
+                <td class="wr-num"><strong>7</strong></td>
+                <td class="wr-num">5</td>
+              </tr>
+              <tr>
+                <td class="wr-num">25</td>
+                <td><span class="c-shaman">Mykhae</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">264.8</td>
+                <td class="wr-num">1</td>
+                <td class="wr-num"><strong>5</strong></td>
+                <td class="wr-num">2</td>
+              </tr>
+              <tr>
+                <td class="wr-num">26</td>
+                <td><span class="c-druid">Jadromo</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num">264.9</td>
+                <td class="wr-num">2</td>
+                <td class="wr-num"><strong>2</strong></td>
+                <td class="wr-num">1</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="wr-table-wrap" style="margin-top:18px;">
+            <table class="wr-table">
+              <thead><tr><th class="wr-num">#</th><th>Sanador</th><th>Grupo</th><th class="wr-num">HPS</th><th class="wr-num">Curación Efectiva</th></tr></thead>
+              <tbody>
+              <tr>
+                <td class="wr-num">1</td>
+                <td><span class="c-druid">Jadromo</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num"><strong>2,431</strong></td>
+                <td class="wr-num">3,378,777</td>
+              </tr>
+              <tr>
+                <td class="wr-num">2</td>
+                <td><span class="c-shaman">Mykhae</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num"><strong>2,361</strong></td>
+                <td class="wr-num">3,282,335</td>
+              </tr>
+              <tr>
+                <td class="wr-num">3</td>
+                <td><span class="c-paladin">Coloteton</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num"><strong>1,770</strong></td>
+                <td class="wr-num">2,460,303</td>
+              </tr>
+              <tr>
+                <td class="wr-num">4</td>
+                <td><span class="c-druid">Mtherfucckk</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num"><strong>1,826</strong></td>
+                <td class="wr-num">2,211,468</td>
+              </tr>
+              <tr>
+                <td class="wr-num">5</td>
+                <td><span class="c-priest">Ishanahs</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num"><strong>912</strong></td>
+                <td class="wr-num">1,267,782</td>
+              </tr>
+              <tr>
+                <td class="wr-num">6</td>
+                <td><span class="c-paladin">Danutah</span></td>
+                <td><span class="wr-badge">Refuerzo</span></td>
+                <td class="wr-num"><strong>797</strong></td>
+                <td class="wr-num">1,107,230</td>
+              </tr>
+              <tr>
+                <td class="wr-num">7</td>
+                <td><span class="c-priest">Krimzonpish</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num"><strong>716</strong></td>
+                <td class="wr-num">995,797</td>
+              </tr>
+              <tr>
+                <td class="wr-num">8</td>
+                <td><span class="c-paladin">Esvelan</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num"><strong>203</strong></td>
+                <td class="wr-num">281,819</td>
+              </tr>
+              <tr>
+                <td class="wr-num">9</td>
+                <td><span class="c-dk">Salazaree</span></td>
+                <td><span class="wr-badge gold">Wanos</span></td>
+                <td class="wr-num"><strong>171</strong></td>
+                <td class="wr-num">237,843</td>
+              </tr>
+              <tr>
+                <td class="wr-num">10</td>
+                <td><span class="c-warlock">Crozser</span></td>
+                <td><span class="wr-badge">Refuerzo</span></td>
+                <td class="wr-num"><strong>143</strong></td>
+                <td class="wr-num">198,288</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">03 · Botín Real Repartido</span>
+        <h2 class="wr-section-title">Ítems y Ganadores (MRT + /dados)</h2>
+      </div>
+      <div class="wr-table-wrap">
+        <table class="wr-table">
+          <thead><tr><th class="wr-num">Boss</th><th>Objeto</th><th>Destinatario</th><th>Tiradas (/dados)</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="wr-num">#3</td>
+              <td><strong>Trofeo de la Cruzada (Bestias)</strong></td>
+              <td><span class="c-mage">Campuzano</span></td>
+              <td>Campuzano (99), Danutah (85), Rosio (57), Salazaree (57), Coloteton (54), Gheedorah (52), Gerarstive (46), Anyelith (40), Calveire (30)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#3</td>
+              <td><strong>Togas de ascenso sueltas</strong></td>
+              <td><span class="c-mage">Gerarstive</span></td>
+              <td>Gerarstive (58)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#3</td>
+              <td><strong>Avambrazos de triturahuesos</strong></td>
+              <td><span class="c-paladin">Danutah</span></td>
+              <td>Danutah (70)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#3</td>
+              <td><strong>Capa del depredador indomado</strong></td>
+              <td><span class="c-rogue">Pupuru</span></td>
+              <td>Custodia ML (Pupuru · sin tirada registrada)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#3</td>
+              <td><strong>Escarpes del audaz</strong></td>
+              <td><span class="c-rogue">Pupuru</span></td>
+              <td>Desierto Main/Off (Danutah tiró 1 · custodia ML Pupuru)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#3</td>
+              <td><strong>Hoja de tarasca</strong></td>
+              <td><span class="c-paladin">Coloteton</span></td>
+              <td>Sin ganador en /dados (custodia ML Coloteton)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#3</td>
+              <td><strong>Vestimentas de ascenso sueltas</strong></td>
+              <td><span class="c-paladin">Coloteton</span></td>
+              <td>Sin ganador en /dados (custodia ML Coloteton)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#4</td>
+              <td><strong>Consuelo de los caídos</strong></td>
+              <td><span class="c-druid">Jadromo</span></td>
+              <td>Jadromo (88), Mtherfucckk (85), Mykhae (20), Anyelith (10)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#4</td>
+              <td><strong>Dije de pecados descuidados</strong></td>
+              <td><span class="c-priest">Anyelith</span></td>
+              <td>Anyelith (78), Gerarstive (30)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#4</td>
+              <td><strong>Cinturón de baño de sangre</strong></td>
+              <td><span class="c-paladin">Danutah</span></td>
+              <td>Danutah (74)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#4</td>
+              <td><strong>Grebas de rompealbas</strong></td>
+              <td><span class="c-dk">Rosio</span></td>
+              <td>Rosio (81), Danutah (67)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#4</td>
+              <td><strong>Escarpes de rompealbas</strong></td>
+              <td><span class="c-rogue">Pupuru</span></td>
+              <td>Desierto Main/Off (custodia ML Pupuru)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#4</td>
+              <td><strong>Trofeo de la Cruzada (Jaraxxus)</strong></td>
+              <td><span class="c-rogue">Pupuru</span></td>
+              <td>Custodia ML (Pupuru · Salazaree tiró 37/31/57 en ronda de trofeos)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#4</td>
+              <td><strong>Leotardos del toque reconfortante</strong></td>
+              <td><span class="c-paladin">Coloteton</span></td>
+              <td>Sin ganador en /dados (custodia ML Coloteton)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#5</td>
+              <td><strong>Sortija de agresión inconmovible</strong></td>
+              <td><span class="c-mage">Gerarstive</span></td>
+              <td>Gerarstive (59 Main), Pupuru (16 Off)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#5</td>
+              <td><strong>Peto del héroe Natoescarcha</strong></td>
+              <td><span class="c-paladin">Danutah</span></td>
+              <td>Danutah (48)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#5</td>
+              <td><strong>Botines del caminante del hielo</strong></td>
+              <td><span class="c-dk">Rosio</span></td>
+              <td>Rosio (27)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#5</td>
+              <td><strong>Brazales de la masacre silenciosa</strong></td>
+              <td><span class="c-rogue">Pupuru</span></td>
+              <td>Desierto Main/Off (custodia ML Pupuru)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#5</td>
+              <td><strong>Cinturón de cicatrices ensangrentadas</strong></td>
+              <td><span class="c-rogue">Pupuru</span></td>
+              <td>Desierto Main/Off (custodia ML Pupuru)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#5</td>
+              <td><strong>Patrón: toga de velo lunar real</strong></td>
+              <td><span class="c-rogue">Pupuru</span></td>
+              <td>Custodia ML (Pupuru · sin tirada registrada)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#5</td>
+              <td><strong>Trofeo de la Cruzada (Campeones)</strong></td>
+              <td><span class="c-rogue">Pupuru</span></td>
+              <td>Custodia ML (Pupuru · sin tirada individual confirmada)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#5</td>
+              <td><strong>Capa de desplazamiento</strong></td>
+              <td><span class="c-paladin">Coloteton</span></td>
+              <td>Custodia ML (Coloteton · sin tirada registrada)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#6</td>
+              <td><strong>Pacto de las Gemelas</strong></td>
+              <td><span class="c-druid">Jadromo</span></td>
+              <td>Jadromo (80 Off)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#6</td>
+              <td><strong>La musa del mediador</strong></td>
+              <td><span class="c-paladin">Danutah</span></td>
+              <td>Danutah (69), Salazaree (2), Rosio (1)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#6</td>
+              <td><strong>Brazales de la doncella escudera</strong></td>
+              <td><span class="c-paladin">Danutah</span></td>
+              <td>Danutah (51)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#6</td>
+              <td><strong>Cinturón de púas pálidas</strong></td>
+              <td><span class="c-priest">Krimzonpish</span></td>
+              <td>Desierto Main/Off (custodia ML Krimzonpish)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#6</td>
+              <td><strong>Grebas de juicio despiadado</strong></td>
+              <td><span class="c-priest">Krimzonpish</span></td>
+              <td>Desierto Main/Off (custodia ML Krimzonpish)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#6</td>
+              <td><strong>Trofeo de la Cruzada (Gemelas)</strong></td>
+              <td><span class="c-priest">Krimzonpish</span></td>
+              <td>Custodia ML (Krimzonpish · sin tirada individual confirmada)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#6</td>
+              <td><strong>Coraza del lago congelado</strong></td>
+              <td><span class="c-paladin">Coloteton</span></td>
+              <td>Sin ganador en /dados (custodia ML Coloteton)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#7</td>
+              <td><strong>Sortija del rey traidor</strong></td>
+              <td><span class="c-shaman">Mykhae</span></td>
+              <td>Roll Main Spec · Asignación a Mykhae</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#7</td>
+              <td><strong>Guja de arconte</strong></td>
+              <td><span class="c-paladin">Danutah</span></td>
+              <td>Danutah (45)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#7</td>
+              <td><strong>Botas del témpano helado</strong></td>
+              <td><span class="c-mage">Gerarstive</span></td>
+              <td>Gerarstive (28)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#7</td>
+              <td><strong>Guanteletes de represalia amarga</strong></td>
+              <td><span class="c-priest">Krimzonpish</span></td>
+              <td>Desierto Main/Off (custodia ML Krimzonpish)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#7</td>
+              <td><strong>Trofeo de la Cruzada (Anub&#x27;arak)</strong></td>
+              <td><span class="c-priest">Krimzonpish</span></td>
+              <td>Custodia ML (Krimzonpish · sin tirada individual confirmada)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#7</td>
+              <td><strong>Bandas del santo cinéreo</strong></td>
+              <td><span class="c-paladin">Coloteton</span></td>
+              <td>Sin ganador en /dados (custodia ML Coloteton)</td>
+            </tr>
+            <tr>
+              <td class="wr-num">#7</td>
+              <td><strong>Favor de Doncella</strong></td>
+              <td><span class="c-paladin">Coloteton</span></td>
+              <td>Desierto en /dados (custodia ML Coloteton)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wr-section">
+      <div class="wr-section-head">
+        <span class="wr-section-tag">04 · Asistencia de la Noche</span>
+        <h2 class="wr-section-title">Núcleo World of Wanos (18) y Refuerzos (9)</h2>
+      </div>
+      <div>
+        <strong>World of Wanos:</strong>
+        <div class="wr-chip-list">
+          <span class="wr-chip"><span class="c-priest">Anyelith</span></span>
+          <span class="wr-chip"><span class="c-paladin">Coloteton</span></span>
+          <span class="wr-chip"><span class="c-paladin">Esvelan</span></span>
+          <span class="wr-chip"><span class="c-shaman">Gheedorah</span></span>
+          <span class="wr-chip"><span class="c-druid">Ikoke</span></span>
+          <span class="wr-chip"><span class="c-priest">Ishanahs</span></span>
+          <span class="wr-chip"><span class="c-druid">Jadromo</span></span>
+          <span class="wr-chip"><span class="c-priest">Krimzonpish</span></span>
+          <span class="wr-chip"><span class="c-rogue">Lapreciosa</span></span>
+          <span class="wr-chip"><span class="c-hunter">Lenu</span></span>
+          <span class="wr-chip"><span class="c-warlock">Morgorotth</span></span>
+          <span class="wr-chip"><span class="c-druid">Mtherfucckk</span></span>
+          <span class="wr-chip"><span class="c-shaman">Mykhae</span></span>
+          <span class="wr-chip"><span class="c-hunter">Palaclas</span></span>
+          <span class="wr-chip"><span class="c-rogue">Pupuru</span></span>
+          <span class="wr-chip"><span class="c-dk">Rosio</span></span>
+          <span class="wr-chip"><span class="c-dk">Salazaree</span></span>
+          <span class="wr-chip"><span class="c-warrior">Soopro</span></span>
+        </div>
+      </div>
+      <div>
+        <strong>Refuerzos invitados:</strong>
+        <div class="wr-chip-list">
+          <span class="wr-chip"><span class="c-dk">Anexx</span></span>
+          <span class="wr-chip"><span class="c-warrior">Calveire</span></span>
+          <span class="wr-chip"><span class="c-mage">Campuzano</span></span>
+          <span class="wr-chip"><span class="c-warlock">Crozser</span></span>
+          <span class="wr-chip"><span class="c-paladin">Danutah</span></span>
+          <span class="wr-chip"><span class="c-paladin">Follapetites</span></span>
+          <span class="wr-chip"><span class="c-mage">Gerarstive</span></span>
+          <span class="wr-chip"><span class="c-hunter">Isemay</span></span>
+          <span class="wr-chip"><span class="c-druid">Lalaladruid</span></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="wr-foot">
+      Generado automáticamente con WaniCoach · World of Wanos · Horarios base UTC (Hora Server)
+    </footer>
+  </div>
+</body>
+</html>
